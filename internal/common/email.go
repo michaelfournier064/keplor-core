@@ -7,7 +7,7 @@ import (
 	"net/smtp"
 	"os"
 
-	"github.com/KeplorStudios/keplor-core/internal/common/apperr"
+	"github.com/KeplorStudios/keplor-core/pkg/common/apperr"
 )
 
 // EmailSender sends emails.

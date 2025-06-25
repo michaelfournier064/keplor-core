@@ -9,7 +9,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/KeplorStudios/keplor-core/internal/common/apperr"
+	"github.com/KeplorStudios/keplor-core/pkg/common/apperr"
 )
 
 var configFlagsOnce sync.Once
