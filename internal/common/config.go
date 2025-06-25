@@ -1,3 +1,4 @@
+// Package platform contains shared configuration loading helpers.
 package platform
 
 import (
@@ -22,7 +23,7 @@ type Config struct {
 	SMTPUser        string
 	SMTPPassword    string
 	SMTPFrom        string
-        ShutdownTimeout int
+	ShutdownTimeout int
 }
 
 // LoadConfig loads config from env or flags.
@@ -72,7 +73,7 @@ func LoadConfig() (*Config, error) {
 	smtpPassword := os.Getenv("SMTP_PASS")
 	smtpFrom := os.Getenv("SMTP_FROM")
 	shutdownTimeoutStr := os.Getenv("SHUTDOWN_TIMEOUT")
-        env := os.Getenv("ENV")
+	env := os.Getenv("ENV")
 
 	missing := []string{}
 	if finalPort == "" {
@@ -87,9 +88,9 @@ func LoadConfig() (*Config, error) {
 	if smtpPort == "" {
 		missing = append(missing, "SMTP_PORT")
 	}
-        if smtpFrom == "" {
-                missing = append(missing, "SMTP_FROM")
-        }
+	if smtpFrom == "" {
+		missing = append(missing, "SMTP_FROM")
+	}
 	// Only require SMTP_USER and SMTP_PASS if not in development
 	if env != "development" && env != "dev" && env != "test" {
 		if smtpUser == "" {
@@ -126,6 +127,6 @@ func LoadConfig() (*Config, error) {
 		SMTPUser:        smtpUser,
 		SMTPPassword:    smtpPassword,
 		SMTPFrom:        smtpFrom,
-                ShutdownTimeout: shutdownTimeout,
+		ShutdownTimeout: shutdownTimeout,
 	}, nil
 }

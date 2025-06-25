@@ -1,15 +1,11 @@
 # Contributing to Keplor Core
 
-Thank you for contributing to Keplor Core, an internal Keplor Studios project. Please follow these guidelines to ensure code quality and maintainability.
+Thank you for contributing to Keplor Core. This repository contains the shared authentication and token packages used by Keplor projects.
 
 ## Project Structure
 
-- **cmd/**: Application entry points (e.g., server startup).
-- **internal/common/**: Shared utilities, configuration, and helpers.
-- **internal/features/**: Feature-specific logic, organized by domain (e.g., auth).
-- **migrations/**: Database migration scripts.
-- **docker/**: Docker and containerization files.
-- **scripts/**: Helper scripts for development.
+- **internal/** – implementation packages (auth, token, common)
+- **pkg/** – public facades wrapping the internal code
 
 ## Getting Started
 
@@ -21,13 +17,7 @@ Thank you for contributing to Keplor Core, an internal Keplor Studios project. P
    go mod download
    ```
 
-4. **Run the server:**
-
-   ```sh
-   go run ./cmd/server
-   ```
-
-5. **Run tests:**
+4. **Run the tests:**
 
    ```sh
    go test ./...
@@ -39,16 +29,13 @@ Thank you for contributing to Keplor Core, an internal Keplor Studios project. P
 - Write clear, concise comments and documentation.
 - Place tests in the same package as the code they test.
 - Use meaningful commit messages.
-- Follow internal code review and security policies.
 
 ## Pull Requests
 
 - Create feature branches from `main`.
 - Ensure all tests pass before submitting.
 - Add or update tests for new features or bug fixes.
-- Reference internal tickets or tasks in your PR description.
 - Use clear, descriptive PR titles and summaries.
-- Assign at least one reviewer from your team.
 
 ## Security & Confidentiality
 

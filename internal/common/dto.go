@@ -1,3 +1,4 @@
+// Package platform contains DTO helpers shared by multiple packages.
 package platform
 
 import (

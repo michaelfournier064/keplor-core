@@ -1,3 +1,4 @@
+// Package platform provides email sending implementations.
 package platform
 
 import (

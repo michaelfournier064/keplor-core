@@ -1,3 +1,4 @@
+// Package platform aggregates platform level services like email and token handling.
 package platform
 
 import (
