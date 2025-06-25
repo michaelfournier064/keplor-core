@@ -3,7 +3,7 @@
 # Because this repo is a pure library (no runnable CLI), we skip the build
 # pipeline and instead publish a source archive plus release notes.
 # Adjust the `owner` and `name` fields below if you ever fork the project.
-
+version: 2
 project_name: keplor-core
 
 release:
