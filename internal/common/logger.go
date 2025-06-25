@@ -1,3 +1,4 @@
+// Package platform contains simple logging abstractions.
 package platform
 
 import (

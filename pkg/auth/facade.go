@@ -1,3 +1,4 @@
+// Package auth provides a simple facade over the internal authentication service.
 package auth
 
 import (

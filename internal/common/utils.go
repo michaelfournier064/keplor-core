@@ -1,3 +1,4 @@
+// Package platform provides utility helpers for validation and context keys.
 package platform
 
 import (

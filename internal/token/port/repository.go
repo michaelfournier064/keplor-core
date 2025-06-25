@@ -1,3 +1,4 @@
+// Package port defines repository interfaces and token model for the token service.
 package port
 
 import (
@@ -9,12 +10,12 @@ import (
 
 // Token represents a token record.
 type Token struct {
-    ID        string
-    UserID    string
-    Token     string
-    Type      string
-    ExpiresAt int64
-    CreatedAt int64
+	ID        string
+	UserID    string
+	Token     string
+	Type      string
+	ExpiresAt int64
+	CreatedAt int64
 }
 
 // NewToken creates a Token with a generated ID.

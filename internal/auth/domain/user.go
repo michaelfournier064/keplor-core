@@ -9,11 +9,11 @@ import (
 
 // User represents a system user account used throughout the core domain.
 type User struct {
-	ID            uuid.UUID 
-	Email         string    
-	Username      string    
-	Password      string    
-	CreatedAt     time.Time 
-	UpdatedAt     time.Time 
-	EmailVerified bool      
+	ID            uuid.UUID
+	Email         string
+	Username      string
+	Password      string
+	CreatedAt     time.Time
+	UpdatedAt     time.Time
+	EmailVerified bool
 }

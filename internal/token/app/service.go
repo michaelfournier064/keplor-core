@@ -1,3 +1,5 @@
+// Package token implements a simple token service for generating and validating
+// expiring tokens.
 package token
 
 import (

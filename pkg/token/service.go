@@ -1,3 +1,4 @@
+// Package token defines a public TokenService interface for creating and validating tokens.
 package token
 
 import (
