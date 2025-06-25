@@ -7,7 +7,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/KeplorStudios/keplor-core/internal/common/apperr"
+	"github.com/KeplorStudios/keplor-core/pkg/common/apperr"
 	"github.com/KeplorStudios/keplor-core/pkg/token"
 )
 

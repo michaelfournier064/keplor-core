@@ -11,8 +11,8 @@ import (
 	"io"
 	"time"
 
-	"github.com/KeplorStudios/keplor-core/internal/common/apperr"
 	"github.com/KeplorStudios/keplor-core/internal/token/port"
+	"github.com/KeplorStudios/keplor-core/pkg/common/apperr"
 )
 
 // Service handles token operations.

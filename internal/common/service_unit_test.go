@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/KeplorStudios/keplor-core/internal/common/apperr"
 	tokenport "github.com/KeplorStudios/keplor-core/internal/token/port"
+	"github.com/KeplorStudios/keplor-core/pkg/common/apperr"
 	"github.com/brianvoe/gofakeit/v7"
 )
 
