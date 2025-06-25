@@ -11,8 +11,8 @@ import (
 	authdomain "github.com/KeplorStudios/keplor-core/internal/auth/domain"
 	authport "github.com/KeplorStudios/keplor-core/internal/auth/port"
 	platform "github.com/KeplorStudios/keplor-core/internal/common"
-	"github.com/KeplorStudios/keplor-core/internal/common/apperr"
 	tokenport "github.com/KeplorStudios/keplor-core/internal/token/port"
+	"github.com/KeplorStudios/keplor-core/pkg/common/apperr"
 )
 
 // seed seeds gofakeit and logs the seed for reproducibility.

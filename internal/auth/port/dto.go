@@ -2,7 +2,7 @@ package port
 
 import (
 	platform "github.com/KeplorStudios/keplor-core/internal/common"
-	"github.com/KeplorStudios/keplor-core/internal/common/apperr"
+	"github.com/KeplorStudios/keplor-core/pkg/common/apperr"
 )
 
 // RegisterRequest is the registration payload.

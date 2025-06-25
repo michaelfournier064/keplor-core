@@ -8,7 +8,7 @@ import (
 	"github.com/KeplorStudios/keplor-core/internal/auth/domain"
 	"github.com/KeplorStudios/keplor-core/internal/auth/port"
 	platform "github.com/KeplorStudios/keplor-core/internal/common"
-	"github.com/KeplorStudios/keplor-core/internal/common/apperr"
+	"github.com/KeplorStudios/keplor-core/pkg/common/apperr"
 	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
 )

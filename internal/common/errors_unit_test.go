@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/KeplorStudios/keplor-core/internal/common/apperr"
+	"github.com/KeplorStudios/keplor-core/pkg/common/apperr"
 	"github.com/brianvoe/gofakeit/v7"
 )
 
