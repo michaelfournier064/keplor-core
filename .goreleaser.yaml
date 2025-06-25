@@ -8,7 +8,7 @@ project_name: keplor-core
 
 release:
   github:
-    owner: keplorstudio
+    owner: keplorstudios
     name: keplor-core
   draft: false        # set true if you want to approve releases manually
   # `prerelease` entry removed – GoReleaser treats a tag like v1.2.3 as a
