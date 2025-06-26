@@ -1,7 +1,7 @@
 package port
 
 import (
-	platform "github.com/KeplorStudios/keplor-core/internal/common"
+	platform "github.com/KeplorStudios/keplor-core/pkg/common"
 	"github.com/KeplorStudios/keplor-core/pkg/common/apperr"
 )
 

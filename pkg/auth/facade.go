@@ -1,12 +1,12 @@
-// Package auth provides a simple facade over the internal authentication service.
+// Package auth provides a simple facade over the authentication service implementation.
 package auth
 
 import (
 	"context"
 
-	internal "github.com/KeplorStudios/keplor-core/internal/auth/app"
-	"github.com/KeplorStudios/keplor-core/internal/auth/domain"
-	"github.com/KeplorStudios/keplor-core/internal/auth/port"
+	internal "github.com/KeplorStudios/keplor-core/pkg/auth/app"
+	"github.com/KeplorStudios/keplor-core/pkg/auth/domain"
+	"github.com/KeplorStudios/keplor-core/pkg/auth/port"
 )
 
 // Service exposes the auth use cases.
