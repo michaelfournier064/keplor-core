@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/KeplorStudios/keplor-core/pkg/common/apperr"
+	"github.com/KeplorStudios/keplor-core/pkg/token"
 	"github.com/KeplorStudios/keplor-core/pkg/token/port"
 )
 
@@ -20,7 +21,7 @@ type service struct {
 }
 
 // NewService creates a token service implementing TokenService.
-func NewService(repo port.Repository) TokenService {
+func NewService(repo port.Repository) token.TokenService {
 	return &service{repo: repo}
 }
 
