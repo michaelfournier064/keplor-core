@@ -3,7 +3,7 @@ package port
 import (
 	"context"
 
-	"github.com/KeplorStudios/keplor-core/internal/auth/domain"
+	"github.com/KeplorStudios/keplor-core/pkg/auth/domain"
 	"github.com/google/uuid"
 )
 

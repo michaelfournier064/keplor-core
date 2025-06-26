@@ -8,11 +8,11 @@ import (
 	"github.com/brianvoe/gofakeit/v7"
 	"github.com/google/uuid"
 
-	authdomain "github.com/KeplorStudios/keplor-core/internal/auth/domain"
-	authport "github.com/KeplorStudios/keplor-core/internal/auth/port"
-	platform "github.com/KeplorStudios/keplor-core/internal/common"
-	tokenport "github.com/KeplorStudios/keplor-core/internal/token/port"
+	authdomain "github.com/KeplorStudios/keplor-core/pkg/auth/domain"
+	authport "github.com/KeplorStudios/keplor-core/pkg/auth/port"
+	platform "github.com/KeplorStudios/keplor-core/pkg/common"
 	"github.com/KeplorStudios/keplor-core/pkg/common/apperr"
+	tokenport "github.com/KeplorStudios/keplor-core/pkg/token/port"
 )
 
 // seed seeds gofakeit and logs the seed for reproducibility.

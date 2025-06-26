@@ -11,24 +11,16 @@ import (
 	"io"
 	"time"
 
-	"github.com/KeplorStudios/keplor-core/internal/token/port"
 	"github.com/KeplorStudios/keplor-core/pkg/common/apperr"
+	"github.com/KeplorStudios/keplor-core/pkg/token/port"
 )
-
-// Service handles token operations.
-type Service interface {
-	GenerateToken(ctx context.Context, userID, tokenType string, expiresIn time.Duration) (string, error)
-	ValidateToken(ctx context.Context, plainToken, tokenType string) (*port.Token, error)
-	DeleteToken(ctx context.Context, plainToken string) error
-	DeleteAllTokens(ctx context.Context, userID string) error
-}
 
 type service struct {
 	repo port.Repository
 }
 
-// NewService creates a token service.
-func NewService(repo port.Repository) Service {
+// NewService creates a token service implementing TokenService.
+func NewService(repo port.Repository) TokenService {
 	return &service{repo: repo}
 }
 
