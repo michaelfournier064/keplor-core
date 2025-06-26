@@ -11,7 +11,7 @@ Keplor Core provides reusable authentication and token services used by other Ke
 
 ## Repository Layout
 
- - `pkg/` – implementation packages (`auth`, `token`, `common`)
+- `pkg/` – implementation packages (`auth`, `token`, `common`)
 
 ## Getting Started
 
