@@ -11,8 +11,7 @@ Keplor Core provides reusable authentication and token services used by other Ke
 
 ## Repository Layout
 
-- `internal/` – domain logic organized by package (`auth`, `token`, `common`)
-- `pkg/` – public facades wrapping the internal packages
+- `pkg/` – implementation packages (`auth`, `token`, `common`)
 
 ## Getting Started
 
@@ -31,7 +30,7 @@ make unit
 
 ## Environment Variables & Configuration
 
-The configuration helpers expect certain environment variables when used in an application. See `internal/common/config.go` for detailed validation. Common variables include `PORT`, `DATABASE_URL`, SMTP settings and `ENV`.
+The configuration helpers expect certain environment variables when used in an application. See `pkg/common/config.go` for detailed validation. Common variables include `PORT`, `DATABASE_URL`, SMTP settings and `ENV`.
 
 ## Contributing
 

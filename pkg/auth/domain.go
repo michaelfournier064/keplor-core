@@ -1,4 +1,4 @@
-// Package auth exposes domain types used by the authentication facade.
+// Package auth exposes domain types used by the authentication service.
 package auth
 
 import "github.com/google/uuid"

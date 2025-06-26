@@ -1,2 +1,2 @@
-// Package auth exposes a simplified facade over the internal authentication service.
+// Package auth provides the full authentication implementation.
 package auth
