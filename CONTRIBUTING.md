@@ -4,7 +4,7 @@ Thank you for contributing to Keplor Core. This repository contains the shared a
 
 ## Project Structure
 
- - **pkg/** – implementation packages (`auth`, `token`, `common`)
+- **pkg/** – implementation packages (`auth`, `token`, `common`)
 
 ## Getting Started
 
