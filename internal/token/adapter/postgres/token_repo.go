@@ -6,7 +6,7 @@ import (
 
 	"gorm.io/gorm"
 
-	common "github.com/KeplorStudios/keplor-core/internal/common"
+	commonerrors "github.com/KeplorStudios/keplor-core/internal/common/errors"
 
 	port "github.com/KeplorStudios/keplor-core/internal/token/port"
 )
@@ -29,7 +29,7 @@ func (r *gormRepo) Find(ctx context.Context, tok, tokenType string) (*port.Token
 	m := &port.Token{}
 	result := r.db.WithContext(ctx).Where("token = ? AND type = ?", tok, tokenType).First(m)
 	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
-		return nil, common.NewHTTPError(404, "token not found", result.Error)
+		return nil, commonerrors.NewHTTPError(404, "token not found", result.Error)
 	}
 	return m, result.Error
 }

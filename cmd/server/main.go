@@ -15,8 +15,13 @@ import (
 	authhttp "github.com/KeplorStudios/keplor-core/internal/auth/adapter/http"
 	authadapter "github.com/KeplorStudios/keplor-core/internal/auth/adapter/postgres"
 	authapp "github.com/KeplorStudios/keplor-core/internal/auth/app"
-	"github.com/KeplorStudios/keplor-core/internal/common"
+	"github.com/KeplorStudios/keplor-core/internal/common/database"
+	"github.com/KeplorStudios/keplor-core/internal/common/email"
+	"github.com/KeplorStudios/keplor-core/internal/common/errors"
+	"github.com/KeplorStudios/keplor-core/internal/common/health"
+	"github.com/KeplorStudios/keplor-core/internal/common/logger"
 	cmw "github.com/KeplorStudios/keplor-core/internal/common/middleware"
+	"github.com/KeplorStudios/keplor-core/internal/common/service"
 	tokenpostgres "github.com/KeplorStudios/keplor-core/internal/token/adapter/postgres"
 	tokenapp "github.com/KeplorStudios/keplor-core/internal/token/app"
 
@@ -28,12 +33,12 @@ func main() {
 	// Load .env file if present
 	_ = godotenv.Load()
 
-	logger := common.NewDefaultLogger()
+	log := logger.NewDefaultLogger()
 
 	cfg, err := config.LoadConfig()
 	if err != nil {
-		status, msg := common.ToHTTPResponse(err)
-		logger.Error("failed to load config", "status", status, "message", msg, "error", err)
+		status, msg := errors.ToHTTPResponse(err)
+		log.Error("failed to load config", "status", status, "message", msg, "error", err)
 		os.Exit(1)
 	}
 
@@ -42,27 +47,27 @@ func main() {
 		jwtSecret = cfg.Config.JWTSecret
 	}
 
-	db, err := common.InitDB()
+	db, err := database.InitDB()
 	if err != nil {
-		status, msg := common.ToHTTPResponse(err)
-		logger.Error("failed to initialize GORM DB", "status", status, "message", msg, "error", err)
+		status, msg := errors.ToHTTPResponse(err)
+		log.Error("failed to initialize GORM DB", "status", status, "message", msg, "error", err)
 		os.Exit(1)
 	}
 	// Automated DB migrations
-	if err := common.RunMigrations(db); err != nil {
-		status, msg := common.ToHTTPResponse(err)
-		logger.Error("failed to run DB migrations", "status", status, "message", msg, "error", err)
+	if err := database.RunMigrations(db); err != nil {
+		status, msg := errors.ToHTTPResponse(err)
+		log.Error("failed to run DB migrations", "status", status, "message", msg, "error", err)
 		os.Exit(1)
 	}
 
-	emailSender := common.NewSMTPSender()
+	emailSender := email.NewSMTPSender()
 
 	userRepo := authadapter.NewAuthRepo(db)
 	tokenRepo := tokenpostgres.NewGormRepository(db)
 	tokenService := tokenapp.NewService(tokenRepo)
 
-	// Use the common struct from the common package
-	commonServices := &common.Service{
+	// Use the common struct from the service package
+	commonServices := &service.Service{
 		TokenService: tokenService,
 		EmailService: emailSender,
 	}
@@ -82,9 +87,9 @@ func main() {
 	r.Get("/metrics", cmw.PrometheusHandler().ServeHTTP)
 
 	r.Route("/api/v1", func(r chi.Router) {
-		r.Get("/health", common.HealthHandler)
+		r.Get("/health", health.HealthHandler)
 
-		authHandler := authhttp.NewHTTPHandlerWithJWT(authSvc, logger, jwtSecret)
+		authHandler := authhttp.NewHTTPHandlerWithJWT(authSvc, log, jwtSecret)
 		r.Group(func(r chi.Router) {
 			r.Post("/auth/register", cmw.BruteForceProtectionMiddleware(5, 10*time.Minute)(http.HandlerFunc(authHandler.Register)).ServeHTTP)
 			r.Post("/auth/verify-email", http.HandlerFunc(authHandler.VerifyEmail))
@@ -104,9 +109,9 @@ func main() {
 	}
 
 	go func() {
-		logger.Info("🚀  Starting keplor-core HTTP server on port %s", cfg.Config.Port)
+		log.Info("🚀  Starting keplor-core HTTP server on port %s", cfg.Config.Port)
 		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-			logger.Error("server error", "error", err)
+			log.Error("server error", "error", err)
 			os.Exit(1)
 		}
 	}()
@@ -115,7 +120,7 @@ func main() {
 
 	// Wait for a signal
 	sig := <-quit
-	logger.Info("🔌  Shutting down server due to signal: %v...", sig)
+	log.Info("🔌  Shutting down server due to signal: %v...", sig)
 	shutdownTimeout := 5 * time.Second
 	if cfg.Config.ShutdownTimeout > 0 {
 		shutdownTimeout = time.Duration(cfg.Config.ShutdownTimeout) * time.Second
@@ -123,10 +128,10 @@ func main() {
 	ctx, cancel := context.WithTimeout(context.Background(), shutdownTimeout)
 	defer cancel()
 	if err := srv.Shutdown(ctx); err != nil {
-		logger.Error("server forced to shutdown", "error", err)
+		log.Error("server forced to shutdown", "error", err)
 		os.Exit(1)
 	}
-	logger.Info("👋  Server stopped gracefully")
+	log.Info("👋  Server stopped gracefully")
 }
 
 // All API endpoints are versioned (/api/...) and protected by rate limiting middleware.

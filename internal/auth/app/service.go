@@ -8,7 +8,9 @@ import (
 
 	"github.com/KeplorStudios/keplor-core/internal/auth/domain"
 	"github.com/KeplorStudios/keplor-core/internal/auth/port"
-	common "github.com/KeplorStudios/keplor-core/internal/common"
+	commonerrors "github.com/KeplorStudios/keplor-core/internal/common/errors"
+	"github.com/KeplorStudios/keplor-core/internal/common/service"
+	"github.com/KeplorStudios/keplor-core/internal/common/utils"
 	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
 )
@@ -29,11 +31,11 @@ var (
 // Service handles auth logic.
 type Service struct {
 	userRepo  port.UserRepository
-	commonSvc *common.Service
+	commonSvc *service.Service
 }
 
 // NewService returns a Service.
-func NewService(ur port.UserRepository, commonSvc *common.Service) *Service {
+func NewService(ur port.UserRepository, commonSvc *service.Service) *Service {
 	return &Service{
 		userRepo:  ur,
 		commonSvc: commonSvc,
@@ -43,13 +45,13 @@ func NewService(ur port.UserRepository, commonSvc *common.Service) *Service {
 // Register creates a user.
 func (s *Service) Register(ctx context.Context, req *port.RegisterRequest) (*domain.User, error) {
 	if err := req.Validate(); err != nil {
-		return nil, common.NewHTTPError(http.StatusBadRequest, "Invalid registration request", err)
+		return nil, commonerrors.NewHTTPError(http.StatusBadRequest, "Invalid registration request", err)
 	}
 	hash, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
 	if err != nil {
-		return nil, common.NewHTTPError(http.StatusInternalServerError, "Password hashing failed", err)
+		return nil, commonerrors.NewHTTPError(http.StatusInternalServerError, "Password hashing failed", err)
 	}
-	now := common.NowUTC()
+	now := utils.NowUTC()
 	user := &domain.User{
 		Email:     req.Email,
 		Username:  req.Username,
@@ -58,12 +60,12 @@ func (s *Service) Register(ctx context.Context, req *port.RegisterRequest) (*dom
 		UpdatedAt: now,
 	}
 	if err := s.userRepo.Create(ctx, user); err != nil {
-		return nil, common.NewHTTPError(http.StatusInternalServerError, "User creation failed", err)
+		return nil, commonerrors.NewHTTPError(http.StatusInternalServerError, "User creation failed", err)
 	}
 	template := "Click the link to verify your email: %s\n\nThis link will expire in 24 hours."
 	err = s.commonSvc.SendTokenEmail(ctx, user.ID.String(), user.Email, "email_verification", "Email Verification Required", template, 24*time.Hour)
 	if err != nil {
-		return user, common.NewHTTPError(http.StatusInternalServerError, "Failed to send verification email", err)
+		return user, commonerrors.NewHTTPError(http.StatusInternalServerError, "Failed to send verification email", err)
 	}
 	return user, nil
 }
@@ -71,26 +73,26 @@ func (s *Service) Register(ctx context.Context, req *port.RegisterRequest) (*dom
 // Authenticate checks credentials.
 func (s *Service) Authenticate(ctx context.Context, identifier, password string) (*domain.User, error) {
 	if identifier == "" || password == "" {
-		return nil, common.NewHTTPError(http.StatusBadRequest, "Identifier and password are required", nil)
+		return nil, commonerrors.NewHTTPError(http.StatusBadRequest, "Identifier and password are required", nil)
 	}
 	var userModel *domain.User
 	var err error
-	if common.IsValidEmail(identifier) {
+	if utils.IsValidEmail(identifier) {
 		userModel, err = s.userRepo.FindByEmail(ctx, identifier)
 	} else {
 		userModel, err = s.userRepo.FindByUsername(ctx, identifier)
 	}
 	if err != nil {
-		return nil, common.NewHTTPError(http.StatusInternalServerError, "Internal error", err)
+		return nil, commonerrors.NewHTTPError(http.StatusInternalServerError, "Internal error", err)
 	}
 	if userModel == nil {
-		return nil, common.NewHTTPError(http.StatusUnauthorized, "Invalid credentials", nil)
+		return nil, commonerrors.NewHTTPError(http.StatusUnauthorized, "Invalid credentials", nil)
 	}
 	if err := bcrypt.CompareHashAndPassword([]byte(userModel.Password), []byte(password)); err != nil {
-		return nil, common.NewHTTPError(http.StatusUnauthorized, "Invalid credentials", nil)
+		return nil, commonerrors.NewHTTPError(http.StatusUnauthorized, "Invalid credentials", nil)
 	}
 	if !userModel.EmailVerified {
-		return nil, common.NewHTTPError(http.StatusUnauthorized, "Email not verified", nil)
+		return nil, commonerrors.NewHTTPError(http.StatusUnauthorized, "Email not verified", nil)
 	}
 	return userModel, nil
 }
@@ -99,7 +101,7 @@ func (s *Service) Authenticate(ctx context.Context, identifier, password string)
 func (s *Service) ForgotPassword(ctx context.Context, email string) error {
 	userModel, err := s.userRepo.FindByEmail(ctx, email)
 	if err != nil {
-		return common.NewHTTPError(http.StatusInternalServerError, "Failed to find user", err)
+		return commonerrors.NewHTTPError(http.StatusInternalServerError, "Failed to find user", err)
 	}
 	if userModel == nil {
 		return nil
@@ -111,31 +113,31 @@ func (s *Service) ForgotPassword(ctx context.Context, email string) error {
 // VerifyEmail verifies a user's email.
 func (s *Service) VerifyEmail(ctx context.Context, req *port.VerifyEmailRequest) (*port.VerifyEmailResponse, error) {
 	if err := req.Validate(); err != nil {
-		return nil, common.NewHTTPError(http.StatusBadRequest, "Invalid verify email request", err)
+		return nil, commonerrors.NewHTTPError(http.StatusBadRequest, "Invalid verify email request", err)
 	}
 	pr, err := s.commonSvc.TokenService.ValidateToken(ctx, req.Token, "email_verification")
 	if err != nil {
-		return nil, common.NewHTTPError(http.StatusUnauthorized, "Invalid or expired token", err)
+		return nil, commonerrors.NewHTTPError(http.StatusUnauthorized, "Invalid or expired token", err)
 	}
 	uid, err := uuid.Parse(pr.UserID)
 	if err != nil {
-		return nil, common.NewHTTPError(http.StatusBadRequest, "invalid user id", err)
+		return nil, commonerrors.NewHTTPError(http.StatusBadRequest, "invalid user id", err)
 	}
 	userModel, err := s.userRepo.FindByID(ctx, uid)
 	if err != nil {
-		return nil, common.NewHTTPError(http.StatusInternalServerError, "Failed to find user", err)
+		return nil, commonerrors.NewHTTPError(http.StatusInternalServerError, "Failed to find user", err)
 	}
 	if userModel == nil {
-		return nil, common.NewHTTPError(http.StatusNotFound, "User not found", nil)
+		return nil, commonerrors.NewHTTPError(http.StatusNotFound, "User not found", nil)
 	}
 	userModel.EmailVerified = true
-	userModel.UpdatedAt = common.NowUTC()
+	userModel.UpdatedAt = utils.NowUTC()
 	if err := s.userRepo.Update(ctx, userModel); err != nil {
-		return nil, common.NewHTTPError(http.StatusInternalServerError, "Failed to update user", err)
+		return nil, commonerrors.NewHTTPError(http.StatusInternalServerError, "Failed to update user", err)
 	}
 	template := "Your email has been successfully verified"
 	if err := s.commonSvc.SendPlainEmail(ctx, userModel.Email, "Email Verification Successful", template); err != nil {
-		return nil, common.NewHTTPError(http.StatusInternalServerError, "Failed to send verification success email", err)
+		return nil, commonerrors.NewHTTPError(http.StatusInternalServerError, "Failed to send verification success email", err)
 	}
 	return &port.VerifyEmailResponse{
 		Email:         userModel.Email,
@@ -148,31 +150,31 @@ func (s *Service) VerifyEmail(ctx context.Context, req *port.VerifyEmailRequest)
 func (s *Service) ResetPassword(ctx context.Context, token, password string) error {
 	pr, err := s.commonSvc.TokenService.ValidateToken(ctx, token, "password_reset")
 	if err != nil {
-		return common.NewHTTPError(http.StatusUnauthorized, "Invalid or expired token", err)
+		return commonerrors.NewHTTPError(http.StatusUnauthorized, "Invalid or expired token", err)
 	}
 	passwordHash, err := s.HashPassword(password)
 	if err != nil {
-		return common.NewHTTPError(http.StatusInternalServerError, "Password hashing failed", err)
+		return commonerrors.NewHTTPError(http.StatusInternalServerError, "Password hashing failed", err)
 	}
 	uid, err := uuid.Parse(pr.UserID)
 	if err != nil {
-		return common.NewHTTPError(http.StatusBadRequest, "invalid user id", err)
+		return commonerrors.NewHTTPError(http.StatusBadRequest, "invalid user id", err)
 	}
 	userModel, err := s.userRepo.FindByID(ctx, uid)
 	if err != nil {
-		return common.NewHTTPError(http.StatusInternalServerError, "Failed to find user", err)
+		return commonerrors.NewHTTPError(http.StatusInternalServerError, "Failed to find user", err)
 	}
 	if userModel == nil {
-		return common.NewHTTPError(http.StatusNotFound, "User not found", nil)
+		return commonerrors.NewHTTPError(http.StatusNotFound, "User not found", nil)
 	}
 	userModel.Password = string(passwordHash)
-	userModel.UpdatedAt = common.NowUTC()
+	userModel.UpdatedAt = utils.NowUTC()
 	if err := s.userRepo.Update(ctx, userModel); err != nil {
-		return common.NewHTTPError(http.StatusInternalServerError, "Failed to update user password", err)
+		return commonerrors.NewHTTPError(http.StatusInternalServerError, "Failed to update user password", err)
 	}
 	template := "Your password has been successfully reset"
 	if err := s.commonSvc.SendPlainEmail(ctx, userModel.Email, "Password Reset Successful", template); err != nil {
-		return common.NewHTTPError(http.StatusInternalServerError, "Failed to send password reset success email", err)
+		return commonerrors.NewHTTPError(http.StatusInternalServerError, "Failed to send password reset success email", err)
 	}
 	return s.commonSvc.TokenService.DeleteToken(ctx, token)
 }
@@ -180,25 +182,25 @@ func (s *Service) ResetPassword(ctx context.Context, token, password string) err
 // UpdateUser updates a user's information.
 func (s *Service) UpdateUser(ctx context.Context, userID uuid.UUID, req *port.UpdateUserRequest) (*domain.User, error) {
 	if err := req.Validate(); err != nil {
-		return nil, common.NewHTTPError(http.StatusBadRequest, "Invalid update user request", err)
+		return nil, commonerrors.NewHTTPError(http.StatusBadRequest, "Invalid update user request", err)
 	}
 	passwordHash, err := s.HashPassword(req.Password)
 	if err != nil {
-		return nil, common.NewHTTPError(http.StatusInternalServerError, "Password hashing failed", err)
+		return nil, commonerrors.NewHTTPError(http.StatusInternalServerError, "Password hashing failed", err)
 	}
 	userModel, err := s.userRepo.FindByID(ctx, userID)
 	if err != nil {
-		return nil, common.NewHTTPError(http.StatusInternalServerError, "Failed to find user", err)
+		return nil, commonerrors.NewHTTPError(http.StatusInternalServerError, "Failed to find user", err)
 	}
 	if userModel == nil {
-		return nil, common.NewHTTPError(http.StatusNotFound, "User not found", nil)
+		return nil, commonerrors.NewHTTPError(http.StatusNotFound, "User not found", nil)
 	}
 	userModel.Email = req.Email
 	userModel.Username = req.Username
 	userModel.Password = passwordHash
-	userModel.UpdatedAt = common.NowUTC()
+	userModel.UpdatedAt = utils.NowUTC()
 	if err := s.userRepo.Update(ctx, userModel); err != nil {
-		return nil, common.NewHTTPError(http.StatusInternalServerError, "Failed to update user", err)
+		return nil, commonerrors.NewHTTPError(http.StatusInternalServerError, "Failed to update user", err)
 	}
 	return userModel, nil
 }
@@ -216,11 +218,11 @@ func (s *Service) DeleteSessionToken(ctx context.Context, token string) error {
 // DeleteAccount deletes a user account and all tokens.
 func (s *Service) DeleteAccount(ctx context.Context, userID uuid.UUID) error {
 	if err := s.commonSvc.TokenService.DeleteAllTokens(ctx, userID.String()); err != nil {
-		return common.NewHTTPError(http.StatusInternalServerError, "Failed to delete user tokens", err)
+		return commonerrors.NewHTTPError(http.StatusInternalServerError, "Failed to delete user tokens", err)
 	}
 	userModel := &domain.User{ID: userID}
 	if err := s.userRepo.Delete(ctx, userModel); err != nil {
-		return common.NewHTTPError(http.StatusInternalServerError, "Failed to delete user", err)
+		return commonerrors.NewHTTPError(http.StatusInternalServerError, "Failed to delete user", err)
 	}
 	return nil
 }

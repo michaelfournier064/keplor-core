@@ -10,10 +10,14 @@ import (
 
 	"github.com/KeplorStudios/keplor-core/internal/auth/adapter/postgres"
 	authapp "github.com/KeplorStudios/keplor-core/internal/auth/app"
+	"github.com/KeplorStudios/keplor-core/internal/auth/domain"
 	authport "github.com/KeplorStudios/keplor-core/internal/auth/port"
-	common "github.com/KeplorStudios/keplor-core/internal/common"
+	"github.com/KeplorStudios/keplor-core/internal/common/database"
+	"github.com/KeplorStudios/keplor-core/internal/common/email"
+	"github.com/KeplorStudios/keplor-core/internal/common/service"
 	tokenpg "github.com/KeplorStudios/keplor-core/internal/token/adapter/postgres"
 	tokenapp "github.com/KeplorStudios/keplor-core/internal/token/app"
+	tokenport "github.com/KeplorStudios/keplor-core/internal/token/port"
 	"github.com/brianvoe/gofakeit/v7"
 	"github.com/testcontainers/testcontainers-go"
 	"github.com/testcontainers/testcontainers-go/wait"
@@ -43,7 +47,7 @@ func TestMain(m *testing.M) {
 	port, _ := c.MappedPort(ctx, "5432")
 	dsn := fmt.Sprintf("postgres://postgres:postgres@%s:%s/keplor_core_test?sslmode=disable", host, port.Port())
 	os.Setenv("DATABASE_URL", dsn)
-	if testDB, err = common.InitDB(); err != nil {
+	if testDB, err = database.InitDB(); err != nil {
 		fmt.Println("db init", err)
 		_ = c.Terminate(ctx)
 		os.Exit(1)
@@ -53,7 +57,9 @@ func TestMain(m *testing.M) {
 		_ = c.Terminate(ctx)
 		os.Exit(1)
 	}
-	if err := common.RunMigrations(testDB); err != nil {
+	// Register models for migration
+	database.RegisterModels(&domain.User{}, &tokenport.Token{})
+	if err := database.RunMigrations(testDB); err != nil {
 		fmt.Println("migrate", err)
 		_ = c.Terminate(ctx)
 		os.Exit(1)
@@ -137,11 +143,11 @@ func TestAuthWorkflow(t *testing.T) {
 	taddr, stop := startSMTPServer(t)
 	defer stop()
 	hostS, portS, _ := net.SplitHostPort(taddr)
-	sender := &common.SMTPSender{Host: hostS, Port: portS, From: "from@test", Env: "dev"}
+	sender := &email.SMTPSender{Host: hostS, Port: portS, From: "from@test", Env: "dev"}
 
 	tokenRepo := tokenpg.NewGormRepository(db)
 	tokenSvc := tokenapp.NewService(tokenRepo)
-	psvc := common.NewService(sender, tokenSvc)
+	psvc := service.NewService(sender, tokenSvc)
 	userRepo := postgres.NewAuthRepo(db)
 	svc := authapp.NewService(userRepo, psvc)
 

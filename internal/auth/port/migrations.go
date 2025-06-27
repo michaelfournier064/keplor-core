@@ -2,9 +2,9 @@ package port
 
 import (
 	authdomain "github.com/KeplorStudios/keplor-core/internal/auth/domain"
-	common "github.com/KeplorStudios/keplor-core/internal/common"
+	"github.com/KeplorStudios/keplor-core/internal/common/database"
 )
 
 func init() {
-	common.RegisterModels(&authdomain.User{})
+	database.RegisterModels(&authdomain.User{})
 }

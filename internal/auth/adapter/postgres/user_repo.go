@@ -8,7 +8,7 @@ import (
 
 	"github.com/KeplorStudios/keplor-core/internal/auth/domain"
 	"github.com/KeplorStudios/keplor-core/internal/auth/port"
-	common "github.com/KeplorStudios/keplor-core/internal/common"
+	commonerrors "github.com/KeplorStudios/keplor-core/internal/common/errors"
 	"github.com/google/uuid"
 )
 
@@ -26,7 +26,7 @@ func NewAuthRepo(db *gorm.DB) port.UserRepository {
 func (r *userRepo) Create(ctx context.Context, u *domain.User) error {
 	err := r.db.WithContext(ctx).Create(u).Error
 	if err != nil {
-		return common.NewHTTPError(500, "userRepo.Create error", err)
+		return commonerrors.NewHTTPError(500, "userRepo.Create error", err)
 	}
 	return nil
 }
@@ -35,10 +35,10 @@ func (r *userRepo) FindByEmail(ctx context.Context, email string) (*domain.User,
 	u := &domain.User{}
 	result := r.db.WithContext(ctx).Where("email = ?", email).First(u)
 	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
-		return nil, common.NewHTTPError(404, "user not found", result.Error)
+		return nil, commonerrors.NewHTTPError(404, "user not found", result.Error)
 	}
 	if result.Error != nil {
-		return nil, common.NewHTTPError(500, "userRepo.FindByEmail error", result.Error)
+		return nil, commonerrors.NewHTTPError(500, "userRepo.FindByEmail error", result.Error)
 	}
 	return u, nil
 }
@@ -47,10 +47,10 @@ func (r *userRepo) FindByID(ctx context.Context, id uuid.UUID) (*domain.User, er
 	u := &domain.User{}
 	result := r.db.WithContext(ctx).Where("id = ?", id).First(u)
 	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
-		return nil, common.NewHTTPError(404, "user not found", result.Error)
+		return nil, commonerrors.NewHTTPError(404, "user not found", result.Error)
 	}
 	if result.Error != nil {
-		return nil, common.NewHTTPError(500, "userRepo.FindByID error", result.Error)
+		return nil, commonerrors.NewHTTPError(500, "userRepo.FindByID error", result.Error)
 	}
 	return u, nil
 }
@@ -65,7 +65,7 @@ func (r *userRepo) Update(ctx context.Context, u *domain.User) error {
 	}
 	err := r.db.WithContext(ctx).Model(&domain.User{}).Where("id = ?", u.ID).Updates(updates).Error
 	if err != nil {
-		return common.NewHTTPError(500, "userRepo.Update error", err)
+		return commonerrors.NewHTTPError(500, "userRepo.Update error", err)
 	}
 	return nil
 }
@@ -73,7 +73,7 @@ func (r *userRepo) Update(ctx context.Context, u *domain.User) error {
 func (r *userRepo) Delete(ctx context.Context, u *domain.User) error {
 	err := r.db.WithContext(ctx).Delete(&domain.User{}, "id = ?", u.ID).Error
 	if err != nil {
-		return common.NewHTTPError(500, "userRepo.Delete error", err)
+		return commonerrors.NewHTTPError(500, "userRepo.Delete error", err)
 	}
 	return nil
 }
@@ -82,10 +82,10 @@ func (r *userRepo) FindByUsername(ctx context.Context, username string) (*domain
 	u := &domain.User{}
 	result := r.db.WithContext(ctx).Where("username = ?", username).First(u)
 	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
-		return nil, common.NewHTTPError(404, "user not found", result.Error)
+		return nil, commonerrors.NewHTTPError(404, "user not found", result.Error)
 	}
 	if result.Error != nil {
-		return nil, common.NewHTTPError(500, "userRepo.FindByUsername error", result.Error)
+		return nil, commonerrors.NewHTTPError(500, "userRepo.FindByUsername error", result.Error)
 	}
 	return u, nil
 }

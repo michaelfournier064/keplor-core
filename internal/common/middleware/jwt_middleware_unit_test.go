@@ -7,7 +7,8 @@ import (
 	"testing"
 	"time"
 
-	common "github.com/KeplorStudios/keplor-core/internal/common"
+	"github.com/KeplorStudios/keplor-core/internal/common/errors"
+	"github.com/KeplorStudios/keplor-core/internal/common/utils"
 	tokenport "github.com/KeplorStudios/keplor-core/internal/token/port"
 	"github.com/golang-jwt/jwt/v5"
 )
@@ -31,8 +32,8 @@ func (s *stubTokenService) DeleteAllTokens(ctx context.Context, userID string) e
 func TestJWTAuthMiddlewareValid(t *testing.T) {
 	svc := &stubTokenService{}
 	mw := JWTAuthMiddleware("secret", svc)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		id := r.Context().Value(common.MiddlewareContextKey()).(string)
-		jti := r.Context().Value(common.MiddlewareSessionKey()).(string)
+		id := r.Context().Value(utils.MiddlewareContextKey()).(string)
+		jti := r.Context().Value(utils.MiddlewareSessionKey()).(string)
 		if id != "1" || jti != "sess" {
 			t.Fatalf("context not set")
 		}
@@ -50,7 +51,7 @@ func TestJWTAuthMiddlewareValid(t *testing.T) {
 }
 
 func TestJWTAuthMiddlewareInvalidSession(t *testing.T) {
-	svc := &stubTokenService{validateErr: common.ErrInvalidOrExpiredToken}
+	svc := &stubTokenService{validateErr: errors.ErrInvalidOrExpiredToken}
 	mw := JWTAuthMiddleware("secret", svc)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusOK) }))
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{"user_id": "1", "jti": "bad", "exp": time.Now().Add(time.Hour).Unix()})
 	ts, _ := token.SignedString([]byte("secret"))

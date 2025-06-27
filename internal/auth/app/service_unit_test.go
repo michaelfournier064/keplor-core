@@ -10,7 +10,8 @@ import (
 
 	authdomain "github.com/KeplorStudios/keplor-core/internal/auth/domain"
 	authport "github.com/KeplorStudios/keplor-core/internal/auth/port"
-	common "github.com/KeplorStudios/keplor-core/internal/common"
+	"github.com/KeplorStudios/keplor-core/internal/common/errors"
+	"github.com/KeplorStudios/keplor-core/internal/common/service"
 	tokenport "github.com/KeplorStudios/keplor-core/internal/token/port"
 )
 
@@ -57,7 +58,7 @@ func (f *fakeTokenService) GenerateToken(ctx context.Context, userID, tokenType 
 func (f *fakeTokenService) ValidateToken(ctx context.Context, token, tokenType string) (*tokenport.Token, error) {
 	t, ok := f.tokens[token]
 	if !ok || t.Type != tokenType || time.Now().After(time.UnixMilli(t.ExpiresAt)) {
-		return nil, common.ErrInvalidOrExpiredToken
+		return nil, errors.ErrInvalidOrExpiredToken
 	}
 	return &t, nil
 }
@@ -134,7 +135,7 @@ func newTestService() (*Service, *fakeUserRepo, *fakeTokenService, *fakeEmailSer
 	repo := newFakeUserRepo()
 	tokenSvc := newFakeTokenService()
 	emailSvc := &fakeEmailService{}
-	psvc := common.NewService(emailSvc, tokenSvc)
+	psvc := service.NewService(emailSvc, tokenSvc)
 	svc := NewService(repo, psvc)
 	return svc, repo, tokenSvc, emailSvc
 }

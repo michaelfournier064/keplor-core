@@ -14,7 +14,7 @@ import (
 	"gorm.io/gorm"
 
 	"github.com/KeplorStudios/keplor-core/internal/auth/domain"
-	common "github.com/KeplorStudios/keplor-core/internal/common"
+	"github.com/KeplorStudios/keplor-core/internal/common/database"
 )
 
 var (
@@ -42,7 +42,7 @@ func TestMain(m *testing.M) {
 	port, _ := c.MappedPort(ctx, "5432")
 	dsn := fmt.Sprintf("postgres://postgres:postgres@%s:%s/keplor_core_test?sslmode=disable", host, port.Port())
 	os.Setenv("DATABASE_URL", dsn)
-	if testDB, err = common.InitDB(); err != nil {
+	if testDB, err = database.InitDB(); err != nil {
 		fmt.Println("db init", err)
 		_ = c.Terminate(ctx)
 		os.Exit(1)
@@ -52,7 +52,9 @@ func TestMain(m *testing.M) {
 		_ = c.Terminate(ctx)
 		os.Exit(1)
 	}
-	if err := common.RunMigrations(testDB, &domain.User{}); err != nil {
+	// Register models for migration
+	database.RegisterModels(&domain.User{})
+	if err := database.RunMigrations(testDB, &domain.User{}); err != nil {
 		fmt.Println("migrate", err)
 		_ = c.Terminate(ctx)
 		os.Exit(1)

@@ -10,7 +10,8 @@ import (
 	"net/http"
 	"time"
 
-	common "github.com/KeplorStudios/keplor-core/internal/common"
+	"github.com/KeplorStudios/keplor-core/internal/common/errors"
+	"github.com/KeplorStudios/keplor-core/internal/common/token"
 	"github.com/KeplorStudios/keplor-core/internal/token/port"
 	"github.com/google/uuid"
 )
@@ -35,7 +36,7 @@ func NewService(repo port.Repository) Service {
 func generateToken(r io.Reader) (string, string, error) {
 	b := make([]byte, 32)
 	if _, err := r.Read(b); err != nil {
-		return "", "", common.NewHTTPError(http.StatusInternalServerError, "generate token: random bytes", err)
+		return "", "", errors.NewHTTPError(http.StatusInternalServerError, "generate token: random bytes", err)
 	}
 	plain := base64.URLEncoding.EncodeToString(b)
 	hash := sha256.Sum256([]byte(plain))
@@ -55,7 +56,7 @@ func (s *service) GenerateToken(ctx context.Context, userID, tokenType string, e
 		ExpiresAt: time.Now().Add(expiresIn).UnixMilli(),
 	}
 	if err := s.repo.Save(ctx, t); err != nil {
-		return "", common.NewHTTPError(http.StatusInternalServerError, "generate token: repo save", err)
+		return "", errors.NewHTTPError(http.StatusInternalServerError, "generate token: repo save", err)
 	}
 	return plain, nil
 }
@@ -65,7 +66,7 @@ func (s *service) ValidateToken(ctx context.Context, plainToken, tokenType strin
 	hashedToken := hex.EncodeToString(hash[:])
 	t, err := s.repo.Find(ctx, hashedToken, tokenType)
 	if err != nil || t == nil || t.ExpiresAtTime().Before(time.Now()) {
-		return nil, common.ErrInvalidOrExpiredToken
+		return nil, errors.ErrInvalidOrExpiredToken
 	}
 	return t, nil
 }
@@ -79,4 +80,4 @@ func (s *service) DeleteAllTokens(ctx context.Context, userID string) error {
 	return s.repo.DeleteAll(ctx, userID)
 }
 
-var _ common.TokenService = (*service)(nil)
+var _ token.TokenService = (*service)(nil)

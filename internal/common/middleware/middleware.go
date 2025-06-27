@@ -8,12 +8,13 @@ import (
 	"sync"
 	"time"
 
+	"github.com/KeplorStudios/keplor-core/internal/common/errors"
+	"github.com/KeplorStudios/keplor-core/internal/common/token"
+	"github.com/KeplorStudios/keplor-core/internal/common/utils"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"go.opentelemetry.io/otel"
-
-	common "github.com/KeplorStudios/keplor-core/internal/common"
 )
 
 var (
@@ -76,8 +77,8 @@ func RateLimitMiddleware(limit int, window time.Duration) func(http.Handler) htt
 			}
 			if c.count > limit {
 				mu.Unlock()
-				err := common.NewHTTPError(http.StatusTooManyRequests, "Too many requests. Please try again later.", nil)
-				status, msg := common.ToHTTPResponse(err)
+				err := errors.NewHTTPError(http.StatusTooManyRequests, "Too many requests. Please try again later.", nil)
+				status, msg := errors.ToHTTPResponse(err)
 				w.WriteHeader(status)
 				w.Header().Set("Content-Type", "application/json")
 				if _, err := w.Write([]byte(`{"success":false,"message":"` + msg + `"}`)); err != nil {
@@ -136,8 +137,8 @@ func BruteForceProtectionMiddleware(maxAttempts int, window time.Duration) func(
 			}
 			if a.count >= maxAttempts {
 				mu.Unlock()
-				err := common.NewHTTPError(http.StatusTooManyRequests, "Too many failed attempts. Please try again later.", nil)
-				status, msg := common.ToHTTPResponse(err)
+				err := errors.NewHTTPError(http.StatusTooManyRequests, "Too many failed attempts. Please try again later.", nil)
+				status, msg := errors.ToHTTPResponse(err)
 				w.WriteHeader(status)
 				w.Header().Set("Content-Type", "application/json")
 				if _, err := w.Write([]byte(`{"success":false,"message":"` + msg + `"}`)); err != nil {
@@ -187,7 +188,7 @@ func MetricsMiddleware(next http.Handler) http.Handler {
 }
 
 // JWTAuthMiddleware validates JWT and sets user_id in context.
-func JWTAuthMiddleware(secret string, tokenSvc common.TokenService) func(http.Handler) http.Handler {
+func JWTAuthMiddleware(secret string, tokenSvc token.TokenService) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			header := r.Header.Get("Authorization")
@@ -234,8 +235,8 @@ func JWTAuthMiddleware(secret string, tokenSvc common.TokenService) func(http.Ha
 				}
 			}
 			ctx := r.Context()
-			ctx = context.WithValue(ctx, common.MiddlewareContextKey(), userID)
-			ctx = context.WithValue(ctx, common.MiddlewareSessionKey(), jti)
+			ctx = context.WithValue(ctx, utils.MiddlewareContextKey(), userID)
+			ctx = context.WithValue(ctx, utils.MiddlewareSessionKey(), jti)
 			next.ServeHTTP(w, r.WithContext(ctx))
 		})
 	}

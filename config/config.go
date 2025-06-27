@@ -11,7 +11,7 @@ import (
 	"sync"
 	"syscall"
 
-	"github.com/KeplorStudios/keplor-core/internal/common"
+	"github.com/KeplorStudios/keplor-core/internal/common/errors"
 	"github.com/spf13/viper"
 )
 
@@ -91,20 +91,20 @@ func parseConfig() (*Config, error) {
 		}
 	}
 	if len(missing) > 0 {
-		return nil, common.NewHTTPError(http.StatusBadRequest, "missing required environment variables: "+strings.Join(missing, ", "), nil)
+		return nil, errors.NewHTTPError(http.StatusBadRequest, "missing required environment variables: "+strings.Join(missing, ", "), nil)
 	}
 	if _, err := strconv.Atoi(finalPort); err != nil {
-		return nil, common.NewHTTPError(http.StatusBadRequest, "PORT must be a number", err)
+		return nil, errors.NewHTTPError(http.StatusBadRequest, "PORT must be a number", err)
 	}
 	if _, err := url.ParseRequestURI(finalDB); err != nil {
-		return nil, common.NewHTTPError(http.StatusBadRequest, "DATABASE_URL must be a valid URL", err)
+		return nil, errors.NewHTTPError(http.StatusBadRequest, "DATABASE_URL must be a valid URL", err)
 	}
 	shutdownTimeout := 0
 	if shutdownTimeoutStr != "" {
 		var err error
 		shutdownTimeout, err = strconv.Atoi(shutdownTimeoutStr)
 		if err != nil {
-			return nil, common.NewHTTPError(http.StatusBadRequest, "invalid SHUTDOWN_TIMEOUT", err)
+			return nil, errors.NewHTTPError(http.StatusBadRequest, "invalid SHUTDOWN_TIMEOUT", err)
 		}
 	}
 	return &Config{
@@ -133,7 +133,7 @@ func LoadConfig() (*ReloadableConfig, error) {
 
 	rc := &ReloadableConfig{}
 	if err := rc.load(path); err != nil {
-		return nil, common.NewHTTPError(http.StatusBadRequest, "failed to read config", err)
+		return nil, errors.NewHTTPError(http.StatusBadRequest, "failed to read config", err)
 	}
 
 	go func() {

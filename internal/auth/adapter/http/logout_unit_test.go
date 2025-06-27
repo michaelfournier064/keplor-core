@@ -9,7 +9,9 @@ import (
 
 	authapp "github.com/KeplorStudios/keplor-core/internal/auth/app"
 	authdomain "github.com/KeplorStudios/keplor-core/internal/auth/domain"
-	common "github.com/KeplorStudios/keplor-core/internal/common"
+	"github.com/KeplorStudios/keplor-core/internal/common/logger"
+	"github.com/KeplorStudios/keplor-core/internal/common/service"
+	"github.com/KeplorStudios/keplor-core/internal/common/utils"
 	tokenport "github.com/KeplorStudios/keplor-core/internal/token/port"
 	"github.com/google/uuid"
 )
@@ -39,12 +41,12 @@ func (s *stubTokenService) DeleteAllTokens(context.Context, string) error { retu
 
 func TestLogoutHandler(t *testing.T) {
 	tokenSvc := &stubTokenService{}
-	svc := authapp.NewService(stubRepo{}, &common.Service{TokenService: tokenSvc})
-	h := NewHTTPHandlerWithJWT(svc, &common.StdLogger{}, "secret")
+	svc := authapp.NewService(stubRepo{}, &service.Service{TokenService: tokenSvc})
+	h := NewHTTPHandlerWithJWT(svc, &logger.StdLogger{}, "secret")
 
 	req := httptest.NewRequest(http.MethodPost, "/logout", nil)
 	sessTok := uuid.NewString()
-	ctx := context.WithValue(req.Context(), common.MiddlewareSessionKey(), sessTok)
+	ctx := context.WithValue(req.Context(), utils.MiddlewareSessionKey(), sessTok)
 	req = req.WithContext(ctx)
 	w := httptest.NewRecorder()
 	h.Logout(w, req)

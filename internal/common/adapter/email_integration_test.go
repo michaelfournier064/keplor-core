@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	common "github.com/KeplorStudios/keplor-core/internal/common"
+	"github.com/KeplorStudios/keplor-core/internal/common/email"
 	"github.com/brianvoe/gofakeit/v7"
 )
 
@@ -86,7 +86,7 @@ func TestSMTPSender(t *testing.T) {
 	addr, stop := startSMTP(t, true)
 	defer stop()
 	host, port, _ := net.SplitHostPort(addr)
-	s := &common.SMTPSender{Host: host, Port: port, Username: "u", Password: "p", From: "from@test", Env: "stage"}
+	s := &email.SMTPSender{Host: host, Port: port, Username: "u", Password: "p", From: "from@test", Env: "stage"}
 	if err := s.SendEmail("to@test", "sub", "body"); err != nil {
 		t.Fatalf("send %v", err)
 	}

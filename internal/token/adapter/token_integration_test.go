@@ -7,9 +7,10 @@ import (
 	"testing"
 	"time"
 
-	common "github.com/KeplorStudios/keplor-core/internal/common"
+	"github.com/KeplorStudios/keplor-core/internal/common/database"
 	"github.com/KeplorStudios/keplor-core/internal/token/adapter/postgres"
 	tokenapp "github.com/KeplorStudios/keplor-core/internal/token/app"
+	tokenport "github.com/KeplorStudios/keplor-core/internal/token/port"
 	"github.com/brianvoe/gofakeit/v7"
 	"github.com/testcontainers/testcontainers-go"
 	"github.com/testcontainers/testcontainers-go/wait"
@@ -39,7 +40,7 @@ func TestMain(m *testing.M) {
 	port, _ := c.MappedPort(ctx, "5432")
 	dsn := fmt.Sprintf("postgres://postgres:postgres@%s:%s/keplor_core_test?sslmode=disable", host, port.Port())
 	os.Setenv("DATABASE_URL", dsn)
-	if testDB, err = common.InitDB(); err != nil {
+	if testDB, err = database.InitDB(); err != nil {
 		fmt.Println("db init", err)
 		_ = c.Terminate(ctx)
 		os.Exit(1)
@@ -49,7 +50,9 @@ func TestMain(m *testing.M) {
 		_ = c.Terminate(ctx)
 		os.Exit(1)
 	}
-	if err := common.RunMigrations(testDB); err != nil {
+	// Register models for migration
+	database.RegisterModels(&tokenport.Token{})
+	if err := database.RunMigrations(testDB); err != nil {
 		fmt.Println("migrate", err)
 		_ = c.Terminate(ctx)
 		os.Exit(1)
