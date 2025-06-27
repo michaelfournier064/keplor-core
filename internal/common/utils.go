@@ -1,4 +1,4 @@
-package platform
+package common
 
 import (
 	"regexp"
@@ -50,7 +50,7 @@ func MiddlewareSessionKey() interface{} {
 	return ContextKey("jti")
 }
 
-// Validation error messages used throughout the platform package.
+// Validation error messages used throughout the common package.
 const (
 	// ErrMsgEmailRequired indicates a missing email address.
 	ErrMsgEmailRequired = "email is required"

@@ -1,23 +1,21 @@
-package platform
+package common
 
 import (
 	"context"
 	"fmt"
+	"net/http"
 	"os"
 	"time"
-
-	"github.com/KeplorStudios/keplor-core/internal/common/apperr"
-	"github.com/KeplorStudios/keplor-core/pkg/token"
 )
 
-// Service aggregates common platform functionality such as email and token services.
+// Service aggregates common common functionality such as email and token services.
 type Service struct {
 	EmailService EmailService
-	TokenService token.TokenService
+	TokenService TokenService
 }
 
 // NewService constructs a Service using the provided email sender and token service implementations.
-func NewService(emailSender EmailSender, tokenService token.TokenService) *Service {
+func NewService(emailSender EmailSender, tokenService TokenService) *Service {
 	return &Service{
 		EmailService: emailSender,
 		TokenService: tokenService,
@@ -28,7 +26,7 @@ func NewService(emailSender EmailSender, tokenService token.TokenService) *Servi
 func (s *Service) SendTokenEmail(ctx context.Context, userID, userEmail, tokenType, subject, template string, expiresIn time.Duration) error {
 	token, err := s.TokenService.GenerateToken(ctx, userID, tokenType, expiresIn)
 	if err != nil {
-		return apperr.New(apperr.CodeInternal, "send token email: generate token error", err)
+		return NewHTTPError(http.StatusInternalServerError, "send token email: generate token error", err)
 	}
 	url := fmt.Sprintf("https://%s/%s/%s", os.Getenv("BASE_DOMAIN"), tokenType, token)
 	body := fmt.Sprintf(template, url)

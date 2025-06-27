@@ -1,11 +1,11 @@
-package platform
+package common
 
 import (
 	"errors"
+	"net/http"
 	"testing"
 	"time"
 
-	"github.com/KeplorStudios/keplor-core/internal/common/apperr"
 	"github.com/brianvoe/gofakeit/v7"
 )
 
@@ -15,15 +15,15 @@ func TestErrorHelpers(t *testing.T) {
 		t.Fatalf("gofakeit.Seed: %v", err)
 	}
 	t.Logf("seed=%d", seed)
-	apiErr := APIError{Code: 400, Message: "bad", Detail: "detail"}
+	apiErr := NewAPIError(400, "bad", "detail")
 	if apiErr.Error() == "" {
 		t.Fatal("expected error string")
 	}
-	wrapped := errors.New("context: x")
+	wrapped := WrapError("context", errors.New("x"))
 	if wrapped == nil {
 		t.Fatal("wrap error nil")
 	}
-	if errors.New("msg") == nil {
+	if New("msg") == nil {
 		t.Fatal("expected error")
 	}
 }
@@ -53,20 +53,22 @@ func TestValidationAndBusinessErrors(t *testing.T) {
 	}
 }
 
-func TestAppErrHelpers(t *testing.T) {
+func TestHTTPErrorHelpers(t *testing.T) {
 	seed := time.Now().UnixNano()
 	if err := gofakeit.Seed(seed); err != nil {
 		t.Fatalf("gofakeit.Seed: %v", err)
 	}
 	t.Logf("seed=%d", seed)
-	herr := apperr.New(apperr.CodeBadRequest, "teapot", nil)
+	herr := NewHTTPError(418, "teapot", nil)
 	if herr.Error() != "teapot" {
 		t.Fatal("error string")
 	}
-	if !apperr.Is(herr, apperr.CodeBadRequest) {
-		t.Fatal("expected bad request")
+	status, msg := ToHTTPResponse(herr)
+	if status != 418 || msg != "teapot" {
+		t.Fatalf("unexpected http resp %d %s", status, msg)
 	}
-	if apperr.Is(errors.New("other"), apperr.CodeBadRequest) {
-		t.Fatal("unexpected match")
+	status, _ = ToHTTPResponse(errors.New("other"))
+	if status != http.StatusInternalServerError {
+		t.Fatalf("unexpected %d", status)
 	}
 }

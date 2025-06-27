@@ -1,13 +1,13 @@
-package platform
+package common
 
 import (
 	"context"
 	"errors"
+	"net/http"
 	"os"
 	"testing"
 	"time"
 
-	"github.com/KeplorStudios/keplor-core/internal/common/apperr"
 	tokenport "github.com/KeplorStudios/keplor-core/internal/token/port"
 	"github.com/brianvoe/gofakeit/v7"
 )
@@ -93,8 +93,9 @@ func TestServiceSendTokenEmailTokenErr(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected error")
 	}
-	if !apperr.Is(err, apperr.CodeInternal) {
-		t.Fatalf("unexpected error: %v", err)
+	status, msg := ToHTTPResponse(err)
+	if status != http.StatusInternalServerError || msg != "send token email: generate token error" {
+		t.Fatalf("unexpected http error: %d %s", status, msg)
 	}
 	if email.to != "" {
 		t.Fatalf("email should not be sent")

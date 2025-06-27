@@ -10,8 +10,7 @@ import (
 
 	authdomain "github.com/KeplorStudios/keplor-core/internal/auth/domain"
 	authport "github.com/KeplorStudios/keplor-core/internal/auth/port"
-	platform "github.com/KeplorStudios/keplor-core/internal/common"
-	"github.com/KeplorStudios/keplor-core/internal/common/apperr"
+	common "github.com/KeplorStudios/keplor-core/internal/common"
 	tokenport "github.com/KeplorStudios/keplor-core/internal/token/port"
 )
 
@@ -40,17 +39,17 @@ func (f *fakeEmailService) SendEmail(to, subject, body string) error {
 
 // fakeTokenService stores tokens in memory for tests.
 type fakeTokenService struct {
-	tokens        map[string]*tokenport.Token
+	tokens        map[string]tokenport.Token
 	lastGenerated string
 }
 
 func newFakeTokenService() *fakeTokenService {
-	return &fakeTokenService{tokens: make(map[string]*tokenport.Token)}
+	return &fakeTokenService{tokens: make(map[string]tokenport.Token)}
 }
 
 func (f *fakeTokenService) GenerateToken(ctx context.Context, userID, tokenType string, expiresIn time.Duration) (string, error) {
 	tok := uuid.NewString()
-	f.tokens[tok] = tokenport.NewToken(userID, tok, tokenType, time.Now().Add(expiresIn))
+	f.tokens[tok] = tokenport.Token{Token: tok, UserID: userID, Type: tokenType, ExpiresAt: time.Now().Add(expiresIn).UnixMilli()}
 	f.lastGenerated = tok
 	return tok, nil
 }
@@ -58,9 +57,9 @@ func (f *fakeTokenService) GenerateToken(ctx context.Context, userID, tokenType 
 func (f *fakeTokenService) ValidateToken(ctx context.Context, token, tokenType string) (*tokenport.Token, error) {
 	t, ok := f.tokens[token]
 	if !ok || t.Type != tokenType || time.Now().After(time.UnixMilli(t.ExpiresAt)) {
-		return nil, apperr.New(apperr.CodeUnauthorized, "invalid or expired token", nil)
+		return nil, common.ErrInvalidOrExpiredToken
 	}
-	return t, nil
+	return &t, nil
 }
 
 func (f *fakeTokenService) DeleteToken(ctx context.Context, token string) error {
@@ -135,7 +134,7 @@ func newTestService() (*Service, *fakeUserRepo, *fakeTokenService, *fakeEmailSer
 	repo := newFakeUserRepo()
 	tokenSvc := newFakeTokenService()
 	emailSvc := &fakeEmailService{}
-	psvc := platform.NewService(emailSvc, tokenSvc)
+	psvc := common.NewService(emailSvc, tokenSvc)
 	svc := NewService(repo, psvc)
 	return svc, repo, tokenSvc, emailSvc
 }

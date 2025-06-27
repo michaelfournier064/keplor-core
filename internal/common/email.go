@@ -1,12 +1,11 @@
-package platform
+package common
 
 import (
 	"crypto/tls"
 	"fmt"
+	"net/http"
 	"net/smtp"
 	"os"
-
-	"github.com/KeplorStudios/keplor-core/internal/common/apperr"
 )
 
 // EmailSender sends emails.
@@ -57,42 +56,42 @@ func (s *SMTPSender) SendEmail(to, subject, body string) error {
 	}
 
 	if (s.Env == "production" || s.Env == "prod") && tlsconfig.InsecureSkipVerify {
-		return apperr.New(apperr.CodeInternal, "SECURITY: InsecureSkipVerify must not be enabled in production!", nil)
+		return NewHTTPError(http.StatusInternalServerError, "SECURITY: InsecureSkipVerify must not be enabled in production!", nil)
 	}
 
 	c, err := smtp.Dial(hostPort)
 	if err != nil {
-		return apperr.New(apperr.CodeInternal, "smtp dial error", err)
+		return NewHTTPError(http.StatusInternalServerError, "smtp dial error", err)
 	}
 	defer c.Close()
 
 	if ok, _ := c.Extension("STARTTLS"); ok {
 		if err = c.StartTLS(tlsconfig); err != nil {
-			return apperr.New(apperr.CodeInternal, "smtp starttls error", err)
+			return NewHTTPError(http.StatusInternalServerError, "smtp starttls error", err)
 		}
 	} else {
 		if s.Env == "production" || s.Env == "prod" {
-			return apperr.New(apperr.CodeInternal, "SMTP server does not support STARTTLS; refusing to send credentials in plain text", nil)
+			return NewHTTPError(http.StatusInternalServerError, "SMTP server does not support STARTTLS; refusing to send credentials in plain text", nil)
 		}
 	}
 	if s.Env != "development" && s.Env != "dev" && s.Env != "test" {
 		if err = c.Auth(smtp.PlainAuth("", s.Username, s.Password, s.Host)); err != nil {
-			return apperr.New(apperr.CodeInternal, "smtp auth error", err)
+			return NewHTTPError(http.StatusInternalServerError, "smtp auth error", err)
 		}
 	}
 	if err = c.Mail(s.From); err != nil {
-		return apperr.New(apperr.CodeInternal, "smtp mail error", err)
+		return NewHTTPError(http.StatusInternalServerError, "smtp mail error", err)
 	}
 	if err = c.Rcpt(to); err != nil {
-		return apperr.New(apperr.CodeInternal, "smtp rcpt error", err)
+		return NewHTTPError(http.StatusInternalServerError, "smtp rcpt error", err)
 	}
 	w, err := c.Data()
 	if err != nil {
-		return apperr.New(apperr.CodeInternal, "smtp data error", err)
+		return NewHTTPError(http.StatusInternalServerError, "smtp data error", err)
 	}
 	_, err = w.Write([]byte(msg))
 	if err != nil {
-		return apperr.New(apperr.CodeInternal, "smtp write error", err)
+		return NewHTTPError(http.StatusInternalServerError, "smtp write error", err)
 	}
 	return w.Close()
 }

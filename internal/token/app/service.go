@@ -7,10 +7,12 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"io"
+	"net/http"
 	"time"
 
-	"github.com/KeplorStudios/keplor-core/internal/common/apperr"
+	common "github.com/KeplorStudios/keplor-core/internal/common"
 	"github.com/KeplorStudios/keplor-core/internal/token/port"
+	"github.com/google/uuid"
 )
 
 // Service handles token operations.
@@ -33,7 +35,7 @@ func NewService(repo port.Repository) Service {
 func generateToken(r io.Reader) (string, string, error) {
 	b := make([]byte, 32)
 	if _, err := r.Read(b); err != nil {
-		return "", "", apperr.New(apperr.CodeInternal, "generate token: random bytes", err)
+		return "", "", common.NewHTTPError(http.StatusInternalServerError, "generate token: random bytes", err)
 	}
 	plain := base64.URLEncoding.EncodeToString(b)
 	hash := sha256.Sum256([]byte(plain))
@@ -45,9 +47,15 @@ func (s *service) GenerateToken(ctx context.Context, userID, tokenType string, e
 	if err != nil {
 		return "", err
 	}
-	tok := port.NewToken(userID, hashed, tokenType, time.Now().Add(expiresIn))
-	if err := s.repo.Save(ctx, tok); err != nil {
-		return "", apperr.New(apperr.CodeInternal, "generate token: repo save", err)
+	t := &port.Token{
+		ID:        uuid.NewString(),
+		Token:     hashed,
+		UserID:    userID,
+		Type:      tokenType,
+		ExpiresAt: time.Now().Add(expiresIn).UnixMilli(),
+	}
+	if err := s.repo.Save(ctx, t); err != nil {
+		return "", common.NewHTTPError(http.StatusInternalServerError, "generate token: repo save", err)
 	}
 	return plain, nil
 }
@@ -56,8 +64,8 @@ func (s *service) ValidateToken(ctx context.Context, plainToken, tokenType strin
 	hash := sha256.Sum256([]byte(plainToken))
 	hashedToken := hex.EncodeToString(hash[:])
 	t, err := s.repo.Find(ctx, hashedToken, tokenType)
-	if err != nil || t == nil || time.UnixMilli(t.ExpiresAt).Before(time.Now()) {
-		return nil, apperr.New(apperr.CodeUnauthorized, "invalid or expired token", err)
+	if err != nil || t == nil || t.ExpiresAtTime().Before(time.Now()) {
+		return nil, common.ErrInvalidOrExpiredToken
 	}
 	return t, nil
 }
@@ -70,3 +78,5 @@ func (s *service) DeleteToken(ctx context.Context, plainToken string) error {
 func (s *service) DeleteAllTokens(ctx context.Context, userID string) error {
 	return s.repo.DeleteAll(ctx, userID)
 }
+
+var _ common.TokenService = (*service)(nil)

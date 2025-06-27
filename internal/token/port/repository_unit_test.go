@@ -1,16 +1,10 @@
 package port
 
-import (
-	"testing"
-	"time"
-)
+import "testing"
 
-func TestNewToken(t *testing.T) {
-	tok := NewToken("u", "val", "reset", time.Now().Add(time.Hour))
-	if tok.UserID != "u" || tok.Token != "val" || tok.Type != "reset" {
-		t.Fatalf("unexpected token: %#v", tok)
-	}
-	if tok.ID == "" || tok.ExpiresAt == 0 {
-		t.Fatalf("missing fields: %#v", tok)
+func TestExpiresAtTime(t *testing.T) {
+	tok := Token{ExpiresAt: 1000}
+	if tok.ExpiresAtTime().UnixMilli() != 1000 {
+		t.Fatalf("wrong time")
 	}
 }

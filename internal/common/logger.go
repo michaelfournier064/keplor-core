@@ -1,9 +1,9 @@
-package platform
+package common
 
 import (
 	"log"
 
-	"github.com/sirupsen/logrus"
+	"go.uber.org/zap"
 )
 
 // Logger defines a generic logging interface for info and error messages.
@@ -27,22 +27,21 @@ func (l *StdLogger) Error(msg string, args ...interface{}) {
 
 // DefaultLogger logs to logrus with JSON formatting.
 type DefaultLogger struct {
-	logger *logrus.Logger
+	logger *zap.SugaredLogger
 }
 
 // NewDefaultLogger returns a new DefaultLogger using logrus with JSON formatting.
 func NewDefaultLogger() *DefaultLogger {
-	l := logrus.New()
-	l.SetFormatter(&logrus.JSONFormatter{})
-	return &DefaultLogger{logger: l}
+	l, _ := zap.NewProduction()
+	return &DefaultLogger{logger: l.Sugar()}
 }
 
 // Info logs informational messages using logrus.
 func (l *DefaultLogger) Info(msg string, args ...interface{}) {
-	l.logger.WithFields(logrus.Fields{}).Info(msg)
+	l.logger.Infow(msg, args...)
 }
 
 // Error logs error messages using logrus.
 func (l *DefaultLogger) Error(msg string, args ...interface{}) {
-	l.logger.WithFields(logrus.Fields{}).Error(msg)
+	l.logger.Errorw(msg, args...)
 }

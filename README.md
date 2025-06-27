@@ -16,7 +16,7 @@ Keplor Core is a modern Go application for authentication, password reset, and u
 - Unit and integration tests (with Testcontainers-based integration)
 - **All database migrations are handled automatically by GORM's AutoMigrate.**
 
-  The helper `platform.RunMigrations` migrates the auth and token models by default.
+  The helper `common.RunMigrations` migrates the auth and token models by default.
 
 ## Repository Layout
 
@@ -24,10 +24,8 @@ Keplor Core is a modern Go application for authentication, password reset, and u
 - `internal/` - application code grouped by bounded context
 - `internal/auth/` - auth domain with `domain`, `app`, `port`, and `adapter` layers
 - `internal/common/` - cross-cutting helpers (config, DB, logging, middleware)
-- `pkg/` - public facades for external use
-- `api/` - protocol definitions
+- `web/` - static assets and generated TypeScript SDK
 - `scripts/` and `deploy/` - dev and deployment tools
-- `test/` - shared test assets
 
 ## Getting Started
 
@@ -151,7 +149,7 @@ http://localhost:2413/api/health
 
   ```sh
   godoc -http=:6060
-  # Then visit http://localhost:6060/pkg/your/module/path
+  # Then visit http://localhost:6060/pkg/github.com/KeplorStudios/keplor-core
   ```
 
 ## API Documentation

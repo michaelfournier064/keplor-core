@@ -1,8 +1,7 @@
 package port
 
 import (
-	platform "github.com/KeplorStudios/keplor-core/internal/common"
-	"github.com/KeplorStudios/keplor-core/internal/common/apperr"
+	common "github.com/KeplorStudios/keplor-core/internal/common"
 )
 
 // RegisterRequest is the registration payload.
@@ -18,22 +17,22 @@ type RegisterRequest struct {
 // Validate checks RegisterRequest fields.
 func (r *RegisterRequest) Validate() error {
 	if r.Email == "" {
-		return &platform.ValidationError{Field: "Email", Message: platform.ErrMsgEmailRequired}
+		return &common.ValidationError{Field: "Email", Message: common.ErrMsgEmailRequired}
 	}
-	if !platform.IsValidEmail(r.Email) {
-		return &platform.ValidationError{Field: "Email", Message: platform.ErrMsgInvalidEmail}
+	if !common.IsValidEmail(r.Email) {
+		return &common.ValidationError{Field: "Email", Message: common.ErrMsgInvalidEmail}
 	}
 	if r.Password == "" {
-		return &platform.ValidationError{Field: "Password", Message: platform.ErrMsgPasswordRequired}
+		return &common.ValidationError{Field: "Password", Message: common.ErrMsgPasswordRequired}
 	}
-	if !platform.IsValidPassword(r.Password) {
-		return &platform.ValidationError{Field: "Password", Message: platform.ErrMsgInvalidPassword}
+	if !common.IsValidPassword(r.Password) {
+		return &common.ValidationError{Field: "Password", Message: common.ErrMsgInvalidPassword}
 	}
 	if r.Username == "" {
-		return &platform.ValidationError{Field: "Username", Message: platform.ErrMsgUsernameRequired}
+		return &common.ValidationError{Field: "Username", Message: common.ErrMsgUsernameRequired}
 	}
-	if len(r.Username) < 3 || len(r.Username) > 20 || !platform.IsValidUsername(r.Username) {
-		return &platform.ValidationError{Field: "Username", Message: platform.ErrMsgInvalidUsername}
+	if len(r.Username) < 3 || len(r.Username) > 20 || !common.IsValidUsername(r.Username) {
+		return &common.ValidationError{Field: "Username", Message: common.ErrMsgInvalidUsername}
 	}
 	return nil
 }
@@ -48,7 +47,7 @@ type VerifyEmailRequest struct {
 // Validate checks VerifyEmailRequest fields.
 func (r *VerifyEmailRequest) Validate() error {
 	if r.Token == "" {
-		return apperr.New(apperr.CodeBadRequest, platform.ErrMsgTokenRequired, nil)
+		return common.NewHTTPError(400, common.ErrMsgTokenRequired, nil)
 	}
 	return nil
 }
@@ -79,19 +78,19 @@ type LoginRequest struct {
 // Validate checks LoginRequest fields.
 func (r *LoginRequest) Validate() error {
 	if r.Identifier == "" {
-		return &platform.ValidationError{Field: "Identifier", Message: "Email or username is required"}
+		return &common.ValidationError{Field: "Identifier", Message: "Email or username is required"}
 	}
 	if r.Password == "" {
-		return &platform.ValidationError{Field: "Password", Message: platform.ErrMsgPasswordRequired}
+		return &common.ValidationError{Field: "Password", Message: common.ErrMsgPasswordRequired}
 	}
 	if len(r.Password) < 8 {
-		return &platform.ValidationError{Field: "Password", Message: platform.ErrMsgInvalidPassword}
+		return &common.ValidationError{Field: "Password", Message: common.ErrMsgInvalidPassword}
 	}
 	if len(r.Password) > 64 {
-		return &platform.ValidationError{Field: "Password", Message: platform.ErrMsgInvalidPassword}
+		return &common.ValidationError{Field: "Password", Message: common.ErrMsgInvalidPassword}
 	}
-	if platform.ContainsWhitespace(r.Password) {
-		return &platform.ValidationError{Field: "Password", Message: platform.ErrMsgInvalidPassword}
+	if common.ContainsWhitespace(r.Password) {
+		return &common.ValidationError{Field: "Password", Message: common.ErrMsgInvalidPassword}
 	}
 	return nil
 }
@@ -111,10 +110,10 @@ type ForgotPasswordRequest struct {
 // Validate checks ForgotPasswordRequest fields.
 func (r *ForgotPasswordRequest) Validate() error {
 	if r.Email == "" {
-		return apperr.New(apperr.CodeBadRequest, platform.ErrMsgEmailRequired, nil)
+		return common.NewHTTPError(400, common.ErrMsgEmailRequired, nil)
 	}
-	if !platform.IsValidEmail(r.Email) {
-		return apperr.New(apperr.CodeBadRequest, platform.ErrMsgInvalidEmail, nil)
+	if !common.IsValidEmail(r.Email) {
+		return common.NewHTTPError(400, common.ErrMsgInvalidEmail, nil)
 	}
 	return nil
 }
@@ -136,13 +135,13 @@ type ResetPasswordRequest struct {
 // Validate checks ResetPasswordRequest fields.
 func (r *ResetPasswordRequest) Validate() error {
 	if r.Token == "" {
-		return apperr.New(apperr.CodeBadRequest, platform.ErrMsgTokenRequired, nil)
+		return common.NewHTTPError(400, common.ErrMsgTokenRequired, nil)
 	}
 	if r.NewPassword == "" {
-		return apperr.New(apperr.CodeBadRequest, platform.ErrMsgNewPasswordRequired, nil)
+		return common.NewHTTPError(400, common.ErrMsgNewPasswordRequired, nil)
 	}
-	if !platform.IsValidPassword(r.NewPassword) {
-		return apperr.New(apperr.CodeBadRequest, platform.ErrMsgInvalidPassword, nil)
+	if !common.IsValidPassword(r.NewPassword) {
+		return common.NewHTTPError(400, common.ErrMsgInvalidPassword, nil)
 	}
 	return nil
 }
@@ -172,14 +171,14 @@ type LogoutResponse struct {
 }
 
 func (r *UpdateUserRequest) Validate() error {
-	if !platform.IsValidEmail(r.Email) {
-		return apperr.New(apperr.CodeBadRequest, platform.ErrMsgInvalidEmail, nil)
+	if !common.IsValidEmail(r.Email) {
+		return common.NewHTTPError(400, common.ErrMsgInvalidEmail, nil)
 	}
-	if !platform.IsValidPassword(r.Password) {
-		return apperr.New(apperr.CodeBadRequest, platform.ErrMsgInvalidPassword, nil)
+	if !common.IsValidPassword(r.Password) {
+		return common.NewHTTPError(400, common.ErrMsgInvalidPassword, nil)
 	}
-	if r.Username != "" && !platform.IsValidUsername(r.Username) {
-		return apperr.New(apperr.CodeBadRequest, platform.ErrMsgInvalidUsername, nil)
+	if r.Username != "" && !common.IsValidUsername(r.Username) {
+		return common.NewHTTPError(400, common.ErrMsgInvalidUsername, nil)
 	}
 	return nil
 }
