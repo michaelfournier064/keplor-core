@@ -169,6 +169,73 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Response'
+  /tokens/generate:
+    post:
+      summary: Generate a new token
+      description: "Requires `Authorization: Bearer <jwt>` header from login"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerateTokenRequest'
+      responses:
+        '200':
+          description: Token generated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response'
+  /tokens/validate:
+    post:
+      summary: Validate a token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ValidateTokenRequest'
+      responses:
+        '200':
+          description: Token validation result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response'
+  /tokens/delete:
+    delete:
+      summary: Delete a specific token
+      description: "Requires `Authorization: Bearer <jwt>` header from login"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteTokenRequest'
+      responses:
+        '200':
+          description: Token deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response'
+  /tokens/delete-all:
+    delete:
+      summary: Delete all tokens for a user
+      description: "Requires `Authorization: Bearer <jwt>` header from login"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteAllTokensRequest'
+      responses:
+        '200':
+          description: All tokens deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response'
   /health:
     get:
       summary: Health check
@@ -202,3 +269,84 @@ components:
           type: boolean
         message:
           type: string
+    GenerateTokenRequest:
+      type: object
+      properties:
+        token_type:
+          type: string
+          description: Type of token to generate (e.g., "session", "reset", "verify")
+        expires_in:
+          type: integer
+          description: Duration in seconds for the token to be valid (60 to 31536000)
+      required: [token_type, expires_in]
+    GenerateTokenResponse:
+      type: object
+      properties:
+        token:
+          type: string
+          description: The generated token string
+        expires_at:
+          type: string
+          format: date-time
+          description: When the token expires
+        token_type:
+          type: string
+          description: The type of the generated token
+    ValidateTokenRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          description: The token to validate
+        token_type:
+          type: string
+          description: The expected type of the token
+      required: [token, token_type]
+    ValidateTokenResponse:
+      type: object
+      properties:
+        valid:
+          type: boolean
+          description: Whether the token is valid
+        user_id:
+          type: string
+          description: The user ID associated with the token (if valid)
+        expires_at:
+          type: string
+          format: date-time
+          description: When the token expires (if valid)
+        token_type:
+          type: string
+          description: The type of the token (if valid)
+    DeleteTokenRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          description: The token to delete
+      required: [token]
+    DeleteTokenResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the token was successfully deleted
+        message:
+          type: string
+          description: Additional information about the operation
+    DeleteAllTokensRequest:
+      type: object
+      properties:
+        user_id:
+          type: string
+          description: The user ID whose tokens should be deleted
+      required: [user_id]
+    DeleteAllTokensResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the operation was successful
+        message:
+          type: string
+          description: Additional information about the operation

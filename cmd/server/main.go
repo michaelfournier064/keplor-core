@@ -22,6 +22,7 @@ import (
 	"github.com/KeplorStudios/keplor-core/internal/common/logger"
 	cmw "github.com/KeplorStudios/keplor-core/internal/common/middleware"
 	"github.com/KeplorStudios/keplor-core/internal/common/service"
+	tokenhttp "github.com/KeplorStudios/keplor-core/internal/token/adapter/http"
 	tokenpostgres "github.com/KeplorStudios/keplor-core/internal/token/adapter/postgres"
 	tokenapp "github.com/KeplorStudios/keplor-core/internal/token/app"
 
@@ -99,6 +100,15 @@ func main() {
 			r.With(cmw.JWTAuthMiddleware(jwtSecret, tokenService)).Put("/auth/update-user", http.HandlerFunc(authHandler.UpdateUser))
 			r.With(cmw.JWTAuthMiddleware(jwtSecret, tokenService)).Delete("/auth/delete-account", http.HandlerFunc(authHandler.DeleteAccount))
 			r.With(cmw.JWTAuthMiddleware(jwtSecret, tokenService)).Post("/auth/logout", http.HandlerFunc(authHandler.Logout))
+		})
+
+		// Token management endpoints
+		tokenHandler := tokenhttp.NewHTTPHandler(tokenService, log)
+		r.Group(func(r chi.Router) {
+			r.With(cmw.JWTAuthMiddleware(jwtSecret, tokenService)).Post("/tokens/generate", http.HandlerFunc(tokenHandler.GenerateToken))
+			r.Post("/tokens/validate", http.HandlerFunc(tokenHandler.ValidateToken))
+			r.With(cmw.JWTAuthMiddleware(jwtSecret, tokenService)).Delete("/tokens/delete", http.HandlerFunc(tokenHandler.DeleteToken))
+			r.With(cmw.JWTAuthMiddleware(jwtSecret, tokenService)).Delete("/tokens/delete-all", http.HandlerFunc(tokenHandler.DeleteAllTokens))
 		})
 	})
 
