@@ -16,7 +16,13 @@ Keplor Core is a modern Go application for authentication, password reset, and u
 - Unit and integration tests (with Testcontainers-based integration)
 - **All database migrations are handled automatically by GORM's AutoMigrate.**
 
-  The helper `common.RunMigrations` migrates the auth and token models by default.
+  The application automatically runs database migrations on startup for all registered models:
+  - User authentication and management (`auth.User`)
+  - Token management (`token.Token`)
+  - Email records (`email.Email`)
+  - Health check records (`health.Health`)
+
+  Migrations are applied both when starting the server and when running the dedicated migrate command.
 
 ## Repository Layout
 
@@ -76,6 +82,25 @@ Or build and run with Docker Compose:
 ```sh
 docker compose -f docker/docker-compose.yml up --build
 ```
+
+**Note:** The Docker setup automatically handles database migrations through the server's built-in automigration feature. No separate migration container is needed.
+
+### Database Migrations
+
+The application automatically runs database migrations on startup. However, you can also run migrations manually for database setup or troubleshooting:
+
+```sh
+go run ./cmd/migrate
+```
+
+This will create all necessary database tables for:
+
+- User authentication and management
+- Token management  
+- Email records
+- Health check records
+
+**Note:** The server automatically runs migrations on startup, so manual migration is typically only needed for initial database setup or troubleshooting.
 
 ### Server Health Check
 
@@ -278,14 +303,14 @@ curl -X DELETE http://localhost:2413/api/auth/delete-account \
 | DATABASE_URL      | Database connection string         | Yes      | postgres://...           |
 | SMTP_HOST         | SMTP server host                   | Yes      | mailpit                  |
 | SMTP_PORT         | SMTP server port                   | Yes      | 1025                     |
-| SMTP_USER         | SMTP username                      | Dev/Test: No, Prod: Yes | testuser |
-| SMTP_PASS         | SMTP password                      | Dev/Test: No, Prod: Yes | testpass |
+| SMTP_USERNAME         | SMTP username                      | Dev/Test: No, Prod: Yes | testuser |
+| SMTP_PASSWORD         | SMTP password                      | Dev/Test: No, Prod: Yes | testpass |
 | SMTP_FROM         | Sender email address               | Yes      | <noreply@example.com>    |
 | SHUTDOWN_TIMEOUT  | Graceful shutdown timeout (seconds)| No       | 10                       |
 | JWT_SECRET        | JWT signing secret                 | Yes      | supersecret              |
 | ENV               | Environment (dev, test, prod)      | No       | development              |
 
-- In development/test, SMTP_USER and SMTP_PASS are optional.
+- In development/test, SMTP_USERNAME and SMTP_PASSWORD are optional.
 - Never commit real secrets to version control.
 
 ## Dependency Management

@@ -1,73 +1,52 @@
 package config
 
 import (
-	"flag"
 	"net/http"
 	"net/url"
 	"os"
-	"os/signal"
 	"strconv"
 	"strings"
 	"sync"
-	"syscall"
 
-	"github.com/KeplorStudios/keplor-core/internal/common/errors"
-	"github.com/spf13/viper"
+	"github.com/KeplorStudios/keplor-core/common/errors"
+	"github.com/joho/godotenv"
 )
 
-var configFlagsOnce sync.Once
+var configOnce sync.Once
 
-// Config holds app config.
+// Config holds the application configuration loaded from environment variables.
 type Config struct {
 	Port            string
 	DatabaseURL     string
 	SMTPHost        string
 	SMTPPort        string
-	SMTPUser        string
+	SMTPUsername    string
 	SMTPPassword    string
 	SMTPFrom        string
 	ShutdownTimeout int
 	JWTSecret       string
 }
 
-// ReloadableConfig wraps Config and allows live reload.
-type ReloadableConfig struct {
-	*Config
-	mu sync.RWMutex
-}
+// parseConfigFromEnv loads and validates configuration from environment variables.
+func parseConfigFromEnv() (*Config, error) {
+	_ = godotenv.Load()
 
-func (c *ReloadableConfig) load(path string) error {
-	viper.SetConfigFile(path)
-	viper.AutomaticEnv()
-	if err := viper.ReadInConfig(); err != nil {
-		return err
-	}
-	cfg, err := parseConfig()
-	if err != nil {
-		return err
-	}
-	c.mu.Lock()
-	c.Config = cfg
-	c.mu.Unlock()
-	return nil
-}
+	port := os.Getenv("PORT")
+	databaseURL := os.Getenv("DATABASE_URL")
+	smtpHost := os.Getenv("SMTP_HOST")
+	smtpPort := os.Getenv("SMTP_PORT")
+	smtpUsername := os.Getenv("SMTP_USERNAME")
+	smtpPassword := os.Getenv("SMTP_PASSWORD")
+	smtpFrom := os.Getenv("SMTP_FROM")
+	shutdownTimeoutStr := os.Getenv("SHUTDOWN_TIMEOUT")
+	jwtSecret := os.Getenv("JWT_SECRET")
+	environment := os.Getenv("ENV")
 
-func parseConfig() (*Config, error) {
-	finalPort := viper.GetString("port")
-	finalDB := viper.GetString("database_url")
-	smtpHost := viper.GetString("smtp_host")
-	smtpPort := viper.GetString("smtp_port")
-	smtpUser := viper.GetString("smtp_user")
-	smtpPassword := viper.GetString("smtp_pass")
-	smtpFrom := viper.GetString("smtp_from")
-	shutdownTimeoutStr := viper.GetString("shutdown_timeout")
-	jwtSecret := viper.GetString("jwt_secret")
-	env := viper.GetString("env")
 	missing := []string{}
-	if finalPort == "" {
+	if port == "" {
 		missing = append(missing, "PORT")
 	}
-	if finalDB == "" {
+	if databaseURL == "" {
 		missing = append(missing, "DATABASE_URL")
 	}
 	if smtpHost == "" {
@@ -82,37 +61,44 @@ func parseConfig() (*Config, error) {
 	if jwtSecret == "" {
 		missing = append(missing, "JWT_SECRET")
 	}
-	if env != "development" && env != "dev" && env != "test" {
-		if smtpUser == "" {
-			missing = append(missing, "SMTP_USER")
+
+	// SMTP credentials are only required in production environments
+	if environment != "development" && environment != "dev" && environment != "test" {
+		if smtpUsername == "" {
+			missing = append(missing, "SMTP_USERNAME")
 		}
 		if smtpPassword == "" {
-			missing = append(missing, "SMTP_PASS")
+			missing = append(missing, "SMTP_PASSWORD")
 		}
 	}
+
 	if len(missing) > 0 {
 		return nil, errors.NewHTTPError(http.StatusBadRequest, "missing required environment variables: "+strings.Join(missing, ", "), nil)
 	}
-	if _, err := strconv.Atoi(finalPort); err != nil {
-		return nil, errors.NewHTTPError(http.StatusBadRequest, "PORT must be a number", err)
+
+	if _, err := strconv.Atoi(port); err != nil {
+		return nil, errors.NewHTTPError(http.StatusBadRequest, "PORT must be a valid number", err)
 	}
-	if _, err := url.ParseRequestURI(finalDB); err != nil {
+
+	if _, err := url.ParseRequestURI(databaseURL); err != nil {
 		return nil, errors.NewHTTPError(http.StatusBadRequest, "DATABASE_URL must be a valid URL", err)
 	}
+
 	shutdownTimeout := 0
 	if shutdownTimeoutStr != "" {
 		var err error
 		shutdownTimeout, err = strconv.Atoi(shutdownTimeoutStr)
 		if err != nil {
-			return nil, errors.NewHTTPError(http.StatusBadRequest, "invalid SHUTDOWN_TIMEOUT", err)
+			return nil, errors.NewHTTPError(http.StatusBadRequest, "SHUTDOWN_TIMEOUT must be a valid number", err)
 		}
 	}
+
 	return &Config{
-		Port:            finalPort,
-		DatabaseURL:     finalDB,
+		Port:            port,
+		DatabaseURL:     databaseURL,
 		SMTPHost:        smtpHost,
 		SMTPPort:        smtpPort,
-		SMTPUser:        smtpUser,
+		SMTPUsername:    smtpUsername,
 		SMTPPassword:    smtpPassword,
 		SMTPFrom:        smtpFrom,
 		ShutdownTimeout: shutdownTimeout,
@@ -120,29 +106,15 @@ func parseConfig() (*Config, error) {
 	}, nil
 }
 
-// LoadConfig loads config from env or flags and watches for SIGHUP.
-func LoadConfig() (*ReloadableConfig, error) {
-	var path string
-	configFlagsOnce.Do(func() {
-		ptr := flag.String("config", "configs/config.yaml", "config file path")
-		if !flag.Parsed() {
-			flag.Parse()
-		}
-		path = *ptr
+// LoadConfig loads configuration from environment variables and returns a Config instance.
+func LoadConfig() (*Config, error) {
+	var cfg *Config
+	var err error
+	configOnce.Do(func() {
+		cfg, err = parseConfigFromEnv()
 	})
-
-	rc := &ReloadableConfig{}
-	if err := rc.load(path); err != nil {
-		return nil, errors.NewHTTPError(http.StatusBadRequest, "failed to read config", err)
+	if err != nil {
+		return nil, err
 	}
-
-	go func() {
-		sig := make(chan os.Signal, 1)
-		signal.Notify(sig, syscall.SIGHUP)
-		for range sig {
-			_ = rc.load(path)
-		}
-	}()
-
-	return rc, nil
+	return cfg, nil
 }

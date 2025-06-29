@@ -41,6 +41,29 @@ Thank you for contributing to Keplor Core, an internal Keplor Studios project. P
 - Use meaningful commit messages.
 - Follow internal code review and security policies.
 
+## Commit Message Practices
+
+Use the following format for commit messages:
+
+```text
+{type}: {item} - {description}
+```
+
+- **type**: The kind of change (e.g., feat, fix, docs, refactor, test, chore)
+- **item**: The main area or file affected (e.g., auth, email, README)
+- **description**: A short summary of the change
+
+**Examples:**
+
+- `feat: auth - add JWT token refresh endpoint`
+- `fix: email - correct SMTP port parsing`
+- `docs: README - clarify environment variable usage`
+- `refactor: token - simplify token validation logic`
+- `test: auth - add integration tests for login`
+- `chore: Makefile - update test coverage target`
+
+Keep commit messages concise and descriptive. Use the imperative mood (e.g., "add", not "added").
+
 ## Pull Requests
 
 - Create feature branches from `main`.

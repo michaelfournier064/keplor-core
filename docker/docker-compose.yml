@@ -25,26 +25,18 @@ services:
       timeout: 2s
       retries: 15
 
-  migrate:
-    build:
-      context: ..
-      dockerfile: docker/Dockerfile
-    command: ["go", "run", "./cmd/migrate"]
-    depends_on:
-      db:
-        condition: service_healthy
-
   app:
     build:
       context: ..
       dockerfile: docker/Dockerfile
+    command: ["/bin/keplor-core"]
     ports:
       - "2413:2413"
+    env_file:
+      - .env.docker
     depends_on:
       db:
         condition: service_healthy
       mailpit:
         condition: service_healthy
-      migrate:
-        condition: service_started
 

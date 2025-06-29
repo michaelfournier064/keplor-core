@@ -11,5 +11,3 @@ FROM gcr.io/distroless/base-debian12
 COPY --from=builder /bin/keplor-core /bin/keplor-core
 USER nonroot
 EXPOSE 2413
-ENTRYPOINT ["/bin/keplor-core"]
-CMD []

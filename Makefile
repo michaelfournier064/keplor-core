@@ -1,43 +1,84 @@
-.PHONY: unit integration docker-build docker-up docker-down docker prod-server coverage docker-prune
+.PHONY: test test-unit test-integration test-coverage test-benchmark test-race clean help
 
-## Run pure unit tests (fast, skips integration)
-unit:
-	go test ./...
+## Run all tests
+test:
+	@echo "🧪 Running all tests..."
+	go test -v ./...
 
-## Run integration tests using Testcontainers
-integration:
-	@echo "Running integration tests in the following files:"
-	go test -tags=integration ./...
+## Run unit tests only
+test-unit:
+	@echo "🧪 Running unit tests..."
+	go test -v ./tests/unit/...
 
+## Run integration tests only
+test-integration:
+	@echo "🔗 Running integration tests..."
+	go test -v ./tests/integration/...
 
-## Build all Docker images
+## Run tests with coverage
+test-coverage:
+	@echo "📊 Running tests with coverage..."
+	@mkdir -p coverage
+	go test -v -coverprofile=coverage/coverage.out -covermode=atomic ./...
+	go tool cover -html=coverage/coverage.out -o coverage/coverage.html
+	@echo "📈 Coverage report: coverage/coverage.html"
+
+## Run benchmarks
+test-benchmark:
+	@echo "⚡ Running benchmarks..."
+	go test -bench=. -benchmem ./tests/...
+
+## Run race detection
+test-race:
+	@echo "🏁 Running race detection..."
+	go test -race ./...
+
+## Clean test artifacts
+clean:
+	@echo "🧹 Cleaning test artifacts..."
+	@rm -rf coverage/
+	@rm -f test.log
+	@echo "✅ Cleanup completed"
+
+## Docker commands (existing)
 docker-build:
 	docker compose -f docker/docker-compose.yml build
 
-## Spin up all services (db, migrate, app, mailpit, etc.)
 docker-up:
 	docker compose -f docker/docker-compose.yml up --build
 
-## Bring down all services and remove volumes/networks
 docker-down:
 	docker compose -f docker/docker-compose.yml down -v
 
-## Restart all services
 docker: docker-down docker-up
 
-# Runs production server
 prod-server:
 	go run ./cmd/server
 
-## Generate and view coverage report
 coverage:
 	go test -coverprofile=coverage.out -tags=integration ./...
 	go tool cover -html=coverage.out -o coverage.html
 	@echo "Open coverage.html in your browser to view the report."
 
-## Clean up unused Docker resources
 docker-prune:
 	docker system prune -af
 	docker image prune -af
 	docker volume prune -f
 	docker network prune -f
+
+## Help
+help:
+	@echo "Available test commands:"
+	@echo "  test          - Run all tests"
+	@echo "  test-unit     - Run unit tests only"
+	@echo "  test-integration - Run integration tests only"
+	@echo "  test-coverage - Run tests with coverage report"
+	@echo "  test-benchmark - Run benchmarks"
+	@echo "  test-race     - Run race detection"
+	@echo "  clean         - Clean test artifacts"
+	@echo ""
+	@echo "Or use go commands directly:"
+	@echo "  go test -v ./...                    # All tests"
+	@echo "  go test -v ./tests/unit/...         # Unit tests"
+	@echo "  go test -v ./tests/integration/...  # Integration tests"
+	@echo "  go test -coverprofile=coverage.out ./...  # With coverage"

@@ -1,0 +1,321 @@
+// Package auth provides HTTP handlers for user authentication and account management.
+// It includes registration, login, email verification, password reset, and account management endpoints.
+package auth
+
+import (
+	"net/http"
+	"time"
+
+	"github.com/KeplorStudios/keplor-core/common/api"
+	"github.com/KeplorStudios/keplor-core/common/errors"
+	"github.com/KeplorStudios/keplor-core/common/logger"
+	"github.com/KeplorStudios/keplor-core/common/middleware"
+	"github.com/google/uuid"
+)
+
+// HTTPHandler handles HTTP requests for authentication and user management.
+// It provides endpoints for user registration, login, email verification, and account management.
+type HTTPHandler struct {
+	svc       *Service      // Business logic service
+	log       logger.Logger // Application logger
+	jwtSecret string        // JWT signing secret
+}
+
+// NewHTTPHandlerWithJWT creates a new HTTPHandler with explicit JWT secret configuration.
+// This is the preferred constructor for production use.
+func NewHTTPHandlerWithJWT(svc *Service, log logger.Logger, jwtSecret string) *HTTPHandler {
+	return &HTTPHandler{svc: svc, log: log, jwtSecret: jwtSecret}
+}
+
+// DeleteAccount handles HTTP requests to delete a user account.
+// It requires authentication and a confirmation string to prevent accidental deletions.
+func (h *HTTPHandler) DeleteAccount(w http.ResponseWriter, r *http.Request) {
+	var req DeleteAccountRequest
+	if err := api.HandleRequestParseWithLogging(w, r, &req, h.log); err != nil {
+		return
+	}
+
+	// Authenticate user before allowing account deletion
+	user, err := h.svc.Authenticate(r.Context(), req.Identifier, req.Password)
+	if err != nil {
+		_, msg := errors.ToHTTPResponse(err)
+		api.WriteAuthenticationError(w, msg, "AUTHENTICATION_FAILED")
+		requestCtx := api.GetRequestContext(r)
+		h.log.Error("Account deletion failed - authentication error",
+			"identifier", req.Identifier,
+			"error", err,
+			"request_id", requestCtx.RequestID,
+			"ip", requestCtx.IP)
+		return
+	}
+
+	// Verify that the authenticated user matches the token
+	tokenUserID, ok := r.Context().Value(middleware.MiddlewareContextKey()).(string)
+	if !ok || tokenUserID == "" || tokenUserID != user.ID.String() {
+		api.WriteAuthorizationError(w, "Invalid or missing authorization", "UNAUTHORIZED")
+		return
+	}
+
+	// Require explicit confirmation to prevent accidental deletions
+	expectedConfirmation := "DELETE " + user.Username
+	if req.Confirmation != expectedConfirmation {
+		api.WriteValidationError(w, "confirmation", "Confirmation must be: "+expectedConfirmation, "INVALID_CONFIRMATION")
+		return
+	}
+
+	// Perform account deletion
+	if err := h.svc.DeleteAccount(r.Context(), user.ID); err != nil {
+		status, msg := errors.ToHTTPResponse(err)
+		api.WriteError[interface{}](w, status, msg, []api.APIError{
+			{Field: "account", Message: "Failed to delete account", Code: "DELETE_FAILED"},
+		})
+		return
+	}
+
+	api.WriteSuccess[interface{}](w, http.StatusOK, nil, "Account deleted successfully")
+	requestCtx := api.GetRequestContext(r)
+	h.log.Info("Account deleted successfully",
+		"user_id", user.ID,
+		"request_id", requestCtx.RequestID,
+		"ip", requestCtx.IP)
+}
+
+// UpdateUser handles HTTP requests to update user information.
+// It allows users to update their email and username while maintaining data integrity.
+func (h *HTTPHandler) UpdateUser(w http.ResponseWriter, r *http.Request) {
+	var req UpdateUserRequest
+	if err := api.HandleRequestParseWithLogging(w, r, &req, h.log); err != nil {
+		return
+	}
+
+	// Extract user ID from JWT token
+	userID, ok := r.Context().Value(middleware.MiddlewareContextKey()).(string)
+	if !ok || userID == "" {
+		api.WriteAuthorizationError(w, "Invalid or missing authorization", "UNAUTHORIZED")
+		return
+	}
+
+	// Parse user ID from string to UUID
+	uuidUserID, err := uuid.Parse(userID)
+	if err != nil {
+		api.WriteValidationError(w, "user_id", "Invalid user ID format", "INVALID_USER_ID")
+		return
+	}
+
+	// Update user information
+	user, err := h.svc.UpdateUser(r.Context(), uuidUserID, &req)
+	if err != nil {
+		status, msg := errors.ToHTTPResponse(err)
+		api.WriteError[interface{}](w, status, msg, []api.APIError{
+			{Field: "update", Message: "Failed to update user", Code: "UPDATE_FAILED"},
+		})
+		return
+	}
+
+	response := UpdateUserResponse{
+		Message: "User updated successfully",
+		User: UserResponse{
+			ID:       user.ID,
+			Email:    user.Email,
+			Username: user.Username,
+			Theme:    user.Theme,
+		},
+	}
+	api.WriteSuccess(w, http.StatusOK, response, "User updated successfully")
+	requestCtx := api.GetRequestContext(r)
+	h.log.Info("User information updated",
+		"user_id", user.ID,
+		"request_id", requestCtx.RequestID,
+		"ip", requestCtx.IP)
+}
+
+// Register handles HTTP requests to create new user accounts.
+// It validates user input, creates the account, and sends a verification email.
+func (h *HTTPHandler) Register(w http.ResponseWriter, r *http.Request) {
+	var req RegisterRequest
+	if err := api.HandleRequestParseWithLogging(w, r, &req, h.log); err != nil {
+		return
+	}
+
+	// Create new user account
+	user, err := h.svc.Register(r.Context(), &req)
+	if err != nil {
+		status, msg := errors.ToHTTPResponse(err)
+		api.WriteError[interface{}](w, status, msg, []api.APIError{
+			{Field: "registration", Message: "Failed to register user", Code: "REGISTRATION_FAILED"},
+		})
+		requestCtx := api.GetRequestContext(r)
+		h.log.Error("User registration failed",
+			"error", err,
+			"request_id", requestCtx.RequestID,
+			"ip", requestCtx.IP)
+		return
+	}
+
+	response := RegisterResponse{
+		Message:  "User registered successfully",
+		Email:    user.Email,
+		Username: user.Username,
+	}
+	api.WriteSuccess(w, http.StatusOK, response, "User registered successfully")
+	requestCtx := api.GetRequestContext(r)
+	h.log.Info("New user registered",
+		"user_id", user.ID,
+		"request_id", requestCtx.RequestID,
+		"ip", requestCtx.IP)
+}
+
+// VerifyEmail handles HTTP requests to verify user email addresses.
+// It validates the verification token and marks the email as verified.
+func (h *HTTPHandler) VerifyEmail(w http.ResponseWriter, r *http.Request) {
+	var req VerifyEmailRequest
+	if err := api.HandleRequestParseWithLogging(w, r, &req, h.log); err != nil {
+		return
+	}
+
+	// Verify email using the provided token
+	serviceResp, err := h.svc.VerifyEmail(r.Context(), &req)
+	if err != nil {
+		status, msg := errors.ToHTTPResponse(err)
+		api.WriteError[interface{}](w, status, msg, []api.APIError{
+			{Field: "verification", Message: "Failed to verify email", Code: "VERIFICATION_FAILED"},
+		})
+		return
+	}
+	outResp := VerifyEmailResponse{
+		Message:       "Email verified successfully",
+		Email:         serviceResp.Email,
+		EmailVerified: serviceResp.EmailVerified,
+	}
+	api.WriteSuccess(w, http.StatusOK, outResp, "Email verified successfully")
+	requestCtx := api.GetRequestContext(r)
+	h.log.Info("Email verified successfully",
+		"email", serviceResp.Email,
+		"request_id", requestCtx.RequestID,
+		"ip", requestCtx.IP)
+}
+
+// Login handles HTTP requests to authenticate users and create sessions.
+// It validates credentials and returns a JWT token for authenticated access.
+func (h *HTTPHandler) Login(w http.ResponseWriter, r *http.Request) {
+	var req LoginRequest
+	if err := api.HandleRequestParseWithLogging(w, r, &req, h.log); err != nil {
+		return
+	}
+
+	// Authenticate user credentials
+	user, err := h.svc.Authenticate(r.Context(), req.Identifier, req.Password)
+	if err != nil {
+		_, msg := errors.ToHTTPResponse(err)
+		api.WriteAuthenticationError(w, msg, "AUTHENTICATION_FAILED")
+		requestCtx := api.GetRequestContext(r)
+		h.log.Error("Login failed",
+			"identifier", req.Identifier,
+			"error", err,
+			"request_id", requestCtx.RequestID,
+			"ip", requestCtx.IP)
+		return
+	}
+
+	// Generate JWT token for authenticated session
+	token, err := h.svc.GenerateSessionToken(r.Context(), user.ID.String(), 24*time.Hour)
+	if err != nil {
+		status, msg := errors.ToHTTPResponse(err)
+		api.WriteError[interface{}](w, status, msg, []api.APIError{
+			{Field: "token", Message: "Failed to generate session token", Code: "TOKEN_GENERATION_FAILED"},
+		})
+		return
+	}
+
+	response := LoginResponse{
+		Token: token,
+		User: UserResponse{
+			ID:       user.ID,
+			Email:    user.Email,
+			Username: user.Username,
+			Theme:    user.Theme,
+		},
+	}
+	api.WriteSuccess(w, http.StatusOK, response, "Login successful")
+	requestCtx := api.GetRequestContext(r)
+	h.log.Info("User logged in",
+		"user_id", user.ID,
+		"request_id", requestCtx.RequestID,
+		"ip", requestCtx.IP)
+}
+
+// Logout handles HTTP requests to invalidate user sessions.
+// It removes the JWT token from the valid tokens list.
+func (h *HTTPHandler) Logout(w http.ResponseWriter, r *http.Request) {
+	token := r.Header.Get("Authorization")
+	if token == "" {
+		api.WriteValidationError(w, "authorization", "Authorization header is required", "MISSING_TOKEN")
+		return
+	}
+
+	if err := h.svc.DeleteSessionToken(r.Context(), token); err != nil {
+		api.WriteInternalServerError(w, "Failed to logout", "LOGOUT_FAILED")
+		return
+	}
+
+	api.WriteSuccess[interface{}](w, http.StatusOK, nil, "Logout successful")
+	requestCtx := api.GetRequestContext(r)
+	h.log.Info("User logged out",
+		"request_id", requestCtx.RequestID,
+		"ip", requestCtx.IP)
+}
+
+// ForgotPassword handles HTTP requests to initiate password reset.
+// It sends a password reset email if the user exists.
+func (h *HTTPHandler) ForgotPassword(w http.ResponseWriter, r *http.Request) {
+	var req ForgotPasswordRequest
+	if err := api.HandleRequestParseWithLogging(w, r, &req, h.log); err != nil {
+		return
+	}
+
+	// Send password reset email
+	if err := h.svc.ForgotPassword(r.Context(), req.Email); err != nil {
+		status, msg := errors.ToHTTPResponse(err)
+		api.WriteError[interface{}](w, status, msg, []api.APIError{
+			{Field: "email", Message: "Failed to send password reset email", Code: "EMAIL_SEND_FAILED"},
+		})
+		return
+	}
+
+	response := ForgotPasswordResponse{
+		Message: "Password reset email sent",
+	}
+	api.WriteSuccess(w, http.StatusOK, response, "Password reset email sent")
+	requestCtx := api.GetRequestContext(r)
+	h.log.Info("Password reset email sent",
+		"email", req.Email,
+		"request_id", requestCtx.RequestID,
+		"ip", requestCtx.IP)
+}
+
+// ResetPassword handles HTTP requests to reset passwords using tokens.
+// It validates the reset token and updates the user's password.
+func (h *HTTPHandler) ResetPassword(w http.ResponseWriter, r *http.Request) {
+	var req ResetPasswordRequest
+	if err := api.HandleRequestParseWithLogging(w, r, &req, h.log); err != nil {
+		return
+	}
+
+	// Reset password using the provided token
+	if err := h.svc.ResetPassword(r.Context(), &req); err != nil {
+		status, msg := errors.ToHTTPResponse(err)
+		api.WriteError[interface{}](w, status, msg, []api.APIError{
+			{Field: "reset", Message: "Failed to reset password", Code: "PASSWORD_RESET_FAILED"},
+		})
+		return
+	}
+
+	response := ResetPasswordResponse{
+		Message: "Password has been reset successfully",
+	}
+	api.WriteSuccess(w, http.StatusOK, response, "Password has been reset successfully")
+	requestCtx := api.GetRequestContext(r)
+	h.log.Info("Password reset successfully",
+		"request_id", requestCtx.RequestID,
+		"ip", requestCtx.IP)
+}
