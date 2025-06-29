@@ -1,4 +1,4 @@
-.PHONY: test test-unit test-integration test-coverage test-benchmark test-race clean help
+.PHONY: test test-unit test-integration test-coverage test-benchmark test-race clean help docs docs-clean
 
 ## Run all tests
 test:
@@ -18,10 +18,9 @@ test-integration:
 ## Run tests with coverage
 test-coverage:
 	@echo "📊 Running tests with coverage..."
-	@mkdir -p coverage
-	go test -v -coverprofile=coverage/coverage.out -covermode=atomic ./...
-	go tool cover -html=coverage/coverage.out -o coverage/coverage.html
-	@echo "📈 Coverage report: coverage/coverage.html"
+	go test -v -coverprofile=coverage.out -covermode=atomic ./...
+	go tool cover -html=coverage.out -o coverage.html
+	@echo "📈 Coverage report: coverage.html"
 
 ## Run benchmarks
 test-benchmark:
@@ -36,9 +35,21 @@ test-race:
 ## Clean test artifacts
 clean:
 	@echo "🧹 Cleaning test artifacts..."
-	@rm -rf coverage/
-	@rm -f test.log
+	@if exist coverage rmdir /s /q coverage
+	@if exist test.log del test.log
 	@echo "✅ Cleanup completed"
+
+## Generate API documentation
+docs:
+	@echo "📚 Generating API documentation..."
+	go run ./cmd/docs -source=. -output=./docs/output -title="Keplor Core API" -description="Comprehensive API for Keplor Core backend services" -version="1.0.0" -base-url="http://localhost:8080"
+	@echo "✅ Documentation generated in ./docs/output/"
+
+## Clean documentation artifacts
+docs-clean:
+	@echo "🧹 Cleaning documentation artifacts..."
+	@if exist docs\output rmdir /s /q docs\output
+	@echo "✅ Documentation cleanup completed"
 
 ## Docker commands (existing)
 docker-build:
@@ -68,7 +79,9 @@ docker-prune:
 
 ## Help
 help:
-	@echo "Available test commands:"
+	@echo "Available commands:"
+	@echo ""
+	@echo "Testing:"
 	@echo "  test          - Run all tests"
 	@echo "  test-unit     - Run unit tests only"
 	@echo "  test-integration - Run integration tests only"
@@ -77,8 +90,24 @@ help:
 	@echo "  test-race     - Run race detection"
 	@echo "  clean         - Clean test artifacts"
 	@echo ""
+	@echo "Documentation:"
+	@echo "  docs          - Generate API documentation"
+	@echo "  docs-clean    - Clean documentation artifacts"
+	@echo ""
+	@echo "Docker:"
+	@echo "  docker-build  - Build Docker containers"
+	@echo "  docker-up     - Start Docker containers"
+	@echo "  docker-down   - Stop Docker containers"
+	@echo "  docker        - Restart Docker containers"
+	@echo "  docker-prune  - Clean Docker system"
+	@echo ""
+	@echo "Development:"
+	@echo "  prod-server   - Run production server"
+	@echo "  coverage      - Generate coverage report"
+	@echo ""
 	@echo "Or use go commands directly:"
 	@echo "  go test -v ./...                    # All tests"
 	@echo "  go test -v ./tests/unit/...         # Unit tests"
 	@echo "  go test -v ./tests/integration/...  # Integration tests"
 	@echo "  go test -coverprofile=coverage.out ./...  # With coverage"
+	@echo "  go run ./cmd/docs                   # Generate documentation"

@@ -1,6 +1,6 @@
 // Package health provides health check functionality for the Keplor Core API.
 // It includes health status reporting, system checks, and readiness/liveness endpoints
-// for monitoring the application's operational state.
+// for monitoring the application's operational state and dependencies.
 //
 // The package is organized into the following components:
 //   - DTOs: Request and response data structures for health checks
@@ -10,42 +10,17 @@
 //
 // Example usage:
 //
-//	healthService := health.NewService()
-//	response := healthService.GetHealthStatus(ctx)
+//	healthService := health.NewHealthService(db, logger)
+//	response := healthService.GetHealth(ctx)
 //
 // Dependencies:
 //   - common/utils: Utility functions for system checks and time operations
+//   - time: Time operations for health check timestamps
 package health
 
 import (
 	"time"
 )
-
-// HealthStatusResponse represents the response for a health check endpoint.
-// It contains the current health status and system information.
-//
-// Fields:
-//   - Status: Overall health status ("ok", "degraded", "unhealthy")
-//   - Uptime: Duration the application has been running
-//   - Timestamp: Time when the health check was performed
-//   - Version: Application version
-//   - System: System health metrics (optional)
-//
-// Example:
-//
-//	response := &HealthStatusResponse{
-//	    Status:    "ok",
-//	    Uptime:    "24h3m",
-//	    Timestamp: time.Now(),
-//	    Version:   "1.0.0",
-//	}
-type HealthStatusResponse struct {
-	Status    string               `json:"status"`
-	Uptime    string               `json:"uptime"`
-	Timestamp time.Time            `json:"timestamp"`
-	Version   string               `json:"version"`
-	System    *SystemHealthMetrics `json:"system,omitempty"`
-}
 
 // SystemHealthMetrics represents system-level health metrics.
 // It contains information about CPU, memory, and other system resources.

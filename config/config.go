@@ -1,3 +1,24 @@
+// Package config provides configuration management for the Keplor Core API.
+// It includes environment variable loading, validation, and centralized configuration
+// management with support for different environments (development, production).
+//
+// The package is organized into the following components:
+//   - Configuration loading: Environment variable parsing and validation
+//   - Configuration validation: Required field checking and format validation
+//   - Environment support: Different configuration requirements per environment
+//   - Singleton pattern: Thread-safe configuration loading with sync.Once
+//
+// Example usage:
+//
+//	cfg, err := config.LoadConfig()
+//	if err != nil {
+//	    // Handle configuration error
+//	}
+//	port := cfg.Port
+//
+// Dependencies:
+//   - github.com/joho/godotenv: Environment variable loading from .env files
+//   - common/errors: Error types and HTTP error handling
 package config
 
 import (
@@ -16,15 +37,15 @@ var configOnce sync.Once
 
 // Config holds the application configuration loaded from environment variables.
 type Config struct {
-	Port            string
-	DatabaseURL     string
-	SMTPHost        string
-	SMTPPort        string
-	SMTPUsername    string
-	SMTPPassword    string
-	SMTPFrom        string
-	ShutdownTimeout int
-	JWTSecret       string
+	Port            string // HTTP server port
+	DatabaseURL     string // PostgreSQL database connection URL
+	SMTPHost        string // SMTP server hostname
+	SMTPPort        string // SMTP server port
+	SMTPUsername    string // SMTP authentication username
+	SMTPPassword    string // SMTP authentication password
+	SMTPFrom        string // Sender email address
+	ShutdownTimeout int    // Graceful shutdown timeout in seconds
+	JWTSecret       string // JWT signing secret
 }
 
 // parseConfigFromEnv loads and validates configuration from environment variables.
@@ -107,6 +128,20 @@ func parseConfigFromEnv() (*Config, error) {
 }
 
 // LoadConfig loads configuration from environment variables and returns a Config instance.
+// It uses a singleton pattern with sync.Once to ensure thread-safe configuration loading
+// and validates all required environment variables before returning the configuration.
+//
+// Returns:
+//   - *Config: Application configuration with all required settings
+//   - error: HTTPError if required environment variables are missing or invalid
+//
+// Example:
+//
+//	cfg, err := config.LoadConfig()
+//	if err != nil {
+//	    // Handle configuration error
+//	}
+//	port := cfg.Port
 func LoadConfig() (*Config, error) {
 	var cfg *Config
 	var err error

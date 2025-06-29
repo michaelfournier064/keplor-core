@@ -1,25 +1,5 @@
 // Package api provides centralized request and response handling utilities for the Keplor Core API.
-// It includes request parsing, validation, error handling, and response formatting with consistent
-// patterns across all API endpoints.
-//
-// The package is organized into the following components:
-//   - Request parsing: JSON body parsing, query parameter parsing, and validation
-//   - Response handling: Structured error and success response formatting
-//   - Middleware: Request validation and content-type checking middleware
-//   - Utilities: Helper functions for common request/response operations
-//
-// Example usage:
-//
-//	var req RegisterRequest
-//	if err := api.HandleRequestParse(w, r, &req); err != nil {
-//	    return // Error response is automatically written
-//	}
-//	api.WriteSuccess(w, http.StatusOK, response, "Operation successful")
-//
-// Dependencies:
-//   - common/errors: Error types and validation error handling
-//   - net/http: HTTP request and response handling
-//   - encoding/json: JSON parsing and encoding
+// It includes request parsing, validation, error handling, and response formatting.
 package api
 
 import (
@@ -29,7 +9,7 @@ import (
 	"strings"
 )
 
-// RequestContext struct provides context information extracted from HTTP requests.
+// RequestContext provides context information extracted from HTTP requests.
 // It contains request metadata that can be used for logging, tracing, and request handling.
 //
 // Fields:

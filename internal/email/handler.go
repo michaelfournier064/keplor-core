@@ -1,3 +1,21 @@
+// Package email provides HTTP handlers for email operations in the Keplor Core API.
+// It includes email sending, template management, and email validation endpoints
+// with support for both plain text and HTML email formats.
+//
+// The package is organized into the following components:
+//   - Handlers: HTTP request handlers for email endpoints
+//   - Service: Business logic implementation for email sending
+//   - Repository: Data access layer for email persistence
+//   - DTOs: Request and response data structures for email operations
+//
+// Example usage:
+//
+//	emailHandler := email.NewHTTPHandler(emailService, logger)
+//	router.Post("/email/send", http.HandlerFunc(emailHandler.SendEmail))
+//
+// Dependencies:
+//   - common/api: Request and response handling utilities
+//   - common/logger: Application logging interface
 package email
 
 import (
@@ -9,18 +27,29 @@ import (
 )
 
 // HTTPHandler handles HTTP requests for email operations.
+// It provides endpoints for email sending and management.
 type HTTPHandler struct {
-	svc *EmailService
-	log logger.Logger
+	svc *EmailService // Email service for business logic
+	log logger.Logger // Application logger for request logging
 }
 
 // NewHTTPHandler creates a new email HTTP handler with the given email service and logger.
+//
+// Parameters:
+//   - svc: Email service for business logic
+//   - log: Application logger for request logging
+//
+// Returns:
+//   - *HTTPHandler: Initialized email HTTP handler
 func NewHTTPHandler(svc *EmailService, log logger.Logger) *HTTPHandler {
 	return &HTTPHandler{svc: svc, log: log}
 }
 
-// SendEmail handles HTTP requests to send emails via the email service.
-func (h *HTTPHandler) SendEmail(w http.ResponseWriter, r *http.Request) {
+// SendEmailHandler handles HTTP requests to send emails via the email service.
+//
+// Sends a plain text email to the specified recipient.
+// Returns email sending confirmation with metadata.
+func (h *HTTPHandler) SendEmailHandler(w http.ResponseWriter, r *http.Request) {
 	var req SendEmailRequest
 	if err := api.HandleRequestParseWithLogging(w, r, &req, h.log); err != nil {
 		return

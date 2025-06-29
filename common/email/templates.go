@@ -1,3 +1,21 @@
+// Package email provides email template management for the Keplor Core API.
+// It includes predefined email templates, template retrieval utilities, and centralized email content management.
+//
+// The package is organized into the following components:
+//   - Email templates: Predefined templates for common email scenarios
+//   - Template management: Template retrieval and validation utilities
+//   - Content centralization: Eliminates hardcoded email content throughout the app
+//
+// Example usage:
+//
+//	template, exists := email.GetEmailTemplate("email_verification")
+//	if exists {
+//	    body := fmt.Sprintf(template.Body, verificationURL)
+//	    // Send email with template content
+//	}
+//
+// Dependencies:
+//   - time: Duration handling for template expiration times
 package email
 
 import (
@@ -5,15 +23,33 @@ import (
 )
 
 // EmailTemplate represents a reusable email template with metadata.
+// It contains the subject, body content, expiration duration, and token type
+// for email templates that require token-based actions.
+//
+// Fields:
+//   - Subject: Email subject line
+//   - Body: Email body content (supports printf-style formatting)
+//   - ExpiresIn: Duration until the associated token expires (optional)
+//   - TokenType: Type of token associated with this template (optional)
+//
+// Example:
+//
+//	template := EmailTemplate{
+//	    Subject:   "Welcome to our platform",
+//	    Body:      "Hello %s, welcome to our service!",
+//	    ExpiresIn: 24 * time.Hour,
+//	    TokenType: "email_verification",
+//	}
 type EmailTemplate struct {
-	Subject   string
-	Body      string
-	ExpiresIn time.Duration
-	TokenType string
+	Subject   string        // Email subject line
+	Body      string        // Email body content with optional formatting
+	ExpiresIn time.Duration // Token expiration duration (optional)
+	TokenType string        // Associated token type (optional)
 }
 
 // EmailTemplates contains all predefined email templates used across the application.
-// This centralizes email content and eliminates hardcoded templates.
+// This centralizes email content and eliminates hardcoded templates throughout the codebase.
+// Each template is identified by a unique name and contains all necessary metadata.
 var EmailTemplates = map[string]EmailTemplate{
 	"email_verification": {
 		Subject:   "Email Verification Required",
@@ -46,6 +82,22 @@ var EmailTemplates = map[string]EmailTemplate{
 }
 
 // GetEmailTemplate retrieves an email template by name.
+// It provides a safe way to access predefined email templates with existence checking.
+//
+// Parameters:
+//   - name: The name of the template to retrieve
+//
+// Returns:
+//   - EmailTemplate: The requested template if found
+//   - bool: True if the template exists, false otherwise
+//
+// Example:
+//
+//	template, exists := email.GetEmailTemplate("email_verification")
+//	if !exists {
+//	    // Handle missing template
+//	}
+//	body := fmt.Sprintf(template.Body, verificationURL)
 func GetEmailTemplate(name string) (EmailTemplate, bool) {
 	template, exists := EmailTemplates[name]
 	return template, exists

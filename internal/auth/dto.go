@@ -11,7 +11,7 @@
 //
 // Example usage:
 //
-//	authService := auth.NewService(userRepo, emailService, tokenService)
+//	authService := auth.NewAuthService(userRepo, emailService, tokenService)
 //	response, err := authService.Register(ctx, &auth.RegisterRequest{
 //	    Email:    "user@example.com",
 //	    Username: "username",

@@ -1,0 +1,1376 @@
+{
+  "info": {
+    "title": "Keplor Core API",
+    "description": "Comprehensive API for Keplor Core backend services",
+    "version": "1.0.0",
+    "base_url": "http://localhost:8080"
+  },
+  "paths": {
+    "/api/v1/auth/delete": {
+      "summary": "",
+      "description": "",
+      "methods": {
+        "DELETE": {
+          "summary": "DeleteAccount permanently removes a user account and all associated data.",
+          "description": "DeleteAccount permanently removes a user account and all associated data.\nThis operation is irreversible and should be used with caution.",
+          "responses": {},
+          "tags": null
+        }
+      },
+      "responses": null,
+      "tags": null
+    },
+    "/api/v1/auth/forgot-password": {
+      "summary": "",
+      "description": "",
+      "methods": {
+        "POST": {
+          "summary": "ForgotPassword initiates the password reset process for a user.",
+          "description": "ForgotPassword initiates the password reset process for a user.\nIt sends a password reset email if the user exists, but does not reveal\nwhether the email exists or not for security reasons.",
+          "responses": {},
+          "tags": null
+        }
+      },
+      "responses": null,
+      "tags": null
+    },
+    "/api/v1/auth/register": {
+      "summary": "",
+      "description": "",
+      "methods": {
+        "POST": {
+          "summary": "Register creates a new user account with the provided information.",
+          "description": "Register creates a new user account with the provided information.\nIt validates the registration request, hashes the password, creates the user record,\nand sends a verification email. The user account is created but email verification\nis required before login is allowed.",
+          "requestBody": {
+            "description": "",
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegisterRequest"
+                }
+              }
+            }
+          },
+          "responses": {},
+          "tags": null
+        }
+      },
+      "responses": null,
+      "tags": null
+    },
+    "/api/v1/auth/reset-password": {
+      "summary": "",
+      "description": "",
+      "methods": {
+        "POST": {
+          "summary": "ResetPassword resets a user's password using a reset token.",
+          "description": "ResetPassword resets a user's password using a reset token.\nIt validates the token, updates the password hash, and sends a confirmation email.",
+          "requestBody": {
+            "description": "",
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResetPasswordRequest"
+                }
+              }
+            }
+          },
+          "responses": {},
+          "tags": null
+        }
+      },
+      "responses": null,
+      "tags": null
+    },
+    "/api/v1/auth/update": {
+      "summary": "",
+      "description": "",
+      "methods": {
+        "PUT": {
+          "summary": "UpdateUser updates a user's information (email and/or username).",
+          "description": "UpdateUser updates a user's information (email and/or username).\nIt validates the changes and ensures data integrity while updating the record.",
+          "responses": {},
+          "tags": null
+        }
+      },
+      "responses": null,
+      "tags": null
+    },
+    "/api/v1/auth/verify-email": {
+      "summary": "",
+      "description": "",
+      "methods": {
+        "POST": {
+          "summary": "VerifyEmail verifies a user's email address using a verification token.",
+          "description": "VerifyEmail verifies a user's email address using a verification token.\nIt validates the token, marks the email as verified, and sends a confirmation email.",
+          "requestBody": {
+            "description": "",
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifyEmailRequest"
+                }
+              }
+            }
+          },
+          "responses": {},
+          "tags": null
+        }
+      },
+      "responses": null,
+      "tags": null
+    },
+    "/api/v1/email/send": {
+      "summary": "",
+      "description": "",
+      "methods": {
+        "POST": {
+          "summary": "SendEmail sends an email via SMTP with appropriate security settings.",
+          "description": "SendEmail sends an email via SMTP with appropriate security settings.\nIt handles SMTP connection, authentication, and email delivery with\nenvironment-specific security configurations.\n\nParameters:\n  - to: Recipient email address\n  - subject: Email subject line\n  - body: Email body content\n\nReturns:\n  - error: HTTPError if email sending fails, nil otherwise\n\nExample:\n\n\terr := sender.SendEmail(\"user@example.com\", \"Welcome\", \"Welcome to our platform!\")",
+          "responses": {},
+          "tags": null
+        }
+      },
+      "responses": null,
+      "tags": null
+    },
+    "/api/v1/health": {
+      "summary": "",
+      "description": "",
+      "methods": {
+        "GET": {
+          "summary": "HealthHandler responds to HTTP health check requests with comprehensive health information.",
+          "description": "HealthHandler responds to HTTP health check requests with comprehensive health information.\n\nProvides detailed status of all application components and dependencies.\nReturns comprehensive health status with system metrics.",
+          "responses": {},
+          "tags": null
+        }
+      },
+      "responses": null,
+      "tags": null
+    },
+    "/api/v1/health/readiness": {
+      "summary": "",
+      "description": "",
+      "methods": {
+        "GET": {
+          "summary": "ReadinessHandler checks if the service is ready to accept traffic.",
+          "description": "ReadinessHandler checks if the service is ready to accept traffic.\n\nVerifies that all critical dependencies are available and functioning.\nReturns readiness status for container orchestration systems.",
+          "responses": {},
+          "tags": null
+        }
+      },
+      "responses": null,
+      "tags": null
+    },
+    "/api/v1/health/simple": {
+      "summary": "",
+      "description": "",
+      "methods": {
+        "GET": {
+          "summary": "SimpleHealthHandler provides a simple health check for load balancers and monitoring systems.",
+          "description": "SimpleHealthHandler provides a simple health check for load balancers and monitoring systems.\n\nReturns a basic \"OK\" or \"UNHEALTHY\" response without detailed information.\nReturns plain text response for load balancer compatibility.",
+          "responses": {},
+          "tags": null
+        }
+      },
+      "responses": null,
+      "tags": null
+    },
+    "/api/v1/tokens/generate": {
+      "summary": "",
+      "description": "",
+      "methods": {
+        "POST": {
+          "summary": "GenerateToken creates a new token for the specified user and type.",
+          "description": "GenerateToken creates a new token for the specified user and type.\n\nParameters:\n  - ctx: Context for timeout and cancellation control\n  - userID: User identifier for token association\n  - tokenType: Type of token to generate\n  - expiresIn: Duration until token expiration\n\nReturns:\n  - string: Generated plain text token\n  - error: HTTPError if token generation fails",
+          "responses": {},
+          "tags": null
+        }
+      },
+      "responses": null,
+      "tags": null
+    },
+    "/api/v1/tokens/validate": {
+      "summary": "",
+      "description": "",
+      "methods": {
+        "POST": {
+          "summary": "ValidateToken validates a token and returns its details if valid.",
+          "description": "ValidateToken validates a token and returns its details if valid.\n\nParameters:\n  - ctx: Context for timeout and cancellation control\n  - plainToken: Plain text token to validate\n  - tokenType: Expected token type\n\nReturns:\n  - *Token: Token metadata if valid\n  - error: HTTPError if token is invalid or expired",
+          "responses": {},
+          "tags": null
+        }
+      },
+      "responses": null,
+      "tags": null
+    }
+  },
+  "components": {
+    "schemas": {
+      "APIDocumentation": {
+        "type": "object",
+        "properties": {
+          "components": {
+            "type": "object"
+          },
+          "endpoints": {
+            "type": "array"
+          },
+          "generated_at": {},
+          "info": {
+            "type": "object"
+          },
+          "paths": {}
+        }
+      },
+      "APIError": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "APIResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "message": {
+            "type": "string"
+          },
+          "meta": {
+            "type": "object"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AuthenticationErrorResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "Component": {
+        "type": "object",
+        "properties": {
+          "Description": {
+            "type": "string"
+          },
+          "Examples": {},
+          "Name": {
+            "type": "string"
+          },
+          "Schema": {
+            "type": "object"
+          },
+          "Type": {
+            "type": "string"
+          }
+        }
+      },
+      "Components": {
+        "type": "object",
+        "properties": {
+          "headers": {},
+          "parameters": {},
+          "requestBodies": {},
+          "responses": {},
+          "schemas": {}
+        }
+      },
+      "Config": {
+        "type": "object",
+        "properties": {
+          "BaseURL": {
+            "type": "string"
+          },
+          "Description": {
+            "type": "string"
+          },
+          "IncludeExamples": {
+            "type": "boolean"
+          },
+          "IncludeTests": {
+            "type": "boolean"
+          },
+          "OutputPath": {
+            "type": "string"
+          },
+          "SourcePath": {
+            "type": "string"
+          },
+          "Title": {
+            "type": "string"
+          },
+          "Version": {
+            "type": "string"
+          }
+        }
+      },
+      "DatabaseHealthCheck": {
+        "type": "object",
+        "properties": {
+          "db": {}
+        }
+      },
+      "DefaultLogger": {
+        "type": "object",
+        "properties": {
+          "logger": {}
+        }
+      },
+      "DeleteAccountRequest": {
+        "type": "object",
+        "properties": {
+          "confirmation": {
+            "type": "string"
+          },
+          "identifier": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "DeleteAccountResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "DeleteAllTokensRequest": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id"
+        ]
+      },
+      "DeleteAllTokensResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "DeleteTokenRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
+      "DeleteTokenResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "DocumentationGenerator": {
+        "type": "object",
+        "properties": {
+          "apiDocs": {
+            "type": "object"
+          },
+          "components": {},
+          "config": {
+            "type": "object"
+          },
+          "endpoints": {}
+        }
+      },
+      "EmailErrorResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "EmailService": {
+        "type": "object",
+        "properties": {
+          "sender": {
+            "type": "object"
+          },
+          "tokenSvc": {}
+        }
+      },
+      "EmailTemplate": {
+        "type": "object",
+        "properties": {
+          "Body": {
+            "type": "string"
+          },
+          "ExpiresIn": {},
+          "Subject": {
+            "type": "string"
+          },
+          "TokenType": {
+            "type": "string"
+          }
+        }
+      },
+      "EndpointInfo": {
+        "type": "object",
+        "properties": {
+          "auth": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": "string"
+          },
+          "examples": {},
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "request": {
+            "type": "object"
+          },
+          "responses": {},
+          "summary": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "ForgotPasswordRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          }
+        }
+      },
+      "ForgotPasswordResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "GenerateTokenRequest": {
+        "type": "object",
+        "properties": {
+          "expires_in": {
+            "type": "integer"
+          },
+          "token_type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "token_type",
+          "expires_in"
+        ]
+      },
+      "GenerateTokenResponse": {
+        "type": "object",
+        "properties": {
+          "expires_at": {},
+          "token": {
+            "type": "string"
+          },
+          "token_type": {
+            "type": "string"
+          }
+        }
+      },
+      "HTTPError": {
+        "type": "object",
+        "properties": {
+          "Err": {
+            "type": "object"
+          },
+          "Message": {
+            "type": "string"
+          },
+          "Status": {
+            "type": "integer"
+          }
+        }
+      },
+      "HTTPHandler": {
+        "type": "object",
+        "properties": {
+          "log": {},
+          "svc": {
+            "type": "object"
+          }
+        }
+      },
+      "Header": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "example": {
+            "type": "string"
+          },
+          "format": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        }
+      },
+      "HealthCheckResult": {
+        "type": "object",
+        "properties": {
+          "duration": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "last_checked": {},
+          "message": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "object"
+          }
+        }
+      },
+      "HealthResponse": {
+        "type": "object",
+        "properties": {
+          "checks": {},
+          "status": {
+            "type": "object"
+          },
+          "summary": {
+            "type": "object"
+          },
+          "timestamp": {},
+          "uptime": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      },
+      "HealthSummary": {
+        "type": "object",
+        "properties": {
+          "degraded": {
+            "type": "integer"
+          },
+          "healthy": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "unhealthy": {
+            "type": "integer"
+          }
+        }
+      },
+      "Info": {
+        "type": "object",
+        "properties": {
+          "base_url": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "identifier",
+          "password"
+        ]
+      },
+      "LoginResponse": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "user": {
+            "type": "object"
+          }
+        }
+      },
+      "MediaType": {
+        "type": "object",
+        "properties": {
+          "examples": {},
+          "schema": {
+            "type": "object"
+          }
+        }
+      },
+      "MetaInfo": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string"
+          },
+          "timestamp": {},
+          "version": {
+            "type": "string"
+          }
+        }
+      },
+      "Method": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "examples": {},
+          "parameters": {
+            "type": "array"
+          },
+          "requestBody": {
+            "type": "object"
+          },
+          "responses": {},
+          "summary": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Parameter": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "example": {},
+          "format": {
+            "type": "string"
+          },
+          "in": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "type": {
+            "type": "string"
+          },
+          "validation": {
+            "type": "object"
+          }
+        }
+      },
+      "Path": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "examples": {},
+          "methods": {},
+          "parameters": {
+            "type": "array"
+          },
+          "responses": {},
+          "summary": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "RegisterRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          },
+          "theme": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "username",
+          "password"
+        ]
+      },
+      "RegisterResponse": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          }
+        }
+      },
+      "RequestBody": {
+        "type": "object",
+        "properties": {
+          "content": {},
+          "description": {
+            "type": "string"
+          },
+          "examples": {},
+          "required": {
+            "type": "boolean"
+          }
+        }
+      },
+      "RequestContext": {
+        "type": "object",
+        "properties": {
+          "IP": {
+            "type": "string"
+          },
+          "RequestID": {
+            "type": "string"
+          },
+          "UserAgent": {
+            "type": "string"
+          },
+          "UserID": {
+            "type": "string"
+          }
+        }
+      },
+      "RequestInfo": {
+        "type": "object",
+        "properties": {
+          "content_type": {
+            "type": "string"
+          },
+          "example": {},
+          "schema": {
+            "type": "object"
+          },
+          "validation": {}
+        }
+      },
+      "RequestMiddleware": {
+        "type": "object"
+      },
+      "ResetPasswordRequest": {
+        "type": "object",
+        "properties": {
+          "new_password": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          }
+        }
+      },
+      "ResetPasswordResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "Response": {
+        "type": "object",
+        "properties": {
+          "content": {},
+          "description": {
+            "type": "string"
+          },
+          "examples": {},
+          "headers": {}
+        }
+      },
+      "ResponseInfo": {
+        "type": "object",
+        "properties": {
+          "content_type": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "example": {},
+          "schema": {
+            "type": "object"
+          }
+        }
+      },
+      "SMTPSender": {
+        "type": "object",
+        "properties": {
+          "Env": {
+            "type": "string"
+          },
+          "From": {
+            "type": "string"
+          },
+          "Host": {
+            "type": "string"
+          },
+          "Password": {
+            "type": "string"
+          },
+          "Port": {
+            "type": "string"
+          },
+          "Username": {
+            "type": "string"
+          }
+        }
+      },
+      "Schema": {
+        "type": "object",
+        "properties": {
+          "$ref": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "enum": {
+            "type": "array"
+          },
+          "example": {},
+          "format": {
+            "type": "string"
+          },
+          "items": {
+            "type": "object"
+          },
+          "maxLength": {
+            "type": "integer"
+          },
+          "minLength": {
+            "type": "integer"
+          },
+          "pattern": {
+            "type": "string"
+          },
+          "properties": {},
+          "required": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "type": {
+            "type": "string"
+          }
+        }
+      },
+      "SendEmailRequest": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "to",
+          "subject",
+          "body"
+        ]
+      },
+      "SendEmailResponse": {
+        "type": "object",
+        "properties": {
+          "email_id": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "sent_at": {}
+        }
+      },
+      "Service": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": "object"
+          }
+        }
+      },
+      "SystemHealthMetrics": {
+        "type": "object",
+        "properties": {
+          "cpu_usage": {
+            "type": "number"
+          },
+          "disk_usage": {
+            "type": "integer"
+          },
+          "last_updated": {},
+          "memory_usage": {
+            "type": "integer"
+          },
+          "num_goroutine": {
+            "type": "integer"
+          }
+        }
+      },
+      "Token": {
+        "type": "object",
+        "properties": {
+          "CreatedAt": {},
+          "ExpiresAt": {},
+          "ID": {
+            "type": "string"
+          },
+          "Type": {
+            "type": "string"
+          },
+          "UpdatedAt": {},
+          "UserID": {
+            "type": "string"
+          }
+        }
+      },
+      "TokenErrorResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "TokenValidationErrorResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "UpdateUserRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "theme": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          }
+        }
+      },
+      "UpdateUserResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "user": {
+            "type": "object"
+          }
+        }
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "CreatedAt": {},
+          "Email": {
+            "type": "string"
+          },
+          "EmailVerified": {
+            "type": "boolean"
+          },
+          "ID": {},
+          "Password": {
+            "type": "string"
+          },
+          "Theme": {
+            "type": "string"
+          },
+          "UpdatedAt": {},
+          "Username": {
+            "type": "string"
+          }
+        }
+      },
+      "UserResponse": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "id": {},
+          "theme": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          }
+        }
+      },
+      "ValidateTokenRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "token_type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "token_type"
+        ]
+      },
+      "ValidateTokenResponse": {
+        "type": "object",
+        "properties": {
+          "expires_at": {},
+          "token_type": {
+            "type": "string"
+          },
+          "user_id": {
+            "type": "string"
+          },
+          "valid": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Validation": {
+        "type": "object",
+        "properties": {
+          "enum": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "format": {
+            "type": "string"
+          },
+          "maxLength": {
+            "type": "integer"
+          },
+          "minLength": {
+            "type": "integer"
+          },
+          "pattern": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ValidationError": {
+        "type": "object",
+        "properties": {
+          "Field": {
+            "type": "string"
+          },
+          "Message": {
+            "type": "string"
+          }
+        }
+      },
+      "ValidationErrorResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "VerifyEmailRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          }
+        }
+      },
+      "VerifyEmailResponse": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "email_verified": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "tokenRepository": {
+        "type": "object",
+        "properties": {
+          "db": {}
+        }
+      },
+      "userRepository": {
+        "type": "object",
+        "properties": {
+          "db": {}
+        }
+      }
+    }
+  },
+  "generated_at": "2025-06-29T18:02:02.8751559Z",
+  "endpoints": [
+    {
+      "path": "/api/v1/auth/verify-email",
+      "method": "POST",
+      "summary": "VerifyEmail verifies a user's email address using a verification token.",
+      "description": "VerifyEmail verifies a user's email address using a verification token.\nIt validates the token, marks the email as verified, and sends a confirmation email.",
+      "tags": null,
+      "auth": false,
+      "request": {
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/VerifyEmailRequest"
+        }
+      },
+      "responses": {}
+    },
+    {
+      "path": "/api/v1/health",
+      "method": "GET",
+      "summary": "HealthHandler responds to HTTP health check requests with comprehensive health information.",
+      "description": "HealthHandler responds to HTTP health check requests with comprehensive health information.\n\nProvides detailed status of all application components and dependencies.\nReturns comprehensive health status with system metrics.",
+      "tags": null,
+      "auth": false,
+      "responses": {}
+    },
+    {
+      "path": "/api/v1/health/readiness",
+      "method": "GET",
+      "summary": "ReadinessHandler checks if the service is ready to accept traffic.",
+      "description": "ReadinessHandler checks if the service is ready to accept traffic.\n\nVerifies that all critical dependencies are available and functioning.\nReturns readiness status for container orchestration systems.",
+      "tags": null,
+      "auth": false,
+      "responses": {}
+    },
+    {
+      "path": "/api/v1/tokens/generate",
+      "method": "POST",
+      "summary": "GenerateToken creates a new token for the specified user and type.",
+      "description": "GenerateToken creates a new token for the specified user and type.\n\nParameters:\n  - ctx: Context for timeout and cancellation control\n  - userID: User identifier for token association\n  - tokenType: Type of token to generate\n  - expiresIn: Duration until token expiration\n\nReturns:\n  - string: Generated plain text token\n  - error: HTTPError if token generation fails",
+      "tags": null,
+      "auth": true,
+      "responses": {}
+    },
+    {
+      "path": "/api/v1/tokens/validate",
+      "method": "POST",
+      "summary": "ValidateToken validates a token and returns its details if valid.",
+      "description": "ValidateToken validates a token and returns its details if valid.\n\nParameters:\n  - ctx: Context for timeout and cancellation control\n  - plainToken: Plain text token to validate\n  - tokenType: Expected token type\n\nReturns:\n  - *Token: Token metadata if valid\n  - error: HTTPError if token is invalid or expired",
+      "tags": null,
+      "auth": true,
+      "responses": {}
+    },
+    {
+      "path": "/api/v1/auth/register",
+      "method": "POST",
+      "summary": "Register creates a new user account with the provided information.",
+      "description": "Register creates a new user account with the provided information.\nIt validates the registration request, hashes the password, creates the user record,\nand sends a verification email. The user account is created but email verification\nis required before login is allowed.",
+      "tags": null,
+      "auth": false,
+      "request": {
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/RegisterRequest"
+        }
+      },
+      "responses": {}
+    },
+    {
+      "path": "/api/v1/auth/reset-password",
+      "method": "POST",
+      "summary": "ResetPassword resets a user's password using a reset token.",
+      "description": "ResetPassword resets a user's password using a reset token.\nIt validates the token, updates the password hash, and sends a confirmation email.",
+      "tags": null,
+      "auth": false,
+      "request": {
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ResetPasswordRequest"
+        }
+      },
+      "responses": {}
+    },
+    {
+      "path": "/api/v1/auth/update",
+      "method": "PUT",
+      "summary": "UpdateUser updates a user's information (email and/or username).",
+      "description": "UpdateUser updates a user's information (email and/or username).\nIt validates the changes and ensures data integrity while updating the record.",
+      "tags": null,
+      "auth": true,
+      "responses": {}
+    },
+    {
+      "path": "/api/v1/auth/delete",
+      "method": "DELETE",
+      "summary": "DeleteAccount permanently removes a user account and all associated data.",
+      "description": "DeleteAccount permanently removes a user account and all associated data.\nThis operation is irreversible and should be used with caution.",
+      "tags": null,
+      "auth": true,
+      "responses": {}
+    },
+    {
+      "path": "/api/v1/email/send",
+      "method": "POST",
+      "summary": "SendEmail sends an email via SMTP with appropriate security settings.",
+      "description": "SendEmail sends an email via SMTP with appropriate security settings.\nIt handles SMTP connection, authentication, and email delivery with\nenvironment-specific security configurations.\n\nParameters:\n  - to: Recipient email address\n  - subject: Email subject line\n  - body: Email body content\n\nReturns:\n  - error: HTTPError if email sending fails, nil otherwise\n\nExample:\n\n\terr := sender.SendEmail(\"user@example.com\", \"Welcome\", \"Welcome to our platform!\")",
+      "tags": null,
+      "auth": true,
+      "responses": {}
+    },
+    {
+      "path": "/api/v1/health/simple",
+      "method": "GET",
+      "summary": "SimpleHealthHandler provides a simple health check for load balancers and monitoring systems.",
+      "description": "SimpleHealthHandler provides a simple health check for load balancers and monitoring systems.\n\nReturns a basic \"OK\" or \"UNHEALTHY\" response without detailed information.\nReturns plain text response for load balancer compatibility.",
+      "tags": null,
+      "auth": false,
+      "responses": {}
+    },
+    {
+      "path": "/api/v1/auth/forgot-password",
+      "method": "POST",
+      "summary": "ForgotPassword initiates the password reset process for a user.",
+      "description": "ForgotPassword initiates the password reset process for a user.\nIt sends a password reset email if the user exists, but does not reveal\nwhether the email exists or not for security reasons.",
+      "tags": null,
+      "auth": false,
+      "responses": {}
+    }
+  ]
+}

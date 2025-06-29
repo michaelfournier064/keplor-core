@@ -1,3 +1,26 @@
+// Package email provides email service functionality for the Keplor Core API.
+// It includes email sending, template management, and SMTP integration with
+// support for both plain text and token-based email operations.
+//
+// The package is organized into the following components:
+//   - Service: Business logic implementation for email operations
+//   - SMTP sender: SMTP-based email delivery implementation
+//   - Email interfaces: Generic interfaces for email delivery
+//   - Template integration: Email template management and token integration
+//
+// Example usage:
+//
+//	emailService := email.NewEmailService(smtpSender, tokenService)
+//	err := emailService.SendWelcomeEmail(ctx, "user@example.com", "username")
+//	if err != nil {
+//	    // Handle email sending error
+//	}
+//
+// Dependencies:
+//   - common/errors: Error types and HTTP error handling
+//   - internal/token: Token service for secure email operations
+//   - net/smtp: SMTP client for email delivery
+//   - crypto/tls: TLS configuration for secure SMTP connections
 package email
 
 import (
@@ -15,21 +38,44 @@ import (
 )
 
 // EmailSender defines email sending operations.
+// It provides a generic interface for email delivery with different implementations.
 type EmailSender interface {
+	// SendEmail sends an email to the specified recipient.
+	// It handles the actual email delivery mechanism.
 	SendEmail(to, subject, body string) error
 }
 
 // SMTPSender implements email sending via SMTP.
+// It provides SMTP-based email delivery with proper security settings
+// and environment-specific configuration.
+//
+// Fields:
+//   - Host: SMTP server hostname
+//   - Port: SMTP server port
+//   - Username: SMTP authentication username
+//   - Password: SMTP authentication password
+//   - From: Sender email address
+//   - Env: Environment name for security configuration
 type SMTPSender struct {
-	Host     string
-	Port     string
-	Username string
-	Password string
-	From     string
-	Env      string
+	Host     string // SMTP server hostname
+	Port     string // SMTP server port
+	Username string // SMTP authentication username
+	Password string // SMTP authentication password
+	From     string // Sender email address
+	Env      string // Environment name for security configuration
 }
 
 // NewSMTPSender creates an SMTP sender from environment variables.
+// It initializes the SMTP configuration from environment variables
+// and returns a ready-to-use SMTP sender with proper security settings.
+//
+// Returns:
+//   - *SMTPSender: Initialized SMTP sender with environment-based configuration
+//
+// Example:
+//
+//	sender := email.NewSMTPSender()
+//	err := sender.SendEmail("user@example.com", "Subject", "Body")
 func NewSMTPSender() *SMTPSender {
 	return &SMTPSender{
 		Host:     os.Getenv("SMTP_HOST"),
@@ -42,6 +88,20 @@ func NewSMTPSender() *SMTPSender {
 }
 
 // SendEmail sends an email via SMTP with appropriate security settings.
+// It handles SMTP connection, authentication, and email delivery with
+// environment-specific security configurations.
+//
+// Parameters:
+//   - to: Recipient email address
+//   - subject: Email subject line
+//   - body: Email body content
+//
+// Returns:
+//   - error: HTTPError if email sending fails, nil otherwise
+//
+// Example:
+//
+//	err := sender.SendEmail("user@example.com", "Welcome", "Welcome to our platform!")
 func (s *SMTPSender) SendEmail(to, subject, body string) error {
 	msg := fmt.Sprintf("From: %s\r\nTo: %s\r\nSubject: %s\r\n\r\n%s", s.From, to, subject, body)
 	hostPort := s.Host + ":" + s.Port
@@ -103,22 +163,50 @@ func (s *SMTPSender) SendEmail(to, subject, body string) error {
 }
 
 // EmailServiceInterface defines the interface for email operations.
+// It provides methods for various types of email sending operations
+// including plain emails, token-based emails, and notification emails.
 type EmailServiceInterface interface {
+	// SendPlainEmail sends a plain text email without token generation.
 	SendPlainEmail(ctx context.Context, userEmail, subject, template string) error
+
+	// SendTokenEmail sends an email with a generated token link.
 	SendTokenEmail(ctx context.Context, userID, userEmail, tokenType, subject, template string, expiresIn time.Duration) error
+
+	// SendWelcomeEmail sends a welcome email to new users.
 	SendWelcomeEmail(ctx context.Context, userEmail, username string) error
+
+	// SendEmailVerificationSuccessEmail sends a confirmation email when email verification is successful.
 	SendEmailVerificationSuccessEmail(ctx context.Context, userEmail string) error
+
+	// SendPasswordResetSuccessEmail sends a confirmation email when password reset is successful.
 	SendPasswordResetSuccessEmail(ctx context.Context, userEmail string) error
+
+	// SendAccountDeletedEmail sends a confirmation email when account deletion is successful.
 	SendAccountDeletedEmail(ctx context.Context, userEmail string) error
 }
 
 // EmailService provides email operations with token integration.
+// It coordinates between email sending and token generation for secure
+// email-based operations like verification and password reset.
 type EmailService struct {
-	sender   EmailSender
-	tokenSvc token.TokenService
+	sender   EmailSender        // Email delivery implementation
+	tokenSvc token.TokenService // Token service for secure operations
 }
 
 // NewEmailService creates a new email service with sender and token service.
+// It initializes the email service with the provided dependencies for
+// comprehensive email operations including token-based emails.
+//
+// Parameters:
+//   - sender: Email delivery implementation
+//   - tokenSvc: Token service for secure operations
+//
+// Returns:
+//   - *EmailService: Initialized email service with all dependencies
+//
+// Example:
+//
+//	emailService := email.NewEmailService(smtpSender, tokenService)
 func NewEmailService(sender EmailSender, tokenSvc token.TokenService) *EmailService {
 	return &EmailService{
 		sender:   sender,
@@ -127,12 +215,44 @@ func NewEmailService(sender EmailSender, tokenSvc token.TokenService) *EmailServ
 }
 
 // SendPlainEmail sends an email without token generation.
+// It sends a plain text email using the provided template content.
+//
+// Parameters:
+//   - ctx: Context for timeout and cancellation control
+//   - userEmail: Recipient email address
+//   - subject: Email subject line
+//   - template: Email body template content
+//
+// Returns:
+//   - error: HTTPError if email sending fails, nil otherwise
+//
+// Example:
+//
+//	err := emailService.SendPlainEmail(ctx, "user@example.com", "Welcome", "Welcome message")
 func (s *EmailService) SendPlainEmail(ctx context.Context, userEmail, subject, template string) error {
 	body := fmt.Sprint(template)
 	return s.sender.SendEmail(userEmail, subject, body)
 }
 
 // SendTokenEmail sends an email with a generated token link.
+// It generates a secure token and creates a clickable link for
+// email verification, password reset, or other token-based operations.
+//
+// Parameters:
+//   - ctx: Context for timeout and cancellation control
+//   - userID: User identifier for token generation
+//   - userEmail: Recipient email address
+//   - tokenType: Type of token to generate
+//   - subject: Email subject line
+//   - template: Email body template with %s placeholder for the token URL
+//   - expiresIn: Token expiration duration
+//
+// Returns:
+//   - error: HTTPError if email sending or token generation fails, nil otherwise
+//
+// Example:
+//
+//	err := emailService.SendTokenEmail(ctx, "user123", "user@example.com", "email_verification", "Verify Email", "Click here: %s", 24*time.Hour)
 func (s *EmailService) SendTokenEmail(ctx context.Context, userID, userEmail, tokenType, subject, template string, expiresIn time.Duration) error {
 	token, err := s.tokenSvc.GenerateToken(ctx, userID, tokenType, expiresIn)
 	if err != nil {
@@ -144,6 +264,20 @@ func (s *EmailService) SendTokenEmail(ctx context.Context, userID, userEmail, to
 }
 
 // SendWelcomeEmail sends a welcome email to new users.
+// It personalizes the welcome message with the user's username
+// and sends it using the predefined welcome template.
+//
+// Parameters:
+//   - ctx: Context for timeout and cancellation control
+//   - userEmail: Recipient email address
+//   - username: User's username for personalization
+//
+// Returns:
+//   - error: HTTPError if email sending fails, nil otherwise
+//
+// Example:
+//
+//	err := emailService.SendWelcomeEmail(ctx, "user@example.com", "john_doe")
 func (s *EmailService) SendWelcomeEmail(ctx context.Context, userEmail, username string) error {
 	template, exists := emailCommon.GetEmailTemplate("welcome")
 	if !exists {
@@ -156,6 +290,18 @@ func (s *EmailService) SendWelcomeEmail(ctx context.Context, userEmail, username
 }
 
 // SendEmailVerificationSuccessEmail sends a confirmation email when email verification is successful.
+// It uses the predefined email verification success template.
+//
+// Parameters:
+//   - ctx: Context for timeout and cancellation control
+//   - userEmail: Recipient email address
+//
+// Returns:
+//   - error: HTTPError if email sending fails, nil otherwise
+//
+// Example:
+//
+//	err := emailService.SendEmailVerificationSuccessEmail(ctx, "user@example.com")
 func (s *EmailService) SendEmailVerificationSuccessEmail(ctx context.Context, userEmail string) error {
 	template, exists := emailCommon.GetEmailTemplate("email_verification_success")
 	if !exists {
@@ -166,6 +312,18 @@ func (s *EmailService) SendEmailVerificationSuccessEmail(ctx context.Context, us
 }
 
 // SendPasswordResetSuccessEmail sends a confirmation email when password reset is successful.
+// It uses the predefined password reset success template.
+//
+// Parameters:
+//   - ctx: Context for timeout and cancellation control
+//   - userEmail: Recipient email address
+//
+// Returns:
+//   - error: HTTPError if email sending fails, nil otherwise
+//
+// Example:
+//
+//	err := emailService.SendPasswordResetSuccessEmail(ctx, "user@example.com")
 func (s *EmailService) SendPasswordResetSuccessEmail(ctx context.Context, userEmail string) error {
 	template, exists := emailCommon.GetEmailTemplate("password_reset_success")
 	if !exists {
@@ -176,6 +334,18 @@ func (s *EmailService) SendPasswordResetSuccessEmail(ctx context.Context, userEm
 }
 
 // SendAccountDeletedEmail sends a confirmation email when account deletion is successful.
+// It uses the predefined account deletion template.
+//
+// Parameters:
+//   - ctx: Context for timeout and cancellation control
+//   - userEmail: Recipient email address
+//
+// Returns:
+//   - error: HTTPError if email sending fails, nil otherwise
+//
+// Example:
+//
+//	err := emailService.SendAccountDeletedEmail(ctx, "user@example.com")
 func (s *EmailService) SendAccountDeletedEmail(ctx context.Context, userEmail string) error {
 	template, exists := emailCommon.GetEmailTemplate("account_deleted")
 	if !exists {

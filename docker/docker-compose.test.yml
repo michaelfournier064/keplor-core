@@ -1,0 +1,29 @@
+version: '3.8'
+services:
+  test-db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: testuser
+      POSTGRES_PASSWORD: testpass
+      POSTGRES_DB: testdb
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U testuser"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+  test-runner:
+    build:
+      context: ..
+      dockerfile: ./docker/Dockerfile
+    environment:
+      DB_HOST: test-db
+      DB_PORT: 5432
+      DB_USER: testuser
+      DB_PASSWORD: testpass
+      DB_NAME: testdb
+    depends_on:
+      test-db:
+        condition: service_healthy
+    command: ["go", "test", "./..."]

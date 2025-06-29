@@ -1,3 +1,22 @@
+// Package main provides the HTTP server entry point for the Keplor Core API.
+// It includes server initialization, dependency injection, route configuration,
+// and graceful shutdown handling for production-ready API deployment.
+//
+// The package is organized into the following components:
+//   - Server initialization: HTTP server setup and configuration
+//   - Dependency injection: Service and repository initialization
+//   - Route configuration: API endpoint routing and middleware setup
+//   - Graceful shutdown: Signal handling and clean server termination
+//
+// Example usage:
+//
+//	go run cmd/server/main.go
+//	# Server will start on the configured port with all endpoints available
+//
+// Dependencies:
+//   - github.com/go-chi/chi/v5: HTTP router and middleware
+//   - github.com/joho/godotenv: Environment variable loading
+//   - All internal packages: auth, email, health, token services
 package main
 
 import (
@@ -24,6 +43,9 @@ import (
 	"github.com/joho/godotenv"
 )
 
+// registerModelsForMigration registers all database models for automatic migration.
+// It ensures that all required database tables are created when the server starts.
+// This function should be called before running database migrations.
 func registerModelsForMigration() {
 	database.RegisterModels(
 		&auth.User{},
@@ -69,7 +91,7 @@ func main() {
 	userRepo := auth.NewUserRepository(db)
 	tokenRepo := token.NewTokenRepository(db)
 
-	tokenSvc := token.NewTokenService(tokenRepo)
+	tokenSvc := token.NewService(tokenRepo)
 	emailSender := email.NewSMTPSender()
 	emailSvc := email.NewEmailService(emailSender, tokenSvc)
 	healthHandler := health.NewHTTPHandler(db, log)
@@ -97,25 +119,25 @@ func main() {
 			// Apply content-type validation middleware for all auth endpoints
 			router.Use(requestMiddleware.ValidateContentType)
 
-			router.Post("/auth/register", http.HandlerFunc(authHandler.Register))
-			router.Post("/auth/verify-email", http.HandlerFunc(authHandler.VerifyEmail))
-			router.Post("/auth/login", http.HandlerFunc(authHandler.Login))
-			router.Post("/auth/forgot-password", http.HandlerFunc(authHandler.ForgotPassword))
-			router.Post("/auth/reset-password", http.HandlerFunc(authHandler.ResetPassword))
-			router.Put("/auth/update-user", http.HandlerFunc(authHandler.UpdateUser))
-			router.Delete("/auth/delete-account", http.HandlerFunc(authHandler.DeleteAccount))
-			router.Post("/auth/logout", http.HandlerFunc(authHandler.Logout))
+			router.Post("/auth/register", http.HandlerFunc(authHandler.RegisterHandler))
+			router.Post("/auth/verify-email", http.HandlerFunc(authHandler.VerifyEmailHandler))
+			router.Post("/auth/login", http.HandlerFunc(authHandler.LoginHandler))
+			router.Post("/auth/forgot-password", http.HandlerFunc(authHandler.ForgotPasswordHandler))
+			router.Post("/auth/reset-password", http.HandlerFunc(authHandler.ResetPasswordHandler))
+			router.Put("/auth/update-user", http.HandlerFunc(authHandler.UpdateUserHandler))
+			router.Delete("/auth/delete-account", http.HandlerFunc(authHandler.DeleteAccountHandler))
+			router.Post("/auth/logout", http.HandlerFunc(authHandler.LogoutHandler))
 		})
 
-		tokenHandler := token.NewTokenHTTPHandler(tokenSvc, log)
+		tokenHandler := token.NewHTTPHandler(tokenSvc, log)
 		router.Group(func(router chi.Router) {
 			// Apply content-type validation middleware for all token endpoints
 			router.Use(requestMiddleware.ValidateContentType)
 
-			router.Post("/tokens/generate", http.HandlerFunc(tokenHandler.GenerateToken))
-			router.Post("/tokens/validate", http.HandlerFunc(tokenHandler.ValidateToken))
-			router.Delete("/tokens/delete", http.HandlerFunc(tokenHandler.DeleteToken))
-			router.Delete("/tokens/delete-all", http.HandlerFunc(tokenHandler.DeleteAllTokens))
+			router.Post("/tokens/generate", http.HandlerFunc(tokenHandler.GenerateTokenHandler))
+			router.Post("/tokens/validate", http.HandlerFunc(tokenHandler.ValidateTokenHandler))
+			router.Delete("/tokens/delete", http.HandlerFunc(tokenHandler.DeleteTokenHandler))
+			router.Delete("/tokens/delete-all", http.HandlerFunc(tokenHandler.DeleteAllTokensHandler))
 		})
 
 		emailHandler := email.NewHTTPHandler(emailSvc, log)
@@ -123,7 +145,7 @@ func main() {
 			// Apply content-type validation middleware for email endpoints
 			router.Use(requestMiddleware.ValidateContentType)
 
-			router.Post("/email/send", http.HandlerFunc(emailHandler.SendEmail))
+			router.Post("/email/send", http.HandlerFunc(emailHandler.SendEmailHandler))
 		})
 	})
 

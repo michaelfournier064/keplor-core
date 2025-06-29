@@ -1,5 +1,21 @@
-// Package utils provides general utility functions for the application.
-// This file contains time-related utilities used across multiple packages.
+// Package utils provides general utility functions for the Keplor Core API.
+// It includes validation utilities, time operations, and constants used across multiple packages.
+//
+// The package is organized into the following components:
+//   - Validation utilities: Email, password, username, and field validation functions
+//   - Time utilities: UTC time operations and duration calculations
+//   - Constants: Application-wide constants for validation and configuration
+//
+// Example usage:
+//
+//	if err := utils.ValidateEmailField("Email", user.Email); err != nil {
+//	    // Handle validation error
+//	}
+//	currentTime := utils.NowUTC()
+//
+// Dependencies:
+//   - common/errors: Error types and validation error handling
+//   - regexp: Regular expression support for validation patterns
 package utils
 
 import (
@@ -7,8 +23,7 @@ import (
 )
 
 // NowUTC returns the current UTC time truncated to the nearest second.
-// This ensures consistent time precision across the application and avoids
-// microsecond/nanosecond precision issues in database operations.
+// This ensures consistent time precision across the application and avoids microsecond/nanosecond precision issues.
 //
 // Returns:
 //   - time.Time: Current UTC time truncated to seconds

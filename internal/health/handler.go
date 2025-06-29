@@ -1,3 +1,21 @@
+// Package health provides HTTP handlers for health check operations in the Keplor Core API.
+// It includes comprehensive health monitoring, system status reporting, and readiness/liveness endpoints.
+//
+// The package is organized into the following components:
+//   - Handlers: HTTP request handlers for health endpoints
+//   - Service: Business logic implementation for health status
+//   - DTOs: Request and response data structures for health checks
+//   - Utilities: Health-specific helper functions and system checks
+//
+// Example usage:
+//
+//	healthHandler := health.NewHTTPHandler(db, logger)
+//	router.Get("/health", healthHandler.HealthHandler)
+//
+// Dependencies:
+//   - common/api: Request and response handling utilities
+//   - common/logger: Application logging interface
+//   - gorm.io/gorm: Database connection for health checks
 package health
 
 import (
@@ -11,12 +29,18 @@ import (
 // HTTPHandler handles HTTP requests for health check endpoints.
 // It provides comprehensive health monitoring for the application and its dependencies.
 type HTTPHandler struct {
-	svc *Service
-	log logger.Logger
+	svc *Service      // Health service for business logic
+	log logger.Logger // Application logger for request logging
 }
 
 // NewHTTPHandler creates a new health HTTP handler with the given database connection and logger.
-// It initializes the health service and handler for monitoring application health.
+//
+// Parameters:
+//   - db: Database connection for health checks
+//   - log: Application logger for request logging
+//
+// Returns:
+//   - *HTTPHandler: Initialized health HTTP handler
 func NewHTTPHandler(db *gorm.DB, log logger.Logger) *HTTPHandler {
 	return &HTTPHandler{
 		svc: NewHealthService(db, log),
@@ -25,7 +49,9 @@ func NewHTTPHandler(db *gorm.DB, log logger.Logger) *HTTPHandler {
 }
 
 // HealthHandler responds to HTTP health check requests with comprehensive health information.
-// It provides detailed status of all application components and dependencies.
+//
+// Provides detailed status of all application components and dependencies.
+// Returns comprehensive health status with system metrics.
 func (h *HTTPHandler) HealthHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		api.WriteValidationError(w, "method", "Only GET method is allowed", "METHOD_NOT_ALLOWED")
@@ -58,7 +84,9 @@ func (h *HTTPHandler) HealthHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 // SimpleHealthHandler provides a simple health check for load balancers and monitoring systems.
-// It returns a basic "OK" or "UNHEALTHY" response without detailed information.
+//
+// Returns a basic "OK" or "UNHEALTHY" response without detailed information.
+// Returns plain text response for load balancer compatibility.
 func (h *HTTPHandler) SimpleHealthHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		api.WriteValidationError(w, "method", "Only GET method is allowed", "METHOD_NOT_ALLOWED")
@@ -90,7 +118,9 @@ func (h *HTTPHandler) SimpleHealthHandler(w http.ResponseWriter, r *http.Request
 }
 
 // ReadinessHandler checks if the service is ready to accept traffic.
-// It verifies that all critical dependencies are available and functioning.
+//
+// Verifies that all critical dependencies are available and functioning.
+// Returns readiness status for container orchestration systems.
 func (h *HTTPHandler) ReadinessHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		api.WriteValidationError(w, "method", "Only GET method is allowed", "METHOD_NOT_ALLOWED")
@@ -117,7 +147,9 @@ func (h *HTTPHandler) ReadinessHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 // LivenessHandler checks if the service is alive and responding.
-// It provides a basic liveness check for container orchestration systems.
+//
+// Provides a basic liveness check for container orchestration systems.
+// Returns plain text "ALIVE" response for container health checks.
 func (h *HTTPHandler) LivenessHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		api.WriteValidationError(w, "method", "Only GET method is allowed", "METHOD_NOT_ALLOWED")

@@ -1,5 +1,21 @@
-// Package utils provides general utility functions for the application.
-// This file contains validation utilities used across multiple packages.
+// Package utils provides general utility functions for the Keplor Core API.
+// It includes validation utilities, time operations, and constants used across multiple packages.
+//
+// The package is organized into the following components:
+//   - Validation utilities: Email, password, username, and field validation functions
+//   - Time utilities: UTC time operations and duration calculations
+//   - Constants: Application-wide constants for validation and configuration
+//
+// Example usage:
+//
+//	if err := utils.ValidateEmailField("Email", user.Email); err != nil {
+//	    // Handle validation error
+//	}
+//	currentTime := utils.NowUTC()
+//
+// Dependencies:
+//   - common/errors: Error types and validation error handling
+//   - regexp: Regular expression support for validation patterns
 package utils
 
 import (
@@ -9,9 +25,7 @@ import (
 )
 
 // IsValidEmail validates that the provided string is a valid email address.
-// The function checks for proper email format, length constraints, and common
-// email address patterns. It uses a comprehensive regex pattern to validate
-// the email structure.
+// The function checks for proper email format, length constraints, and common email address patterns.
 //
 // Parameters:
 //   - email: The email address string to validate
@@ -33,8 +47,7 @@ func IsValidEmail(email string) bool {
 }
 
 // IsValidPassword validates that the provided string meets password requirements.
-// The function checks for minimum length and ensures the password contains
-// at least one character. Additional complexity requirements can be added here.
+// The function checks for minimum length and ensures the password contains at least one character.
 //
 // Parameters:
 //   - password: The password string to validate
@@ -55,8 +68,7 @@ func IsValidPassword(password string) bool {
 }
 
 // IsValidUsername validates that the provided string meets username requirements.
-// The function checks for length constraints and ensures the username contains
-// only allowed characters (letters, numbers, and specific special characters).
+// The function checks for length constraints and ensures the username contains only allowed characters.
 //
 // Parameters:
 //   - username: The username string to validate

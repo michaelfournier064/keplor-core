@@ -165,23 +165,89 @@ type ValidateTokenResponse struct {
 	TokenType string    `json:"token_type"`
 }
 
+// DeleteTokenRequest represents a request to delete a specific token.
+// It contains the token string to be deleted from the system.
+//
+// Fields:
+//   - Token: The token string to delete (required)
+//
+// Example:
+//
+//	req := &DeleteTokenRequest{
+//	    Token: "token_to_delete",
+//	}
+//
+// Constraints:
+//   - Token must be provided and valid
 type DeleteTokenRequest struct {
 	Token string `json:"token" validate:"required"`
 }
 
+// Validate validates the DeleteTokenRequest fields.
+// It ensures the token is provided and valid.
+//
+// Returns:
+//   - error: ValidationError if token is invalid, nil otherwise
+//
+// Example:
+//
+//	if err := req.Validate(); err != nil {
+//	    // Handle validation error
+//	}
+//
+// Error conditions:
+//   - ValidationError: If token is empty or invalid
 func (r *DeleteTokenRequest) Validate() error {
 	return utils.ValidateTokenField("Token", r.Token)
 }
 
 // DeleteTokenResponse represents a response from deleting a token.
+// It provides confirmation of successful token deletion.
+//
+// Fields:
+//   - Message: Confirmation message for token deletion
+//
+// Example:
+//
+//	response := &DeleteTokenResponse{
+//	    Message: "Token deleted successfully",
+//	}
 type DeleteTokenResponse struct {
 	Message string `json:"message"`
 }
 
+// DeleteAllTokensRequest represents a request to delete all tokens for a user.
+// It contains the user identifier for bulk token deletion.
+//
+// Fields:
+//   - UserID: The user identifier whose tokens should be deleted (required)
+//
+// Example:
+//
+//	req := &DeleteAllTokensRequest{
+//	    UserID: "user_123",
+//	}
+//
+// Constraints:
+//   - UserID must be provided and valid
 type DeleteAllTokensRequest struct {
 	UserID string `json:"user_id" validate:"required"`
 }
 
+// Validate validates the DeleteAllTokensRequest fields.
+// It ensures the user ID is provided and valid.
+//
+// Returns:
+//   - error: ValidationError if user ID is invalid, nil otherwise
+//
+// Example:
+//
+//	if err := req.Validate(); err != nil {
+//	    // Handle validation error
+//	}
+//
+// Error conditions:
+//   - ValidationError: If user ID is empty or invalid
 func (r *DeleteAllTokensRequest) Validate() error {
 	return utils.ValidateRequiredField("UserID", r.UserID)
 }

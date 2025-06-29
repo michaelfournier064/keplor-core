@@ -23,13 +23,23 @@ type HTTPHandler struct {
 
 // NewHTTPHandlerWithJWT creates a new HTTPHandler with explicit JWT secret configuration.
 // This is the preferred constructor for production use.
+//
+// Parameters:
+//   - svc: Authentication service for business logic
+//   - log: Application logger for request logging
+//   - jwtSecret: JWT signing secret for token generation
+//
+// Returns:
+//   - *HTTPHandler: Initialized HTTP handler
 func NewHTTPHandlerWithJWT(svc *Service, log logger.Logger, jwtSecret string) *HTTPHandler {
 	return &HTTPHandler{svc: svc, log: log, jwtSecret: jwtSecret}
 }
 
-// DeleteAccount handles HTTP requests to delete a user account.
-// It requires authentication and a confirmation string to prevent accidental deletions.
-func (h *HTTPHandler) DeleteAccount(w http.ResponseWriter, r *http.Request) {
+// DeleteAccountHandler handles HTTP requests to delete a user account.
+//
+// Requires authentication and a confirmation string to prevent accidental deletions.
+// Returns success message on account deletion.
+func (h *HTTPHandler) DeleteAccountHandler(w http.ResponseWriter, r *http.Request) {
 	var req DeleteAccountRequest
 	if err := api.HandleRequestParseWithLogging(w, r, &req, h.log); err != nil {
 		return
@@ -80,9 +90,11 @@ func (h *HTTPHandler) DeleteAccount(w http.ResponseWriter, r *http.Request) {
 		"ip", requestCtx.IP)
 }
 
-// UpdateUser handles HTTP requests to update user information.
-// It allows users to update their email and username while maintaining data integrity.
-func (h *HTTPHandler) UpdateUser(w http.ResponseWriter, r *http.Request) {
+// UpdateUserHandler handles HTTP requests to update user information.
+//
+// Allows users to update their email and username while maintaining data integrity.
+// Returns updated user information on success.
+func (h *HTTPHandler) UpdateUserHandler(w http.ResponseWriter, r *http.Request) {
 	var req UpdateUserRequest
 	if err := api.HandleRequestParseWithLogging(w, r, &req, h.log); err != nil {
 		return
@@ -129,9 +141,11 @@ func (h *HTTPHandler) UpdateUser(w http.ResponseWriter, r *http.Request) {
 		"ip", requestCtx.IP)
 }
 
-// Register handles HTTP requests to create new user accounts.
-// It validates user input, creates the account, and sends a verification email.
-func (h *HTTPHandler) Register(w http.ResponseWriter, r *http.Request) {
+// RegisterHandler handles HTTP requests to create new user accounts.
+//
+// Validates user input, creates the account, and sends a verification email.
+// Returns user registration confirmation.
+func (h *HTTPHandler) RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	var req RegisterRequest
 	if err := api.HandleRequestParseWithLogging(w, r, &req, h.log); err != nil {
 		return
@@ -165,9 +179,11 @@ func (h *HTTPHandler) Register(w http.ResponseWriter, r *http.Request) {
 		"ip", requestCtx.IP)
 }
 
-// VerifyEmail handles HTTP requests to verify user email addresses.
-// It validates the verification token and marks the email as verified.
-func (h *HTTPHandler) VerifyEmail(w http.ResponseWriter, r *http.Request) {
+// VerifyEmailHandler handles HTTP requests to verify user email addresses.
+//
+// Validates the verification token and marks the email as verified.
+// Returns email verification confirmation.
+func (h *HTTPHandler) VerifyEmailHandler(w http.ResponseWriter, r *http.Request) {
 	var req VerifyEmailRequest
 	if err := api.HandleRequestParseWithLogging(w, r, &req, h.log); err != nil {
 		return
@@ -195,9 +211,11 @@ func (h *HTTPHandler) VerifyEmail(w http.ResponseWriter, r *http.Request) {
 		"ip", requestCtx.IP)
 }
 
-// Login handles HTTP requests to authenticate users and create sessions.
-// It validates credentials and returns a JWT token for authenticated access.
-func (h *HTTPHandler) Login(w http.ResponseWriter, r *http.Request) {
+// LoginHandler handles HTTP requests to authenticate users and create sessions.
+//
+// Accepts a JSON body with identifier (email or username) and password.
+// Returns a JWT token and user info on success, or an error on failure.
+func (h *HTTPHandler) LoginHandler(w http.ResponseWriter, r *http.Request) {
 	var req LoginRequest
 	if err := api.HandleRequestParseWithLogging(w, r, &req, h.log); err != nil {
 		return
@@ -244,9 +262,11 @@ func (h *HTTPHandler) Login(w http.ResponseWriter, r *http.Request) {
 		"ip", requestCtx.IP)
 }
 
-// Logout handles HTTP requests to invalidate user sessions.
-// It removes the JWT token from the valid tokens list.
-func (h *HTTPHandler) Logout(w http.ResponseWriter, r *http.Request) {
+// LogoutHandler handles HTTP requests to terminate user sessions.
+//
+// Invalidates the current session token and logs the user out.
+// Returns logout confirmation message.
+func (h *HTTPHandler) LogoutHandler(w http.ResponseWriter, r *http.Request) {
 	token := r.Header.Get("Authorization")
 	if token == "" {
 		api.WriteValidationError(w, "authorization", "Authorization header is required", "MISSING_TOKEN")
@@ -265,9 +285,11 @@ func (h *HTTPHandler) Logout(w http.ResponseWriter, r *http.Request) {
 		"ip", requestCtx.IP)
 }
 
-// ForgotPassword handles HTTP requests to initiate password reset.
-// It sends a password reset email if the user exists.
-func (h *HTTPHandler) ForgotPassword(w http.ResponseWriter, r *http.Request) {
+// ForgotPasswordHandler handles HTTP requests to initiate password reset.
+//
+// Sends a password reset email if the user exists.
+// Returns success message regardless of user existence for security.
+func (h *HTTPHandler) ForgotPasswordHandler(w http.ResponseWriter, r *http.Request) {
 	var req ForgotPasswordRequest
 	if err := api.HandleRequestParseWithLogging(w, r, &req, h.log); err != nil {
 		return
@@ -293,9 +315,11 @@ func (h *HTTPHandler) ForgotPassword(w http.ResponseWriter, r *http.Request) {
 		"ip", requestCtx.IP)
 }
 
-// ResetPassword handles HTTP requests to reset passwords using tokens.
-// It validates the reset token and updates the user's password.
-func (h *HTTPHandler) ResetPassword(w http.ResponseWriter, r *http.Request) {
+// ResetPasswordHandler handles HTTP requests to reset user passwords.
+//
+// Validates the reset token and updates the user's password.
+// Returns password reset confirmation message.
+func (h *HTTPHandler) ResetPasswordHandler(w http.ResponseWriter, r *http.Request) {
 	var req ResetPasswordRequest
 	if err := api.HandleRequestParseWithLogging(w, r, &req, h.log); err != nil {
 		return

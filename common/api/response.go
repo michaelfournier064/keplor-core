@@ -1,6 +1,5 @@
 // Package api provides centralized request and response handling utilities for the Keplor Core API.
-// It includes request parsing, validation, error handling, and response formatting with consistent
-// patterns across all API endpoints.
+// It includes request parsing, validation, error handling, and response formatting.
 //
 // The package is organized into the following components:
 //   - Request parsing: JSON body parsing, query parameter parsing, and validation
@@ -47,11 +46,11 @@ import (
 //	    Meta:    &api.MetaInfo{Timestamp: time.Now(), Version: "1.0.0"},
 //	}
 type APIResponse[T any] struct {
-	Success bool       `json:"success"`
-	Message string     `json:"message,omitempty"`
-	Data    T          `json:"data,omitempty"`
-	Errors  []APIError `json:"errors,omitempty"`
-	Meta    *MetaInfo  `json:"meta,omitempty"`
+	Success bool       `json:"success"`           // Boolean indicating if the operation was successful
+	Message string     `json:"message,omitempty"` // Human-readable message about the operation
+	Data    T          `json:"data,omitempty"`    // Endpoint-specific response data (only present on success)
+	Errors  []APIError `json:"errors,omitempty"`  // Array of structured error details (only present on failure)
+	Meta    *MetaInfo  `json:"meta,omitempty"`    // Metadata about the response including timestamp and version
 }
 
 // APIError represents a structured error with field information.
@@ -70,9 +69,9 @@ type APIResponse[T any] struct {
 //	    Code:    "VALIDATION_ERROR",
 //	}
 type APIError struct {
-	Field   string `json:"field,omitempty"`
-	Message string `json:"message"`
-	Code    string `json:"code,omitempty"`
+	Field   string `json:"field,omitempty"` // The field that caused the error (optional)
+	Message string `json:"message"`         // Human-readable error message
+	Code    string `json:"code,omitempty"`  // Machine-readable error code for programmatic handling
 }
 
 // MetaInfo contains metadata about the API response.
@@ -91,9 +90,9 @@ type APIError struct {
 //	    RequestID: "req_123456789",
 //	}
 type MetaInfo struct {
-	Timestamp time.Time `json:"timestamp"`
-	Version   string    `json:"version"`
-	RequestID string    `json:"request_id,omitempty"`
+	Timestamp time.Time `json:"timestamp"`            // When the response was generated
+	Version   string    `json:"version"`              // API version identifier
+	RequestID string    `json:"request_id,omitempty"` // Unique request identifier for tracing (optional)
 }
 
 // WriteJSON writes a JSON response with the given status code and data.

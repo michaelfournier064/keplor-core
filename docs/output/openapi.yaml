@@ -1,0 +1,4740 @@
+openapi: 3.1.0
+info:
+    title: Keplor Core API
+    description: Comprehensive API for Keplor Core backend services
+    version: 1.0.0
+    baseurl: http://localhost:8080
+paths:
+    /api/v1/auth/delete:
+        summary: ""
+        description: ""
+        methods:
+            DELETE:
+                summary: DeleteAccount permanently removes a user account and all associated data.
+                description: |-
+                    DeleteAccount permanently removes a user account and all associated data.
+                    This operation is irreversible and should be used with caution.
+                parameters: []
+                requestbody: null
+                responses: {}
+                tags: []
+                examples: {}
+        parameters: []
+        responses: {}
+        tags: []
+        examples: {}
+    /api/v1/auth/forgot-password:
+        summary: ""
+        description: ""
+        methods:
+            POST:
+                summary: ForgotPassword initiates the password reset process for a user.
+                description: |-
+                    ForgotPassword initiates the password reset process for a user.
+                    It sends a password reset email if the user exists, but does not reveal
+                    whether the email exists or not for security reasons.
+                parameters: []
+                requestbody: null
+                responses: {}
+                tags: []
+                examples: {}
+        parameters: []
+        responses: {}
+        tags: []
+        examples: {}
+    /api/v1/auth/register:
+        summary: ""
+        description: ""
+        methods:
+            POST:
+                summary: Register creates a new user account with the provided information.
+                description: |-
+                    Register creates a new user account with the provided information.
+                    It validates the registration request, hashes the password, creates the user record,
+                    and sends a verification email. The user account is created but email verification
+                    is required before login is allowed.
+                parameters: []
+                requestbody:
+                    description: ""
+                    required: true
+                    content:
+                        application/json:
+                            schema:
+                                type: ""
+                                format: ""
+                                description: ""
+                                properties: {}
+                                required: []
+                                example: null
+                                enum: []
+                                minlength: null
+                                maxlength: null
+                                pattern: ""
+                                items: null
+                                ref: '#/components/schemas/RegisterRequest'
+                            examples: {}
+                    examples: {}
+                responses: {}
+                tags: []
+                examples: {}
+        parameters: []
+        responses: {}
+        tags: []
+        examples: {}
+    /api/v1/auth/reset-password:
+        summary: ""
+        description: ""
+        methods:
+            POST:
+                summary: ResetPassword resets a user's password using a reset token.
+                description: |-
+                    ResetPassword resets a user's password using a reset token.
+                    It validates the token, updates the password hash, and sends a confirmation email.
+                parameters: []
+                requestbody:
+                    description: ""
+                    required: true
+                    content:
+                        application/json:
+                            schema:
+                                type: ""
+                                format: ""
+                                description: ""
+                                properties: {}
+                                required: []
+                                example: null
+                                enum: []
+                                minlength: null
+                                maxlength: null
+                                pattern: ""
+                                items: null
+                                ref: '#/components/schemas/ResetPasswordRequest'
+                            examples: {}
+                    examples: {}
+                responses: {}
+                tags: []
+                examples: {}
+        parameters: []
+        responses: {}
+        tags: []
+        examples: {}
+    /api/v1/auth/update:
+        summary: ""
+        description: ""
+        methods:
+            PUT:
+                summary: UpdateUser updates a user's information (email and/or username).
+                description: |-
+                    UpdateUser updates a user's information (email and/or username).
+                    It validates the changes and ensures data integrity while updating the record.
+                parameters: []
+                requestbody: null
+                responses: {}
+                tags: []
+                examples: {}
+        parameters: []
+        responses: {}
+        tags: []
+        examples: {}
+    /api/v1/auth/verify-email:
+        summary: ""
+        description: ""
+        methods:
+            POST:
+                summary: VerifyEmail verifies a user's email address using a verification token.
+                description: |-
+                    VerifyEmail verifies a user's email address using a verification token.
+                    It validates the token, marks the email as verified, and sends a confirmation email.
+                parameters: []
+                requestbody:
+                    description: ""
+                    required: true
+                    content:
+                        application/json:
+                            schema:
+                                type: ""
+                                format: ""
+                                description: ""
+                                properties: {}
+                                required: []
+                                example: null
+                                enum: []
+                                minlength: null
+                                maxlength: null
+                                pattern: ""
+                                items: null
+                                ref: '#/components/schemas/VerifyEmailRequest'
+                            examples: {}
+                    examples: {}
+                responses: {}
+                tags: []
+                examples: {}
+        parameters: []
+        responses: {}
+        tags: []
+        examples: {}
+    /api/v1/email/send:
+        summary: ""
+        description: ""
+        methods:
+            POST:
+                summary: SendEmail sends an email via SMTP with appropriate security settings.
+                description: |-
+                    SendEmail sends an email via SMTP with appropriate security settings.
+                    It handles SMTP connection, authentication, and email delivery with
+                    environment-specific security configurations.
+
+                    Parameters:
+                      - to: Recipient email address
+                      - subject: Email subject line
+                      - body: Email body content
+
+                    Returns:
+                      - error: HTTPError if email sending fails, nil otherwise
+
+                    Example:
+
+                    	err := sender.SendEmail("user@example.com", "Welcome", "Welcome to our platform!")
+                parameters: []
+                requestbody: null
+                responses: {}
+                tags: []
+                examples: {}
+        parameters: []
+        responses: {}
+        tags: []
+        examples: {}
+    /api/v1/health:
+        summary: ""
+        description: ""
+        methods:
+            GET:
+                summary: HealthHandler responds to HTTP health check requests with comprehensive health information.
+                description: |-
+                    HealthHandler responds to HTTP health check requests with comprehensive health information.
+
+                    Provides detailed status of all application components and dependencies.
+                    Returns comprehensive health status with system metrics.
+                parameters: []
+                requestbody: null
+                responses: {}
+                tags: []
+                examples: {}
+        parameters: []
+        responses: {}
+        tags: []
+        examples: {}
+    /api/v1/health/readiness:
+        summary: ""
+        description: ""
+        methods:
+            GET:
+                summary: ReadinessHandler checks if the service is ready to accept traffic.
+                description: |-
+                    ReadinessHandler checks if the service is ready to accept traffic.
+
+                    Verifies that all critical dependencies are available and functioning.
+                    Returns readiness status for container orchestration systems.
+                parameters: []
+                requestbody: null
+                responses: {}
+                tags: []
+                examples: {}
+        parameters: []
+        responses: {}
+        tags: []
+        examples: {}
+    /api/v1/health/simple:
+        summary: ""
+        description: ""
+        methods:
+            GET:
+                summary: SimpleHealthHandler provides a simple health check for load balancers and monitoring systems.
+                description: |-
+                    SimpleHealthHandler provides a simple health check for load balancers and monitoring systems.
+
+                    Returns a basic "OK" or "UNHEALTHY" response without detailed information.
+                    Returns plain text response for load balancer compatibility.
+                parameters: []
+                requestbody: null
+                responses: {}
+                tags: []
+                examples: {}
+        parameters: []
+        responses: {}
+        tags: []
+        examples: {}
+    /api/v1/tokens/generate:
+        summary: ""
+        description: ""
+        methods:
+            POST:
+                summary: GenerateToken creates a new token for the specified user and type.
+                description: |-
+                    GenerateToken creates a new token for the specified user and type.
+
+                    Parameters:
+                      - ctx: Context for timeout and cancellation control
+                      - userID: User identifier for token association
+                      - tokenType: Type of token to generate
+                      - expiresIn: Duration until token expiration
+
+                    Returns:
+                      - string: Generated plain text token
+                      - error: HTTPError if token generation fails
+                parameters: []
+                requestbody: null
+                responses: {}
+                tags: []
+                examples: {}
+        parameters: []
+        responses: {}
+        tags: []
+        examples: {}
+    /api/v1/tokens/validate:
+        summary: ""
+        description: ""
+        methods:
+            POST:
+                summary: ValidateToken validates a token and returns its details if valid.
+                description: |-
+                    ValidateToken validates a token and returns its details if valid.
+
+                    Parameters:
+                      - ctx: Context for timeout and cancellation control
+                      - plainToken: Plain text token to validate
+                      - tokenType: Expected token type
+
+                    Returns:
+                      - *Token: Token metadata if valid
+                      - error: HTTPError if token is invalid or expired
+                parameters: []
+                requestbody: null
+                responses: {}
+                tags: []
+                examples: {}
+        parameters: []
+        responses: {}
+        tags: []
+        examples: {}
+components:
+    schemas:
+        APIDocumentation:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                components:
+                    type: object
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                endpoints:
+                    type: array
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                generated_at:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                info:
+                    type: object
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                paths:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        APIError:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                code:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                field:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                message:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        APIResponse:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                data:
+                    type: object
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                errors:
+                    type: array
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items:
+                        type: object
+                        format: ""
+                        description: ""
+                        properties: {}
+                        required: []
+                        example: null
+                        enum: []
+                        minlength: null
+                        maxlength: null
+                        pattern: ""
+                        items: null
+                        ref: ""
+                    ref: ""
+                message:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                meta:
+                    type: object
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                success:
+                    type: boolean
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        AuthenticationErrorResponse:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                code:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                message:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        Component:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                Description:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                Examples:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                Name:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                Schema:
+                    type: object
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                Type:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        Components:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                headers:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                parameters:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                requestBodies:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                responses:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                schemas:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        Config:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                BaseURL:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                Description:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                IncludeExamples:
+                    type: boolean
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                IncludeTests:
+                    type: boolean
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                OutputPath:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                SourcePath:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                Title:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                Version:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        DatabaseHealthCheck:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                db:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        DefaultLogger:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                logger:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        DeleteAccountRequest:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                confirmation:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                identifier:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                password:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        DeleteAccountResponse:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                message:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        DeleteAllTokensRequest:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                user_id:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required:
+                - user_id
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        DeleteAllTokensResponse:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                message:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        DeleteTokenRequest:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                token:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required:
+                - token
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        DeleteTokenResponse:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                message:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        DocumentationGenerator:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                apiDocs:
+                    type: object
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                components:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                config:
+                    type: object
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                endpoints:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        EmailErrorResponse:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                code:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                message:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        EmailService:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                sender:
+                    type: object
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                tokenSvc:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        EmailTemplate:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                Body:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                ExpiresIn:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                Subject:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                TokenType:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        EndpointInfo:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                auth:
+                    type: boolean
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                description:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                examples:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                method:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                path:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                request:
+                    type: object
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                responses:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                summary:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                tags:
+                    type: array
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items:
+                        type: string
+                        format: ""
+                        description: ""
+                        properties: {}
+                        required: []
+                        example: null
+                        enum: []
+                        minlength: null
+                        maxlength: null
+                        pattern: ""
+                        items: null
+                        ref: ""
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        ErrorResponse:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                message:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        ForgotPasswordRequest:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                email:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        ForgotPasswordResponse:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                message:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        GenerateTokenRequest:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                expires_in:
+                    type: integer
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                token_type:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required:
+                - token_type
+                - expires_in
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        GenerateTokenResponse:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                expires_at:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                token:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                token_type:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        HTTPError:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                Err:
+                    type: object
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                Message:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                Status:
+                    type: integer
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        HTTPHandler:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                log:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                svc:
+                    type: object
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        Header:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                description:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                example:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                format:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                type:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        HealthCheckResult:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                duration:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                error:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                last_checked:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                message:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                name:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                status:
+                    type: object
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        HealthResponse:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                checks:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                status:
+                    type: object
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                summary:
+                    type: object
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                timestamp:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                uptime:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                version:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        HealthSummary:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                degraded:
+                    type: integer
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                healthy:
+                    type: integer
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                total:
+                    type: integer
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                unhealthy:
+                    type: integer
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        Info:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                base_url:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                description:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                title:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                version:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        LoginRequest:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                identifier:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                password:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required:
+                - identifier
+                - password
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        LoginResponse:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                token:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                user:
+                    type: object
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        MediaType:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                examples:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                schema:
+                    type: object
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        MetaInfo:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                request_id:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                timestamp:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                version:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        Method:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                description:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                examples:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                parameters:
+                    type: array
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                requestBody:
+                    type: object
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                responses:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                summary:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                tags:
+                    type: array
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items:
+                        type: string
+                        format: ""
+                        description: ""
+                        properties: {}
+                        required: []
+                        example: null
+                        enum: []
+                        minlength: null
+                        maxlength: null
+                        pattern: ""
+                        items: null
+                        ref: ""
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        Parameter:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                description:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                example:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                format:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                in:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                name:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                required:
+                    type: boolean
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                type:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                validation:
+                    type: object
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        Path:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                description:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                examples:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                methods:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                parameters:
+                    type: array
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                responses:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                summary:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                tags:
+                    type: array
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items:
+                        type: string
+                        format: ""
+                        description: ""
+                        properties: {}
+                        required: []
+                        example: null
+                        enum: []
+                        minlength: null
+                        maxlength: null
+                        pattern: ""
+                        items: null
+                        ref: ""
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        RegisterRequest:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                email:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                password:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                theme:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                username:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required:
+                - email
+                - username
+                - password
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        RegisterResponse:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                email:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                message:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                username:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        RequestBody:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                content:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                description:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                examples:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                required:
+                    type: boolean
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        RequestContext:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                IP:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                RequestID:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                UserAgent:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                UserID:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        RequestInfo:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                content_type:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                example:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                schema:
+                    type: object
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                validation:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        RequestMiddleware:
+            type: object
+            format: ""
+            description: ""
+            properties: {}
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        ResetPasswordRequest:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                new_password:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                token:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        ResetPasswordResponse:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                message:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        Response:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                content:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                description:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                examples:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                headers:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        ResponseInfo:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                content_type:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                description:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                example:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                schema:
+                    type: object
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        SMTPSender:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                Env:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                From:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                Host:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                Password:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                Port:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                Username:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        Schema:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                $ref:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                description:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                enum:
+                    type: array
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                example:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                format:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                items:
+                    type: object
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                maxLength:
+                    type: integer
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                minLength:
+                    type: integer
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                pattern:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                properties:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                required:
+                    type: array
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items:
+                        type: string
+                        format: ""
+                        description: ""
+                        properties: {}
+                        required: []
+                        example: null
+                        enum: []
+                        minlength: null
+                        maxlength: null
+                        pattern: ""
+                        items: null
+                        ref: ""
+                    ref: ""
+                type:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        SendEmailRequest:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                body:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                subject:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                to:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required:
+                - to
+                - subject
+                - body
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        SendEmailResponse:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                email_id:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                message:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                sent_at:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        Service:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                repo:
+                    type: object
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        SystemHealthMetrics:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                cpu_usage:
+                    type: number
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                disk_usage:
+                    type: integer
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                last_updated:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                memory_usage:
+                    type: integer
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                num_goroutine:
+                    type: integer
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        Token:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                CreatedAt:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                ExpiresAt:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                ID:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                Type:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                UpdatedAt:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                UserID:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        TokenErrorResponse:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                code:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                message:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        TokenValidationErrorResponse:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                code:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                field:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                message:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        UpdateUserRequest:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                email:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                theme:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                username:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        UpdateUserResponse:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                message:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                user:
+                    type: object
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        User:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                CreatedAt:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                Email:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                EmailVerified:
+                    type: boolean
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                ID:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                Password:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                Theme:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                UpdatedAt:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                Username:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        UserResponse:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                email:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                id:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                theme:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                username:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        ValidateTokenRequest:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                token:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                token_type:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required:
+                - token
+                - token_type
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        ValidateTokenResponse:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                expires_at:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                token_type:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                user_id:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                valid:
+                    type: boolean
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        Validation:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                enum:
+                    type: array
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items:
+                        type: string
+                        format: ""
+                        description: ""
+                        properties: {}
+                        required: []
+                        example: null
+                        enum: []
+                        minlength: null
+                        maxlength: null
+                        pattern: ""
+                        items: null
+                        ref: ""
+                    ref: ""
+                format:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                maxLength:
+                    type: integer
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                minLength:
+                    type: integer
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                pattern:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                required:
+                    type: boolean
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        ValidationError:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                Field:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                Message:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        ValidationErrorResponse:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                code:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                field:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                message:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        VerifyEmailRequest:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                email:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                password:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                token:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        VerifyEmailResponse:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                email:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                email_verified:
+                    type: boolean
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                message:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        tokenRepository:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                db:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        userRepository:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                db:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+    parameters: {}
+    requestbodies: {}
+    responses: {}
+    headers: {}
+generatedat: 2025-06-29T18:02:02.8751559Z
+endpoints:
+    - path: /api/v1/auth/verify-email
+      method: POST
+      summary: VerifyEmail verifies a user's email address using a verification token.
+      description: |-
+        VerifyEmail verifies a user's email address using a verification token.
+        It validates the token, marks the email as verified, and sends a confirmation email.
+      tags: []
+      auth: false
+      request:
+        contenttype: application/json
+        schema:
+            type: ""
+            format: ""
+            description: ""
+            properties: {}
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: '#/components/schemas/VerifyEmailRequest'
+        example: null
+        validation: {}
+      responses: {}
+      examples: {}
+    - path: /api/v1/health
+      method: GET
+      summary: HealthHandler responds to HTTP health check requests with comprehensive health information.
+      description: |-
+        HealthHandler responds to HTTP health check requests with comprehensive health information.
+
+        Provides detailed status of all application components and dependencies.
+        Returns comprehensive health status with system metrics.
+      tags: []
+      auth: false
+      request: null
+      responses: {}
+      examples: {}
+    - path: /api/v1/health/readiness
+      method: GET
+      summary: ReadinessHandler checks if the service is ready to accept traffic.
+      description: |-
+        ReadinessHandler checks if the service is ready to accept traffic.
+
+        Verifies that all critical dependencies are available and functioning.
+        Returns readiness status for container orchestration systems.
+      tags: []
+      auth: false
+      request: null
+      responses: {}
+      examples: {}
+    - path: /api/v1/tokens/generate
+      method: POST
+      summary: GenerateToken creates a new token for the specified user and type.
+      description: |-
+        GenerateToken creates a new token for the specified user and type.
+
+        Parameters:
+          - ctx: Context for timeout and cancellation control
+          - userID: User identifier for token association
+          - tokenType: Type of token to generate
+          - expiresIn: Duration until token expiration
+
+        Returns:
+          - string: Generated plain text token
+          - error: HTTPError if token generation fails
+      tags: []
+      auth: true
+      request: null
+      responses: {}
+      examples: {}
+    - path: /api/v1/tokens/validate
+      method: POST
+      summary: ValidateToken validates a token and returns its details if valid.
+      description: |-
+        ValidateToken validates a token and returns its details if valid.
+
+        Parameters:
+          - ctx: Context for timeout and cancellation control
+          - plainToken: Plain text token to validate
+          - tokenType: Expected token type
+
+        Returns:
+          - *Token: Token metadata if valid
+          - error: HTTPError if token is invalid or expired
+      tags: []
+      auth: true
+      request: null
+      responses: {}
+      examples: {}
+    - path: /api/v1/auth/register
+      method: POST
+      summary: Register creates a new user account with the provided information.
+      description: |-
+        Register creates a new user account with the provided information.
+        It validates the registration request, hashes the password, creates the user record,
+        and sends a verification email. The user account is created but email verification
+        is required before login is allowed.
+      tags: []
+      auth: false
+      request:
+        contenttype: application/json
+        schema:
+            type: ""
+            format: ""
+            description: ""
+            properties: {}
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: '#/components/schemas/RegisterRequest'
+        example: null
+        validation: {}
+      responses: {}
+      examples: {}
+    - path: /api/v1/auth/reset-password
+      method: POST
+      summary: ResetPassword resets a user's password using a reset token.
+      description: |-
+        ResetPassword resets a user's password using a reset token.
+        It validates the token, updates the password hash, and sends a confirmation email.
+      tags: []
+      auth: false
+      request:
+        contenttype: application/json
+        schema:
+            type: ""
+            format: ""
+            description: ""
+            properties: {}
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: '#/components/schemas/ResetPasswordRequest'
+        example: null
+        validation: {}
+      responses: {}
+      examples: {}
+    - path: /api/v1/auth/update
+      method: PUT
+      summary: UpdateUser updates a user's information (email and/or username).
+      description: |-
+        UpdateUser updates a user's information (email and/or username).
+        It validates the changes and ensures data integrity while updating the record.
+      tags: []
+      auth: true
+      request: null
+      responses: {}
+      examples: {}
+    - path: /api/v1/auth/delete
+      method: DELETE
+      summary: DeleteAccount permanently removes a user account and all associated data.
+      description: |-
+        DeleteAccount permanently removes a user account and all associated data.
+        This operation is irreversible and should be used with caution.
+      tags: []
+      auth: true
+      request: null
+      responses: {}
+      examples: {}
+    - path: /api/v1/email/send
+      method: POST
+      summary: SendEmail sends an email via SMTP with appropriate security settings.
+      description: |-
+        SendEmail sends an email via SMTP with appropriate security settings.
+        It handles SMTP connection, authentication, and email delivery with
+        environment-specific security configurations.
+
+        Parameters:
+          - to: Recipient email address
+          - subject: Email subject line
+          - body: Email body content
+
+        Returns:
+          - error: HTTPError if email sending fails, nil otherwise
+
+        Example:
+
+        	err := sender.SendEmail("user@example.com", "Welcome", "Welcome to our platform!")
+      tags: []
+      auth: true
+      request: null
+      responses: {}
+      examples: {}
+    - path: /api/v1/health/simple
+      method: GET
+      summary: SimpleHealthHandler provides a simple health check for load balancers and monitoring systems.
+      description: |-
+        SimpleHealthHandler provides a simple health check for load balancers and monitoring systems.
+
+        Returns a basic "OK" or "UNHEALTHY" response without detailed information.
+        Returns plain text response for load balancer compatibility.
+      tags: []
+      auth: false
+      request: null
+      responses: {}
+      examples: {}
+    - path: /api/v1/auth/forgot-password
+      method: POST
+      summary: ForgotPassword initiates the password reset process for a user.
+      description: |-
+        ForgotPassword initiates the password reset process for a user.
+        It sends a password reset email if the user exists, but does not reveal
+        whether the email exists or not for security reasons.
+      tags: []
+      auth: false
+      request: null
+      responses: {}
+      examples: {}

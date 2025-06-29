@@ -1,3 +1,22 @@
+// Package token provides HTTP handlers for token management operations in the Keplor Core API.
+// It includes token generation, validation, deletion, and management endpoints.
+//
+// The package is organized into the following components:
+//   - Handlers: HTTP request handlers for token endpoints
+//   - Service: Business logic implementation for token operations
+//   - Repository: Data access layer for token persistence
+//   - DTOs: Request and response data structures for token operations
+//
+// Example usage:
+//
+//	tokenHandler := token.NewHTTPHandler(tokenService, logger)
+//	router.Post("/tokens/generate", http.HandlerFunc(tokenHandler.GenerateToken))
+//
+// Dependencies:
+//   - common/api: Request and response handling utilities
+//   - common/errors: Error types and validation error handling
+//   - common/logger: Application logging interface
+//   - common/middleware: Authentication middleware
 package token
 
 import (
@@ -11,19 +30,30 @@ import (
 	"github.com/KeplorStudios/keplor-core/common/utils"
 )
 
-// HTTPHandler handles token HTTP requests.
+// HTTPHandler handles HTTP requests for token operations.
+// It provides endpoints for token generation, validation, and management.
 type HTTPHandler struct {
-	svc *Service
-	log logger.Logger
+	svc *Service      // Token service for business logic
+	log logger.Logger // Application logger for request logging
 }
 
-// NewTokenHTTPHandler creates a new token HTTP handler.
-func NewTokenHTTPHandler(svc *Service, log logger.Logger) *HTTPHandler {
+// NewHTTPHandler creates a new token HTTP handler with the given service and logger.
+//
+// Parameters:
+//   - svc: Token service for business logic
+//   - log: Application logger for request logging
+//
+// Returns:
+//   - *HTTPHandler: Initialized token HTTP handler
+func NewHTTPHandler(svc *Service, log logger.Logger) *HTTPHandler {
 	return &HTTPHandler{svc: svc, log: log}
 }
 
-// GenerateToken generates a new token for the authenticated user.
-func (h *HTTPHandler) GenerateToken(w http.ResponseWriter, r *http.Request) {
+// GenerateTokenHandler generates a new token for the authenticated user.
+//
+// Creates a new token with specified type and expiration duration.
+// Returns the generated token with expiration information.
+func (h *HTTPHandler) GenerateTokenHandler(w http.ResponseWriter, r *http.Request) {
 	var req GenerateTokenRequest
 	if err := api.HandleRequestParseWithLogging(w, r, &req, h.log); err != nil {
 		return
@@ -69,8 +99,11 @@ func (h *HTTPHandler) GenerateToken(w http.ResponseWriter, r *http.Request) {
 		"ip", requestCtx.IP)
 }
 
-// ValidateToken validates a token and returns its details.
-func (h *HTTPHandler) ValidateToken(w http.ResponseWriter, r *http.Request) {
+// ValidateTokenHandler validates a token and returns its details.
+//
+// Validates token authenticity and returns token metadata.
+// Returns token validation status and user information.
+func (h *HTTPHandler) ValidateTokenHandler(w http.ResponseWriter, r *http.Request) {
 	var req ValidateTokenRequest
 	if err := api.HandleRequestParseWithLogging(w, r, &req, h.log); err != nil {
 		return
@@ -104,8 +137,11 @@ func (h *HTTPHandler) ValidateToken(w http.ResponseWriter, r *http.Request) {
 		"ip", requestCtx.IP)
 }
 
-// DeleteToken deletes a specific token.
-func (h *HTTPHandler) DeleteToken(w http.ResponseWriter, r *http.Request) {
+// DeleteTokenHandler deletes a specific token.
+//
+// Removes a specific token from the system.
+// Returns confirmation message on successful deletion.
+func (h *HTTPHandler) DeleteTokenHandler(w http.ResponseWriter, r *http.Request) {
 	var req DeleteTokenRequest
 	if err := api.HandleRequestParseWithLogging(w, r, &req, h.log); err != nil {
 		return
@@ -135,8 +171,11 @@ func (h *HTTPHandler) DeleteToken(w http.ResponseWriter, r *http.Request) {
 		"ip", requestCtx.IP)
 }
 
-// DeleteAllTokens deletes all tokens for a user (admin operation).
-func (h *HTTPHandler) DeleteAllTokens(w http.ResponseWriter, r *http.Request) {
+// DeleteAllTokensHandler deletes all tokens for a user (admin operation).
+//
+// Removes all tokens associated with a specific user.
+// Returns confirmation message on successful deletion.
+func (h *HTTPHandler) DeleteAllTokensHandler(w http.ResponseWriter, r *http.Request) {
 	var req DeleteAllTokensRequest
 	if err := api.HandleRequestParseWithLogging(w, r, &req, h.log); err != nil {
 		return

@@ -1,3 +1,30 @@
+// Package auth provides authentication and authorization functionality for the Keplor Core API.
+// It includes user registration, login, email verification, password management, and account
+// management features with comprehensive validation and security measures.
+//
+// The package is organized into the following components:
+//   - Service: Business logic implementation for authentication workflows
+//   - Repository: Data access layer for user persistence
+//   - DTOs: Request and response data structures for authentication operations
+//   - Handlers: HTTP request handlers for authentication endpoints
+//   - User model: Database model for user accounts
+//
+// Example usage:
+//
+//	authService := auth.NewAuthService(userRepo, emailService, tokenService)
+//	user, err := authService.Register(ctx, &auth.RegisterRequest{
+//	    Email:    "user@example.com",
+//	    Username: "username",
+//	    Password: "password123",
+//	})
+//
+// Dependencies:
+//   - common/errors: Error types and HTTP error handling
+//   - common/utils: Utility functions for validation and time operations
+//   - internal/email: Email service for verification and notifications
+//   - internal/token: Token service for secure operations
+//   - github.com/google/uuid: UUID generation for user identifiers
+//   - golang.org/x/crypto/bcrypt: Password hashing for security
 package auth
 
 import (
@@ -16,7 +43,7 @@ import (
 )
 
 var (
-	// ErrEmptyPassword indicates that a provided password was empty.
+	// ErrEmptyPassword is returned when a provided password was empty.
 	ErrEmptyPassword = stderrors.New("password cannot be empty")
 	// ErrMissingCredentials is returned when required credentials are not supplied.
 	ErrMissingCredentials = stderrors.New("missing credentials")
@@ -32,23 +59,23 @@ var (
 // and account management. GORM tags are included since this struct is used directly
 // as the persistence model for database operations.
 type User struct {
-	ID            uuid.UUID `gorm:"type:uuid;primaryKey;default:gen_random_uuid()"`
-	Email         string    `gorm:"uniqueIndex;not null"`
-	Username      string    `gorm:"uniqueIndex;not null"`
-	Password      string    `gorm:"not null"`
-	CreatedAt     time.Time `gorm:"autoCreateTime"`
-	UpdatedAt     time.Time `gorm:"autoUpdateTime"`
-	EmailVerified bool      `gorm:"not null"`
-	Theme         string    `gorm:"type:varchar(8);not null;default:'auto'"`
+	ID            uuid.UUID `gorm:"type:uuid;primaryKey;default:gen_random_uuid()"` // Unique user identifier
+	Email         string    `gorm:"uniqueIndex;not null"`                           // User's email address (unique)
+	Username      string    `gorm:"uniqueIndex;not null"`                           // User's chosen username (unique)
+	Password      string    `gorm:"not null"`                                       // Hashed password for authentication
+	CreatedAt     time.Time `gorm:"autoCreateTime"`                                 // Account creation timestamp
+	UpdatedAt     time.Time `gorm:"autoUpdateTime"`                                 // Last update timestamp
+	EmailVerified bool      `gorm:"not null"`                                       // Email verification status
+	Theme         string    `gorm:"type:varchar(8);not null;default:'auto'"`        // User's preferred UI theme
 }
 
 // Service handles all authentication and user management business logic.
 // It coordinates between the data access layer (repositories) and external services
 // like email and token management to provide a complete authentication system.
 type Service struct {
-	userRepo UserRepository
-	emailSvc email.EmailServiceInterface
-	tokenSvc token.TokenService
+	userRepo UserRepository              // User data access layer
+	emailSvc email.EmailServiceInterface // Email service for notifications
+	tokenSvc token.TokenService          // Token service for secure operations
 }
 
 // NewAuthService creates a new authentication service with all required dependencies.
