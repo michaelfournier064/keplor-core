@@ -4,7 +4,7 @@ Comprehensive API for Keplor Core backend services
 
 **Version:** 1.0.0  
 **Base URL:** http://localhost:8080  
-**Generated:** 2025-06-29 18:02:02 UTC
+**Generated:** 2025-06-29 18:42:25 UTC
 
 ## Quick Start
 
@@ -22,132 +22,16 @@ http://localhost:8080
 ## Endpoints
 
 
-### POST /api/v1/auth/verify-email
+### POST /api/v1/auth/forgot-password
 
-VerifyEmail verifies a user's email address using a verification token.
-It validates the token, marks the email as verified, and sends a confirmation email.
-
-
-**🌐 Public Endpoint**
-
-
-
-**Request Body:**
-`json
-{
-  "content_type": "application/json"
-}
-`
-
-
-**Responses:**
-
-
----
-
-### GET /api/v1/health
-
-HealthHandler responds to HTTP health check requests with comprehensive health information.
-
-Provides detailed status of all application components and dependencies.
-Returns comprehensive health status with system metrics.
+ForgotPassword initiates the password reset process for a user.
+It sends a password reset email if the user exists, but does not reveal
+whether the email exists or not for security reasons.
 
 
 **🌐 Public Endpoint**
 
 
-
-
-**Responses:**
-
-
----
-
-### GET /api/v1/health/readiness
-
-ReadinessHandler checks if the service is ready to accept traffic.
-
-Verifies that all critical dependencies are available and functioning.
-Returns readiness status for container orchestration systems.
-
-
-**🌐 Public Endpoint**
-
-
-
-
-**Responses:**
-
-
----
-
-### POST /api/v1/tokens/generate
-
-GenerateToken creates a new token for the specified user and type.
-
-Parameters:
-  - ctx: Context for timeout and cancellation control
-  - userID: User identifier for token association
-  - tokenType: Type of token to generate
-  - expiresIn: Duration until token expiration
-
-Returns:
-  - string: Generated plain text token
-  - error: HTTPError if token generation fails
-
-
-**🔒 Authentication Required**
-
-
-
-
-**Responses:**
-
-
----
-
-### POST /api/v1/tokens/validate
-
-ValidateToken validates a token and returns its details if valid.
-
-Parameters:
-  - ctx: Context for timeout and cancellation control
-  - plainToken: Plain text token to validate
-  - tokenType: Expected token type
-
-Returns:
-  - *Token: Token metadata if valid
-  - error: HTTPError if token is invalid or expired
-
-
-**🔒 Authentication Required**
-
-
-
-
-**Responses:**
-
-
----
-
-### POST /api/v1/auth/register
-
-Register creates a new user account with the provided information.
-It validates the registration request, hashes the password, creates the user record,
-and sends a verification email. The user account is created but email verification
-is required before login is allowed.
-
-
-**🌐 Public Endpoint**
-
-
-
-**Request Body:**
-`json
-{
-  "content_type": "application/json"
-}
-`
 
 
 **Responses:**
@@ -187,6 +71,97 @@ It validates the changes and ensures data integrity while updating the record.
 **🔒 Authentication Required**
 
 
+
+
+**Responses:**
+
+
+---
+
+### GET /api/v1/health
+
+HealthHandler responds to HTTP health check requests with comprehensive health information.
+
+Provides detailed status of all application components and dependencies.
+Returns comprehensive health status with system metrics.
+
+
+**🌐 Public Endpoint**
+
+
+
+
+**Responses:**
+
+
+---
+
+### POST /api/v1/tokens/generate
+
+GenerateToken creates a new token for the specified user and type.
+
+Parameters:
+  - ctx: Context for timeout and cancellation control
+  - userID: User identifier for token association
+  - tokenType: Type of token to generate
+  - expiresIn: Duration until token expiration
+
+Returns:
+  - string: Generated plain text token
+  - error: HTTPError if token generation fails
+
+
+**🔒 Authentication Required**
+
+
+
+
+**Responses:**
+
+
+---
+
+### POST /api/v1/auth/register
+
+Register creates a new user account with the provided information.
+It validates the registration request, hashes the password, creates the user record,
+and sends a verification email. The user account is created but email verification
+is required before login is allowed.
+
+
+**🌐 Public Endpoint**
+
+
+
+**Request Body:**
+`json
+{
+  "content_type": "application/json"
+}
+`
+
+
+**Responses:**
+
+
+---
+
+### POST /api/v1/auth/verify-email
+
+VerifyEmail verifies a user's email address using a verification token.
+It validates the token, marks the email as verified, and sends a confirmation email.
+
+
+**🌐 Public Endpoint**
+
+
+
+**Request Body:**
+`json
+{
+  "content_type": "application/json"
+}
+`
 
 
 **Responses:**
@@ -257,14 +232,39 @@ Returns plain text response for load balancer compatibility.
 
 ---
 
-### POST /api/v1/auth/forgot-password
+### GET /api/v1/health/readiness
 
-ForgotPassword initiates the password reset process for a user.
-It sends a password reset email if the user exists, but does not reveal
-whether the email exists or not for security reasons.
+ReadinessHandler checks if the service is ready to accept traffic.
+
+Verifies that all critical dependencies are available and functioning.
+Returns readiness status for container orchestration systems.
 
 
 **🌐 Public Endpoint**
+
+
+
+
+**Responses:**
+
+
+---
+
+### POST /api/v1/tokens/validate
+
+ValidateToken validates a token and returns its details if valid.
+
+Parameters:
+  - ctx: Context for timeout and cancellation control
+  - plainToken: Plain text token to validate
+  - tokenType: Expected token type
+
+Returns:
+  - *Token: Token metadata if valid
+  - error: HTTPError if token is invalid or expired
+
+
+**🔒 Authentication Required**
 
 
 
@@ -1023,8 +1023,6 @@ whether the email exists or not for security reasons.
 
 - `password` (string) - 
 
-- `theme` (string) - 
-
 - `username` (string) - 
 
 
@@ -1388,8 +1386,6 @@ whether the email exists or not for security reasons.
 
 - `email` (string) - 
 
-- `theme` (string) - 
-
 - `username` (string) - 
 
 
@@ -1430,8 +1426,6 @@ whether the email exists or not for security reasons.
 
 - `Password` (string) - 
 
-- `Theme` (string) - 
-
 - `UpdatedAt` () - 
 
 - `Username` (string) - 
@@ -1451,8 +1445,6 @@ whether the email exists or not for security reasons.
 - `email` (string) - 
 
 - `id` () - 
-
-- `theme` (string) - 
 
 - `username` (string) - 
 

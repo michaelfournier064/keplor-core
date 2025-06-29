@@ -51,7 +51,7 @@ This guide describes the naming conventions for all code in the Keplor Core repo
 - Be descriptive but concise.
 
 **Examples:**
-- `userID`, `accessToken`, `dbConn`, `email`, `password`, `theme`
+- `userID`, `accessToken`, `dbConn`, `email`, `password`
 
 ---
 

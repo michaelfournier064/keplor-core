@@ -126,8 +126,7 @@ try {
     const result = await api.auth.register({
         email: 'user@example.com',
         username: 'username123',
-        password: 'securepassword123',
-        theme: 'dark'
+        password: 'securepassword123'
     });
     console.log('Registration successful:', result);
 } catch (error) {

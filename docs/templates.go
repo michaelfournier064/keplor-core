@@ -215,8 +215,7 @@ Content-Type: application/json
 {
   "email": "user@example.com",
   "username": "username123",
-  "password": "securepassword123",
-  "theme": "dark"
+  "password": "securepassword123"
 }</code></pre>
 
             <h4>User Login</h4>
@@ -234,8 +233,7 @@ Authorization: Bearer &lt;your-jwt-token&gt;
 Content-Type: application/json
 
 {
-  "email": "newemail@example.com",
-  "theme": "light"
+  "email": "newemail@example.com"
 }</code></pre>
         </div>
     </div>
@@ -409,8 +407,7 @@ try {
     const registerResult = await api.auth.register({
         email: 'user@example.com',
         username: 'username123',
-        password: 'securepassword123',
-        theme: 'dark'
+        password: 'securepassword123'
     });
     console.log('Registration successful:', registerResult);
 } catch (error) {
@@ -432,7 +429,7 @@ try {
 try {
     const updateResult = await api.auth.updateUser({
         email: 'newemail@example.com',
-        theme: 'light'
+        username: 'exampleUser',
     });
     console.log('Update successful:', updateResult);
 } catch (error) {
@@ -687,8 +684,7 @@ func main() {
     registerData := map[string]interface{}{
         "email":    "user@example.com",
         "username": "username123",
-        "password": "securepassword123",
-        "theme":    "dark",
+        "password": "securepassword123"
     }
     
     result, err := api.request("POST", "/api/v1/auth/register", registerData)
@@ -732,12 +728,11 @@ class KeplorAPI:
         response.raise_for_status()
         return response.json()
     
-    def register(self, email, username, password, theme="auto"):
+    def register(self, email, username, password):
         data = {
             "email": email,
             "username": username,
-            "password": password,
-            "theme": theme
+            "password": password
         }
         return self.request("POST", "/api/v1/auth/register", data)
     
@@ -760,7 +755,6 @@ try:
         email="user@example.com",
         username="username123",
         password="securepassword123",
-        theme="dark"
     )
     print("Registration successful:", result)
 except Exception as e:
@@ -813,12 +807,11 @@ class KeplorAPI {
         }
     }
 
-    async register(email, username, password, theme = 'auto') {
+    async register(email, username, password) {
         return await this.request('POST', '/api/v1/auth/register', {
             email,
             username,
-            password,
-            theme
+            password
         });
     }
 

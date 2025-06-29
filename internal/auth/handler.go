@@ -130,7 +130,6 @@ func (h *HTTPHandler) UpdateUserHandler(w http.ResponseWriter, r *http.Request) 
 			ID:       user.ID,
 			Email:    user.Email,
 			Username: user.Username,
-			Theme:    user.Theme,
 		},
 	}
 	api.WriteSuccess(w, http.StatusOK, response, "User updated successfully")
@@ -251,7 +250,6 @@ func (h *HTTPHandler) LoginHandler(w http.ResponseWriter, r *http.Request) {
 			ID:       user.ID,
 			Email:    user.Email,
 			Username: user.Username,
-			Theme:    user.Theme,
 		},
 	}
 	api.WriteSuccess(w, http.StatusOK, response, "Login successful")

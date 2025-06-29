@@ -66,7 +66,6 @@ type User struct {
 	CreatedAt     time.Time `gorm:"autoCreateTime"`                                 // Account creation timestamp
 	UpdatedAt     time.Time `gorm:"autoUpdateTime"`                                 // Last update timestamp
 	EmailVerified bool      `gorm:"not null"`                                       // Email verification status
-	Theme         string    `gorm:"type:varchar(8);not null;default:'auto'"`        // User's preferred UI theme
 }
 
 // Service handles all authentication and user management business logic.
@@ -112,13 +111,7 @@ func (s *Service) Register(ctx context.Context, req *RegisterRequest) (*User, er
 		Password:      string(hashedPassword),
 		CreatedAt:     currentTime,
 		UpdatedAt:     currentTime,
-		EmailVerified: false,  // Email verification required before login
-		Theme:         "auto", // Default theme
-	}
-
-	// Set theme if provided, otherwise keep default "auto"
-	if req.Theme != "" {
-		user.Theme = req.Theme
+		EmailVerified: false, // Email verification required before login
 	}
 
 	// Save user to database
@@ -309,9 +302,6 @@ func (s *Service) UpdateUser(ctx context.Context, userID uuid.UUID, req *UpdateU
 	}
 	if req.Username != "" {
 		user.Username = req.Username
-	}
-	if req.Theme != "" {
-		user.Theme = req.Theme
 	}
 
 	user.UpdatedAt = utils.NowUTC()

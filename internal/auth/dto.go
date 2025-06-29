@@ -31,14 +31,13 @@ import (
 )
 
 // RegisterRequest represents the payload for user registration.
-// It contains the user's email, username, password, and optional theme preference.
+// It contains the user's email, username, password
 // All fields are required and must pass validation before processing.
 //
 // Fields:
 //   - Email: User's email address (must be valid email format)
 //   - Username: User's chosen username (3-20 characters, letters, numbers, and special characters)
 //   - Password: User's password (minimum 8 characters, maximum 64 characters)
-//   - Theme: User's preferred theme (optional: light, dark, or auto)
 //
 // Example:
 //
@@ -46,23 +45,20 @@ import (
 //	    Email:    "user@example.com",
 //	    Username: "username123",
 //	    Password: "securepassword123",
-//	    Theme:    "dark",
 //	}
 //
 // Constraints:
 //   - Email must be a valid email format
 //   - Username must be 3-20 characters and may include letters, numbers, and special characters .!@#$%^&*-+=
 //   - Password must be at least 8 characters and maximum 64 characters
-//   - Theme must be one of: light, dark, auto (optional)
 type RegisterRequest struct {
 	Email    string `json:"email" validate:"required,email"`
 	Username string `json:"username" validate:"required,min=3,max=20"`
 	Password string `json:"password" validate:"required,min=8,max=64"`
-	Theme    string `json:"theme,omitempty" validate:"omitempty,oneof=light dark auto"`
 }
 
 // Validate validates the RegisterRequest fields using centralized validation helpers.
-// It checks email format, username requirements, password strength, and theme preference
+// It checks email format, username requirements, and password strength
 // to ensure all fields meet the application's validation standards.
 //
 // Returns:
@@ -78,7 +74,6 @@ type RegisterRequest struct {
 //   - ValidationError: If email is empty or invalid format
 //   - ValidationError: If username is empty or doesn't meet requirements
 //   - ValidationError: If password is empty or doesn't meet requirements
-//   - ValidationError: If theme is provided but invalid
 func (r *RegisterRequest) Validate() error {
 	if err := utils.ValidateEmailField("Email", r.Email); err != nil {
 		return err
@@ -88,11 +83,6 @@ func (r *RegisterRequest) Validate() error {
 	}
 	if err := utils.ValidateUsernameField("Username", r.Username); err != nil {
 		return err
-	}
-	if r.Theme != "" {
-		if err := utils.ValidateThemeField("Theme", r.Theme); err != nil {
-			return err
-		}
 	}
 	return nil
 }
@@ -252,7 +242,6 @@ type LoginResponse struct {
 //   - ID: Unique identifier for the user (UUID)
 //   - Email: User's email address
 //   - Username: User's chosen username
-//   - Theme: User's preferred theme (light, dark, or auto)
 //
 // Example:
 //
@@ -260,13 +249,11 @@ type LoginResponse struct {
 //	    ID:       uuid.New(),
 //	    Email:    "user@example.com",
 //	    Username: "username",
-//	    Theme:    "dark",
 //	}
 type UserResponse struct {
 	ID       uuid.UUID `json:"id"`
 	Email    string    `json:"email"`
 	Username string    `json:"username"`
-	Theme    string    `json:"theme"`
 }
 
 // ForgotPasswordRequest represents the payload for password reset initiation.
@@ -458,24 +445,20 @@ type DeleteAccountResponse struct {
 // Fields:
 //   - Email: User's new email address (optional)
 //   - Username: User's new username (optional)
-//   - Theme: User's new theme preference (optional)
 //
 // Example:
 //
 //	req := &UpdateUserRequest{
 //	    Email:    "newemail@example.com",
 //	    Username: "newusername",
-//	    Theme:    "light",
 //	}
 //
 // Constraints:
 //   - Email must be a valid email format if provided
 //   - Username must meet requirements if provided
-//   - Theme must be one of: light, dark, auto if provided
 type UpdateUserRequest struct {
 	Email    string `json:"email,omitempty" validate:"omitempty,email"`
 	Username string `json:"username,omitempty" validate:"omitempty,min=3"`
-	Theme    string `json:"theme,omitempty" validate:"omitempty,oneof=light dark auto"`
 }
 
 // Validate validates the UpdateUserRequest fields.
@@ -493,7 +476,6 @@ type UpdateUserRequest struct {
 // Error conditions:
 //   - ValidationError: If email is provided but invalid format
 //   - ValidationError: If username is provided but doesn't meet requirements
-//   - ValidationError: If theme is provided but invalid
 func (r *UpdateUserRequest) Validate() error {
 	if r.Email != "" {
 		if err := utils.ValidateEmailField("Email", r.Email); err != nil {
@@ -502,11 +484,6 @@ func (r *UpdateUserRequest) Validate() error {
 	}
 	if r.Username != "" {
 		if err := utils.ValidateUsernameField("Username", r.Username); err != nil {
-			return err
-		}
-	}
-	if r.Theme != "" {
-		if err := utils.ValidateThemeField("Theme", r.Theme); err != nil {
 			return err
 		}
 	}

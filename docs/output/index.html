@@ -36,7 +36,7 @@
             <h1>Keplor Core API</h1>
             <p>Comprehensive API for Keplor Core backend services</p>
             <p><strong>Version:</strong> 1.0.0 | <strong>Base URL:</strong> http://localhost:8080</p>
-            <p><small>Generated: 2025-06-29 18:02:02 UTC</small></p>
+            <p><small>Generated: 2025-06-29 18:42:25 UTC</small></p>
         </div>
 
         <div class="nav">
@@ -50,128 +50,14 @@
         
         <div class="endpoint">
             <div class="endpoint-method POST">POST</div>
-            <span class="endpoint-path">/api/v1/auth/verify-email</span>
+            <span class="endpoint-path">/api/v1/auth/forgot-password</span>
             
             <span class="auth-badge auth-public">🌐 Public</span>
             
             
-            <p>VerifyEmail verifies a user's email address using a verification token.
-It validates the token, marks the email as verified, and sends a confirmation email.</p>
-            
-            
-            <h4>Request</h4>
-            <p><strong>Content-Type:</strong> application/json</p>
-            
-            <p><strong>Schema:</strong> #/components/schemas/VerifyEmailRequest</p>
-            
-            
-            
-            <h4>Responses</h4>
-            
-        </div>
-        
-        <div class="endpoint">
-            <div class="endpoint-method GET">GET</div>
-            <span class="endpoint-path">/api/v1/health</span>
-            
-            <span class="auth-badge auth-public">🌐 Public</span>
-            
-            
-            <p>HealthHandler responds to HTTP health check requests with comprehensive health information.
-
-Provides detailed status of all application components and dependencies.
-Returns comprehensive health status with system metrics.</p>
-            
-            
-            
-            <h4>Responses</h4>
-            
-        </div>
-        
-        <div class="endpoint">
-            <div class="endpoint-method GET">GET</div>
-            <span class="endpoint-path">/api/v1/health/readiness</span>
-            
-            <span class="auth-badge auth-public">🌐 Public</span>
-            
-            
-            <p>ReadinessHandler checks if the service is ready to accept traffic.
-
-Verifies that all critical dependencies are available and functioning.
-Returns readiness status for container orchestration systems.</p>
-            
-            
-            
-            <h4>Responses</h4>
-            
-        </div>
-        
-        <div class="endpoint">
-            <div class="endpoint-method POST">POST</div>
-            <span class="endpoint-path">/api/v1/tokens/generate</span>
-            
-            <span class="auth-badge auth-required">🔒 Auth Required</span>
-            
-            
-            <p>GenerateToken creates a new token for the specified user and type.
-
-Parameters:
-  - ctx: Context for timeout and cancellation control
-  - userID: User identifier for token association
-  - tokenType: Type of token to generate
-  - expiresIn: Duration until token expiration
-
-Returns:
-  - string: Generated plain text token
-  - error: HTTPError if token generation fails</p>
-            
-            
-            
-            <h4>Responses</h4>
-            
-        </div>
-        
-        <div class="endpoint">
-            <div class="endpoint-method POST">POST</div>
-            <span class="endpoint-path">/api/v1/tokens/validate</span>
-            
-            <span class="auth-badge auth-required">🔒 Auth Required</span>
-            
-            
-            <p>ValidateToken validates a token and returns its details if valid.
-
-Parameters:
-  - ctx: Context for timeout and cancellation control
-  - plainToken: Plain text token to validate
-  - tokenType: Expected token type
-
-Returns:
-  - *Token: Token metadata if valid
-  - error: HTTPError if token is invalid or expired</p>
-            
-            
-            
-            <h4>Responses</h4>
-            
-        </div>
-        
-        <div class="endpoint">
-            <div class="endpoint-method POST">POST</div>
-            <span class="endpoint-path">/api/v1/auth/register</span>
-            
-            <span class="auth-badge auth-public">🌐 Public</span>
-            
-            
-            <p>Register creates a new user account with the provided information.
-It validates the registration request, hashes the password, creates the user record,
-and sends a verification email. The user account is created but email verification
-is required before login is allowed.</p>
-            
-            
-            <h4>Request</h4>
-            <p><strong>Content-Type:</strong> application/json</p>
-            
-            <p><strong>Schema:</strong> #/components/schemas/RegisterRequest</p>
+            <p>ForgotPassword initiates the password reset process for a user.
+It sends a password reset email if the user exists, but does not reveal
+whether the email exists or not for security reasons.</p>
             
             
             
@@ -210,6 +96,95 @@ It validates the token, updates the password hash, and sends a confirmation emai
             
             <p>UpdateUser updates a user's information (email and/or username).
 It validates the changes and ensures data integrity while updating the record.</p>
+            
+            
+            
+            <h4>Responses</h4>
+            
+        </div>
+        
+        <div class="endpoint">
+            <div class="endpoint-method GET">GET</div>
+            <span class="endpoint-path">/api/v1/health</span>
+            
+            <span class="auth-badge auth-public">🌐 Public</span>
+            
+            
+            <p>HealthHandler responds to HTTP health check requests with comprehensive health information.
+
+Provides detailed status of all application components and dependencies.
+Returns comprehensive health status with system metrics.</p>
+            
+            
+            
+            <h4>Responses</h4>
+            
+        </div>
+        
+        <div class="endpoint">
+            <div class="endpoint-method POST">POST</div>
+            <span class="endpoint-path">/api/v1/tokens/generate</span>
+            
+            <span class="auth-badge auth-required">🔒 Auth Required</span>
+            
+            
+            <p>GenerateToken creates a new token for the specified user and type.
+
+Parameters:
+  - ctx: Context for timeout and cancellation control
+  - userID: User identifier for token association
+  - tokenType: Type of token to generate
+  - expiresIn: Duration until token expiration
+
+Returns:
+  - string: Generated plain text token
+  - error: HTTPError if token generation fails</p>
+            
+            
+            
+            <h4>Responses</h4>
+            
+        </div>
+        
+        <div class="endpoint">
+            <div class="endpoint-method POST">POST</div>
+            <span class="endpoint-path">/api/v1/auth/register</span>
+            
+            <span class="auth-badge auth-public">🌐 Public</span>
+            
+            
+            <p>Register creates a new user account with the provided information.
+It validates the registration request, hashes the password, creates the user record,
+and sends a verification email. The user account is created but email verification
+is required before login is allowed.</p>
+            
+            
+            <h4>Request</h4>
+            <p><strong>Content-Type:</strong> application/json</p>
+            
+            <p><strong>Schema:</strong> #/components/schemas/RegisterRequest</p>
+            
+            
+            
+            <h4>Responses</h4>
+            
+        </div>
+        
+        <div class="endpoint">
+            <div class="endpoint-method POST">POST</div>
+            <span class="endpoint-path">/api/v1/auth/verify-email</span>
+            
+            <span class="auth-badge auth-public">🌐 Public</span>
+            
+            
+            <p>VerifyEmail verifies a user's email address using a verification token.
+It validates the token, marks the email as verified, and sends a confirmation email.</p>
+            
+            
+            <h4>Request</h4>
+            <p><strong>Content-Type:</strong> application/json</p>
+            
+            <p><strong>Schema:</strong> #/components/schemas/VerifyEmailRequest</p>
             
             
             
@@ -281,15 +256,40 @@ Returns plain text response for load balancer compatibility.</p>
         </div>
         
         <div class="endpoint">
-            <div class="endpoint-method POST">POST</div>
-            <span class="endpoint-path">/api/v1/auth/forgot-password</span>
+            <div class="endpoint-method GET">GET</div>
+            <span class="endpoint-path">/api/v1/health/readiness</span>
             
             <span class="auth-badge auth-public">🌐 Public</span>
             
             
-            <p>ForgotPassword initiates the password reset process for a user.
-It sends a password reset email if the user exists, but does not reveal
-whether the email exists or not for security reasons.</p>
+            <p>ReadinessHandler checks if the service is ready to accept traffic.
+
+Verifies that all critical dependencies are available and functioning.
+Returns readiness status for container orchestration systems.</p>
+            
+            
+            
+            <h4>Responses</h4>
+            
+        </div>
+        
+        <div class="endpoint">
+            <div class="endpoint-method POST">POST</div>
+            <span class="endpoint-path">/api/v1/tokens/validate</span>
+            
+            <span class="auth-badge auth-required">🔒 Auth Required</span>
+            
+            
+            <p>ValidateToken validates a token and returns its details if valid.
+
+Parameters:
+  - ctx: Context for timeout and cancellation control
+  - plainToken: Plain text token to validate
+  - tokenType: Expected token type
+
+Returns:
+  - *Token: Token metadata if valid
+  - error: HTTPError if token is invalid or expired</p>
             
             
             
@@ -1084,8 +1084,6 @@ whether the email exists or not for security reasons.</p>
             
                 <li><code>password</code> (string) - </li>
             
-                <li><code>theme</code> (string) - </li>
-            
                 <li><code>username</code> (string) - </li>
             
             </ul>
@@ -1466,8 +1464,6 @@ whether the email exists or not for security reasons.</p>
             
                 <li><code>email</code> (string) - </li>
             
-                <li><code>theme</code> (string) - </li>
-            
                 <li><code>username</code> (string) - </li>
             
             </ul>
@@ -1510,8 +1506,6 @@ whether the email exists or not for security reasons.</p>
             
                 <li><code>Password</code> (string) - </li>
             
-                <li><code>Theme</code> (string) - </li>
-            
                 <li><code>UpdatedAt</code> () - </li>
             
                 <li><code>Username</code> (string) - </li>
@@ -1532,8 +1526,6 @@ whether the email exists or not for security reasons.</p>
                 <li><code>email</code> (string) - </li>
             
                 <li><code>id</code> () - </li>
-            
-                <li><code>theme</code> (string) - </li>
             
                 <li><code>username</code> (string) - </li>
             
@@ -1734,8 +1726,7 @@ Content-Type: application/json
 {
   "email": "user@example.com",
   "username": "username123",
-  "password": "securepassword123",
-  "theme": "dark"
+  "password": "securepassword123"
 }</code></pre>
 
             <h4>User Login</h4>
@@ -1753,8 +1744,7 @@ Authorization: Bearer &lt;your-jwt-token&gt;
 Content-Type: application/json
 
 {
-  "email": "newemail@example.com",
-  "theme": "light"
+  "email": "newemail@example.com"
 }</code></pre>
         </div>
     </div>

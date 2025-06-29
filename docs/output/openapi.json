@@ -778,9 +778,6 @@
           "password": {
             "type": "string"
           },
-          "theme": {
-            "type": "string"
-          },
           "username": {
             "type": "string"
           }
@@ -1064,9 +1061,6 @@
           "email": {
             "type": "string"
           },
-          "theme": {
-            "type": "string"
-          },
           "username": {
             "type": "string"
           }
@@ -1097,9 +1091,6 @@
           "Password": {
             "type": "string"
           },
-          "Theme": {
-            "type": "string"
-          },
           "UpdatedAt": {},
           "Username": {
             "type": "string"
@@ -1113,9 +1104,6 @@
             "type": "string"
           },
           "id": {},
-          "theme": {
-            "type": "string"
-          },
           "username": {
             "type": "string"
           }
@@ -1244,72 +1232,15 @@
       }
     }
   },
-  "generated_at": "2025-06-29T18:02:02.8751559Z",
+  "generated_at": "2025-06-29T18:42:25.7148833Z",
   "endpoints": [
     {
-      "path": "/api/v1/auth/verify-email",
+      "path": "/api/v1/auth/forgot-password",
       "method": "POST",
-      "summary": "VerifyEmail verifies a user's email address using a verification token.",
-      "description": "VerifyEmail verifies a user's email address using a verification token.\nIt validates the token, marks the email as verified, and sends a confirmation email.",
+      "summary": "ForgotPassword initiates the password reset process for a user.",
+      "description": "ForgotPassword initiates the password reset process for a user.\nIt sends a password reset email if the user exists, but does not reveal\nwhether the email exists or not for security reasons.",
       "tags": null,
       "auth": false,
-      "request": {
-        "content_type": "application/json",
-        "schema": {
-          "$ref": "#/components/schemas/VerifyEmailRequest"
-        }
-      },
-      "responses": {}
-    },
-    {
-      "path": "/api/v1/health",
-      "method": "GET",
-      "summary": "HealthHandler responds to HTTP health check requests with comprehensive health information.",
-      "description": "HealthHandler responds to HTTP health check requests with comprehensive health information.\n\nProvides detailed status of all application components and dependencies.\nReturns comprehensive health status with system metrics.",
-      "tags": null,
-      "auth": false,
-      "responses": {}
-    },
-    {
-      "path": "/api/v1/health/readiness",
-      "method": "GET",
-      "summary": "ReadinessHandler checks if the service is ready to accept traffic.",
-      "description": "ReadinessHandler checks if the service is ready to accept traffic.\n\nVerifies that all critical dependencies are available and functioning.\nReturns readiness status for container orchestration systems.",
-      "tags": null,
-      "auth": false,
-      "responses": {}
-    },
-    {
-      "path": "/api/v1/tokens/generate",
-      "method": "POST",
-      "summary": "GenerateToken creates a new token for the specified user and type.",
-      "description": "GenerateToken creates a new token for the specified user and type.\n\nParameters:\n  - ctx: Context for timeout and cancellation control\n  - userID: User identifier for token association\n  - tokenType: Type of token to generate\n  - expiresIn: Duration until token expiration\n\nReturns:\n  - string: Generated plain text token\n  - error: HTTPError if token generation fails",
-      "tags": null,
-      "auth": true,
-      "responses": {}
-    },
-    {
-      "path": "/api/v1/tokens/validate",
-      "method": "POST",
-      "summary": "ValidateToken validates a token and returns its details if valid.",
-      "description": "ValidateToken validates a token and returns its details if valid.\n\nParameters:\n  - ctx: Context for timeout and cancellation control\n  - plainToken: Plain text token to validate\n  - tokenType: Expected token type\n\nReturns:\n  - *Token: Token metadata if valid\n  - error: HTTPError if token is invalid or expired",
-      "tags": null,
-      "auth": true,
-      "responses": {}
-    },
-    {
-      "path": "/api/v1/auth/register",
-      "method": "POST",
-      "summary": "Register creates a new user account with the provided information.",
-      "description": "Register creates a new user account with the provided information.\nIt validates the registration request, hashes the password, creates the user record,\nand sends a verification email. The user account is created but email verification\nis required before login is allowed.",
-      "tags": null,
-      "auth": false,
-      "request": {
-        "content_type": "application/json",
-        "schema": {
-          "$ref": "#/components/schemas/RegisterRequest"
-        }
-      },
       "responses": {}
     },
     {
@@ -1334,6 +1265,54 @@
       "description": "UpdateUser updates a user's information (email and/or username).\nIt validates the changes and ensures data integrity while updating the record.",
       "tags": null,
       "auth": true,
+      "responses": {}
+    },
+    {
+      "path": "/api/v1/health",
+      "method": "GET",
+      "summary": "HealthHandler responds to HTTP health check requests with comprehensive health information.",
+      "description": "HealthHandler responds to HTTP health check requests with comprehensive health information.\n\nProvides detailed status of all application components and dependencies.\nReturns comprehensive health status with system metrics.",
+      "tags": null,
+      "auth": false,
+      "responses": {}
+    },
+    {
+      "path": "/api/v1/tokens/generate",
+      "method": "POST",
+      "summary": "GenerateToken creates a new token for the specified user and type.",
+      "description": "GenerateToken creates a new token for the specified user and type.\n\nParameters:\n  - ctx: Context for timeout and cancellation control\n  - userID: User identifier for token association\n  - tokenType: Type of token to generate\n  - expiresIn: Duration until token expiration\n\nReturns:\n  - string: Generated plain text token\n  - error: HTTPError if token generation fails",
+      "tags": null,
+      "auth": true,
+      "responses": {}
+    },
+    {
+      "path": "/api/v1/auth/register",
+      "method": "POST",
+      "summary": "Register creates a new user account with the provided information.",
+      "description": "Register creates a new user account with the provided information.\nIt validates the registration request, hashes the password, creates the user record,\nand sends a verification email. The user account is created but email verification\nis required before login is allowed.",
+      "tags": null,
+      "auth": false,
+      "request": {
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/RegisterRequest"
+        }
+      },
+      "responses": {}
+    },
+    {
+      "path": "/api/v1/auth/verify-email",
+      "method": "POST",
+      "summary": "VerifyEmail verifies a user's email address using a verification token.",
+      "description": "VerifyEmail verifies a user's email address using a verification token.\nIt validates the token, marks the email as verified, and sends a confirmation email.",
+      "tags": null,
+      "auth": false,
+      "request": {
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/VerifyEmailRequest"
+        }
+      },
       "responses": {}
     },
     {
@@ -1364,12 +1343,21 @@
       "responses": {}
     },
     {
-      "path": "/api/v1/auth/forgot-password",
-      "method": "POST",
-      "summary": "ForgotPassword initiates the password reset process for a user.",
-      "description": "ForgotPassword initiates the password reset process for a user.\nIt sends a password reset email if the user exists, but does not reveal\nwhether the email exists or not for security reasons.",
+      "path": "/api/v1/health/readiness",
+      "method": "GET",
+      "summary": "ReadinessHandler checks if the service is ready to accept traffic.",
+      "description": "ReadinessHandler checks if the service is ready to accept traffic.\n\nVerifies that all critical dependencies are available and functioning.\nReturns readiness status for container orchestration systems.",
       "tags": null,
       "auth": false,
+      "responses": {}
+    },
+    {
+      "path": "/api/v1/tokens/validate",
+      "method": "POST",
+      "summary": "ValidateToken validates a token and returns its details if valid.",
+      "description": "ValidateToken validates a token and returns its details if valid.\n\nParameters:\n  - ctx: Context for timeout and cancellation control\n  - plainToken: Plain text token to validate\n  - tokenType: Expected token type\n\nReturns:\n  - *Token: Token metadata if valid\n  - error: HTTPError if token is invalid or expired",
+      "tags": null,
+      "auth": true,
       "responses": {}
     }
   ]

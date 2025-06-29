@@ -1,6 +1,6 @@
 /**
  * Keplor Core API - JavaScript API Client
- * Generated on 2025-06-29 18:02:02 UTC
+ * Generated on 2025-06-29 18:42:25 UTC
  * 
  * Usage:
  * const api = new KeplorAPI('http://localhost:8080');
@@ -163,8 +163,7 @@ try {
     const registerResult = await api.auth.register({
         email: 'user@example.com',
         username: 'username123',
-        password: 'securepassword123',
-        theme: 'dark'
+        password: 'securepassword123'
     });
     console.log('Registration successful:', registerResult);
 } catch (error) {
@@ -186,7 +185,7 @@ try {
 try {
     const updateResult = await api.auth.updateUser({
         email: 'newemail@example.com',
-        theme: 'light'
+        username: 'exampleUser',
     });
     console.log('Update successful:', updateResult);
 } catch (error) {

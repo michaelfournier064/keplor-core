@@ -1,4 +1,3 @@
-openapi: 3.1.0
 info:
     title: Keplor Core API
     description: Comprehensive API for Keplor Core backend services
@@ -2627,19 +2626,6 @@ components:
                     pattern: ""
                     items: null
                     ref: ""
-                theme:
-                    type: string
-                    format: ""
-                    description: ""
-                    properties: {}
-                    required: []
-                    example: null
-                    enum: []
-                    minlength: null
-                    maxlength: null
-                    pattern: ""
-                    items: null
-                    ref: ""
                 username:
                     type: string
                     format: ""
@@ -3802,19 +3788,6 @@ components:
                     pattern: ""
                     items: null
                     ref: ""
-                theme:
-                    type: string
-                    format: ""
-                    description: ""
-                    properties: {}
-                    required: []
-                    example: null
-                    enum: []
-                    minlength: null
-                    maxlength: null
-                    pattern: ""
-                    items: null
-                    ref: ""
                 username:
                     type: string
                     format: ""
@@ -3945,19 +3918,6 @@ components:
                     pattern: ""
                     items: null
                     ref: ""
-                Theme:
-                    type: string
-                    format: ""
-                    description: ""
-                    properties: {}
-                    required: []
-                    example: null
-                    enum: []
-                    minlength: null
-                    maxlength: null
-                    pattern: ""
-                    items: null
-                    ref: ""
                 UpdatedAt:
                     type: ""
                     format: ""
@@ -4012,19 +3972,6 @@ components:
                     ref: ""
                 id:
                     type: ""
-                    format: ""
-                    description: ""
-                    properties: {}
-                    required: []
-                    example: null
-                    enum: []
-                    minlength: null
-                    maxlength: null
-                    pattern: ""
-                    items: null
-                    ref: ""
-                theme:
-                    type: string
                     format: ""
                     description: ""
                     properties: {}
@@ -4517,127 +4464,18 @@ components:
     requestbodies: {}
     responses: {}
     headers: {}
-generatedat: 2025-06-29T18:02:02.8751559Z
+generatedat: 2025-06-29T18:42:25.7148833Z
 endpoints:
-    - path: /api/v1/auth/verify-email
+    - path: /api/v1/auth/forgot-password
       method: POST
-      summary: VerifyEmail verifies a user's email address using a verification token.
+      summary: ForgotPassword initiates the password reset process for a user.
       description: |-
-        VerifyEmail verifies a user's email address using a verification token.
-        It validates the token, marks the email as verified, and sends a confirmation email.
-      tags: []
-      auth: false
-      request:
-        contenttype: application/json
-        schema:
-            type: ""
-            format: ""
-            description: ""
-            properties: {}
-            required: []
-            example: null
-            enum: []
-            minlength: null
-            maxlength: null
-            pattern: ""
-            items: null
-            ref: '#/components/schemas/VerifyEmailRequest'
-        example: null
-        validation: {}
-      responses: {}
-      examples: {}
-    - path: /api/v1/health
-      method: GET
-      summary: HealthHandler responds to HTTP health check requests with comprehensive health information.
-      description: |-
-        HealthHandler responds to HTTP health check requests with comprehensive health information.
-
-        Provides detailed status of all application components and dependencies.
-        Returns comprehensive health status with system metrics.
+        ForgotPassword initiates the password reset process for a user.
+        It sends a password reset email if the user exists, but does not reveal
+        whether the email exists or not for security reasons.
       tags: []
       auth: false
       request: null
-      responses: {}
-      examples: {}
-    - path: /api/v1/health/readiness
-      method: GET
-      summary: ReadinessHandler checks if the service is ready to accept traffic.
-      description: |-
-        ReadinessHandler checks if the service is ready to accept traffic.
-
-        Verifies that all critical dependencies are available and functioning.
-        Returns readiness status for container orchestration systems.
-      tags: []
-      auth: false
-      request: null
-      responses: {}
-      examples: {}
-    - path: /api/v1/tokens/generate
-      method: POST
-      summary: GenerateToken creates a new token for the specified user and type.
-      description: |-
-        GenerateToken creates a new token for the specified user and type.
-
-        Parameters:
-          - ctx: Context for timeout and cancellation control
-          - userID: User identifier for token association
-          - tokenType: Type of token to generate
-          - expiresIn: Duration until token expiration
-
-        Returns:
-          - string: Generated plain text token
-          - error: HTTPError if token generation fails
-      tags: []
-      auth: true
-      request: null
-      responses: {}
-      examples: {}
-    - path: /api/v1/tokens/validate
-      method: POST
-      summary: ValidateToken validates a token and returns its details if valid.
-      description: |-
-        ValidateToken validates a token and returns its details if valid.
-
-        Parameters:
-          - ctx: Context for timeout and cancellation control
-          - plainToken: Plain text token to validate
-          - tokenType: Expected token type
-
-        Returns:
-          - *Token: Token metadata if valid
-          - error: HTTPError if token is invalid or expired
-      tags: []
-      auth: true
-      request: null
-      responses: {}
-      examples: {}
-    - path: /api/v1/auth/register
-      method: POST
-      summary: Register creates a new user account with the provided information.
-      description: |-
-        Register creates a new user account with the provided information.
-        It validates the registration request, hashes the password, creates the user record,
-        and sends a verification email. The user account is created but email verification
-        is required before login is allowed.
-      tags: []
-      auth: false
-      request:
-        contenttype: application/json
-        schema:
-            type: ""
-            format: ""
-            description: ""
-            properties: {}
-            required: []
-            example: null
-            enum: []
-            minlength: null
-            maxlength: null
-            pattern: ""
-            items: null
-            ref: '#/components/schemas/RegisterRequest'
-        example: null
-        validation: {}
       responses: {}
       examples: {}
     - path: /api/v1/auth/reset-password
@@ -4676,6 +4514,95 @@ endpoints:
       tags: []
       auth: true
       request: null
+      responses: {}
+      examples: {}
+    - path: /api/v1/health
+      method: GET
+      summary: HealthHandler responds to HTTP health check requests with comprehensive health information.
+      description: |-
+        HealthHandler responds to HTTP health check requests with comprehensive health information.
+
+        Provides detailed status of all application components and dependencies.
+        Returns comprehensive health status with system metrics.
+      tags: []
+      auth: false
+      request: null
+      responses: {}
+      examples: {}
+    - path: /api/v1/tokens/generate
+      method: POST
+      summary: GenerateToken creates a new token for the specified user and type.
+      description: |-
+        GenerateToken creates a new token for the specified user and type.
+
+        Parameters:
+          - ctx: Context for timeout and cancellation control
+          - userID: User identifier for token association
+          - tokenType: Type of token to generate
+          - expiresIn: Duration until token expiration
+
+        Returns:
+          - string: Generated plain text token
+          - error: HTTPError if token generation fails
+      tags: []
+      auth: true
+      request: null
+      responses: {}
+      examples: {}
+    - path: /api/v1/auth/register
+      method: POST
+      summary: Register creates a new user account with the provided information.
+      description: |-
+        Register creates a new user account with the provided information.
+        It validates the registration request, hashes the password, creates the user record,
+        and sends a verification email. The user account is created but email verification
+        is required before login is allowed.
+      tags: []
+      auth: false
+      request:
+        contenttype: application/json
+        schema:
+            type: ""
+            format: ""
+            description: ""
+            properties: {}
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: '#/components/schemas/RegisterRequest'
+        example: null
+        validation: {}
+      responses: {}
+      examples: {}
+    - path: /api/v1/auth/verify-email
+      method: POST
+      summary: VerifyEmail verifies a user's email address using a verification token.
+      description: |-
+        VerifyEmail verifies a user's email address using a verification token.
+        It validates the token, marks the email as verified, and sends a confirmation email.
+      tags: []
+      auth: false
+      request:
+        contenttype: application/json
+        schema:
+            type: ""
+            format: ""
+            description: ""
+            properties: {}
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: '#/components/schemas/VerifyEmailRequest'
+        example: null
+        validation: {}
       responses: {}
       examples: {}
     - path: /api/v1/auth/delete
@@ -4726,15 +4653,35 @@ endpoints:
       request: null
       responses: {}
       examples: {}
-    - path: /api/v1/auth/forgot-password
-      method: POST
-      summary: ForgotPassword initiates the password reset process for a user.
+    - path: /api/v1/health/readiness
+      method: GET
+      summary: ReadinessHandler checks if the service is ready to accept traffic.
       description: |-
-        ForgotPassword initiates the password reset process for a user.
-        It sends a password reset email if the user exists, but does not reveal
-        whether the email exists or not for security reasons.
+        ReadinessHandler checks if the service is ready to accept traffic.
+
+        Verifies that all critical dependencies are available and functioning.
+        Returns readiness status for container orchestration systems.
       tags: []
       auth: false
+      request: null
+      responses: {}
+      examples: {}
+    - path: /api/v1/tokens/validate
+      method: POST
+      summary: ValidateToken validates a token and returns its details if valid.
+      description: |-
+        ValidateToken validates a token and returns its details if valid.
+
+        Parameters:
+          - ctx: Context for timeout and cancellation control
+          - plainToken: Plain text token to validate
+          - tokenType: Expected token type
+
+        Returns:
+          - *Token: Token metadata if valid
+          - error: HTTPError if token is invalid or expired
+      tags: []
+      auth: true
       request: null
       responses: {}
       examples: {}

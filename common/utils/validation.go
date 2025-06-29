@@ -270,37 +270,6 @@ func ValidateTokenField(fieldName, token string) error {
 	return nil
 }
 
-// ValidateThemeField validates that a field contains a valid theme value.
-// It provides a convenient wrapper for theme validation with proper error formatting.
-//
-// Parameters:
-//   - fieldName: The name of the field being validated
-//   - theme: The theme to validate
-//
-// Returns:
-//   - error: ValidationError if the theme is invalid, nil otherwise
-//
-// Example:
-//
-//	if err := utils.ValidateThemeField("Theme", "dark"); err != nil {
-//	    // Handle validation error
-//	}
-//
-// Error conditions:
-//   - ValidationError: If theme is not one of the allowed values
-func ValidateThemeField(fieldName, theme string) error {
-	allowedThemes := []string{"light", "dark", "auto"}
-	for _, allowed := range allowedThemes {
-		if theme == allowed {
-			return nil
-		}
-	}
-	return &errors.ValidationError{
-		Field:   fieldName,
-		Message: "Theme must be one of: light, dark, auto",
-	}
-}
-
 // ValidateRequiredField validates that a field is not empty.
 // It provides a convenient wrapper for required field validation with proper error formatting.
 //

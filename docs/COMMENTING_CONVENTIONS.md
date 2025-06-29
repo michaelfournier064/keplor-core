@@ -86,7 +86,6 @@ type RegisterRequest struct {
     Email    string `json:"email" validate:"required,email"`   // User's email address
     Username string `json:"username" validate:"required,min=3"` // Chosen username
     Password string `json:"password" validate:"required,min=8"` // User's password
-    Theme    string `json:"theme,omitempty" validate:"omitempty,oneof=light dark auto"` // UI theme
 }
 ```
 
