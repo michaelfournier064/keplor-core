@@ -103,19 +103,16 @@ func (r *SendEmailRequest) Validate() error {
 // It provides confirmation of email delivery with metadata.
 //
 // Fields:
-//   - Message: Success message confirming email delivery
 //   - EmailID: Unique identifier for the sent email (if available)
 //   - SentAt: Timestamp when the email was sent
 //
 // Example:
 //
 //	response := &SendEmailResponse{
-//	    Message: "Email sent successfully",
 //	    EmailID: "email_123456",
 //	    SentAt:  time.Now(),
 //	}
 type SendEmailResponse struct {
-	Message string    `json:"message"`
 	EmailID string    `json:"email_id,omitempty"`
 	SentAt  time.Time `json:"sent_at"`
 }
@@ -124,16 +121,13 @@ type SendEmailResponse struct {
 // It provides a consistent error response structure for email failures.
 //
 // Fields:
-//   - Message: Error message describing the failure
 //   - Code: Machine-readable error code for email failures
 //
 // Example:
 //
 //	response := &EmailErrorResponse{
-//	    Message: "Failed to send email",
 //	    Code:    "EMAIL_SEND_FAILED",
 //	}
 type EmailErrorResponse struct {
-	Message string `json:"message"`
-	Code    string `json:"code,omitempty"`
+	Code string `json:"code,omitempty"`
 }

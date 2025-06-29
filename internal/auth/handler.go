@@ -3,6 +3,7 @@
 package auth
 
 import (
+	"encoding/json"
 	"net/http"
 	"time"
 
@@ -10,6 +11,7 @@ import (
 	"github.com/KeplorStudios/keplor-core/common/errors"
 	"github.com/KeplorStudios/keplor-core/common/logger"
 	"github.com/KeplorStudios/keplor-core/common/middleware"
+	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 )
 
@@ -125,7 +127,6 @@ func (h *HTTPHandler) UpdateUserHandler(w http.ResponseWriter, r *http.Request) 
 	}
 
 	response := UpdateUserResponse{
-		Message: "User updated successfully",
 		User: UserResponse{
 			ID:       user.ID,
 			Email:    user.Email,
@@ -166,7 +167,6 @@ func (h *HTTPHandler) RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	response := RegisterResponse{
-		Message:  "User registered successfully",
 		Email:    user.Email,
 		Username: user.Username,
 	}
@@ -180,12 +180,19 @@ func (h *HTTPHandler) RegisterHandler(w http.ResponseWriter, r *http.Request) {
 
 // VerifyEmailHandler handles HTTP requests to verify user email addresses.
 //
+// Supports both JSON body and token in URL path: /auth/verify-email/{token}
 // Validates the verification token and marks the email as verified.
 // Returns email verification confirmation.
 func (h *HTTPHandler) VerifyEmailHandler(w http.ResponseWriter, r *http.Request) {
+	// Support token in URL path: /auth/verify-email/{token}
+	token := chi.URLParam(r, "token")
 	var req VerifyEmailRequest
-	if err := api.HandleRequestParseWithLogging(w, r, &req, h.log); err != nil {
-		return
+	if token != "" {
+		req.Token = token
+	} else {
+		if err := api.HandleRequestParseWithLogging(w, r, &req, h.log); err != nil {
+			return
+		}
 	}
 
 	// Verify email using the provided token
@@ -198,7 +205,6 @@ func (h *HTTPHandler) VerifyEmailHandler(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	outResp := VerifyEmailResponse{
-		Message:       "Email verified successfully",
 		Email:         serviceResp.Email,
 		EmailVerified: serviceResp.EmailVerified,
 	}
@@ -302,9 +308,7 @@ func (h *HTTPHandler) ForgotPasswordHandler(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	response := ForgotPasswordResponse{
-		Message: "Password reset email sent",
-	}
+	response := ForgotPasswordResponse{}
 	api.WriteSuccess(w, http.StatusOK, response, "Password reset email sent")
 	requestCtx := api.GetRequestContext(r)
 	h.log.Info("Password reset email sent",
@@ -315,12 +319,26 @@ func (h *HTTPHandler) ForgotPasswordHandler(w http.ResponseWriter, r *http.Reque
 
 // ResetPasswordHandler handles HTTP requests to reset user passwords.
 //
+// Supports both JSON body and token in URL path: /auth/reset-password/{token}
 // Validates the reset token and updates the user's password.
 // Returns password reset confirmation message.
 func (h *HTTPHandler) ResetPasswordHandler(w http.ResponseWriter, r *http.Request) {
+	// Support token in URL path: /auth/reset-password/{token}
+	token := chi.URLParam(r, "token")
 	var req ResetPasswordRequest
-	if err := api.HandleRequestParseWithLogging(w, r, &req, h.log); err != nil {
-		return
+	if token != "" {
+		req.Token = token
+		// For reset password, we still need new_password from the body
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			api.WriteValidationError(w, "new_password", "New password is required", "MISSING_PASSWORD")
+			return
+		}
+		// Overwrite token in case body also has it
+		req.Token = token
+	} else {
+		if err := api.HandleRequestParseWithLogging(w, r, &req, h.log); err != nil {
+			return
+		}
 	}
 
 	// Reset password using the provided token
@@ -332,9 +350,7 @@ func (h *HTTPHandler) ResetPasswordHandler(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	response := ResetPasswordResponse{
-		Message: "Password has been reset successfully",
-	}
+	response := ResetPasswordResponse{}
 	api.WriteSuccess(w, http.StatusOK, response, "Password has been reset successfully")
 	requestCtx := api.GetRequestContext(r)
 	h.log.Info("Password reset successfully",

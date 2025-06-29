@@ -131,19 +131,16 @@ func (r *VerifyEmailRequest) Validate() error {
 // It contains the verification status and user information.
 //
 // Fields:
-//   - Message: Success message confirming email verification
 //   - Email: User's email address that was verified
 //   - EmailVerified: Boolean indicating the email verification status
 //
 // Example:
 //
 //	response := &VerifyEmailResponse{
-//	    Message:       "Email verified successfully",
 //	    Email:         "user@example.com",
 //	    EmailVerified: true,
 //	}
 type VerifyEmailResponse struct {
-	Message       string `json:"message"`
 	Email         string `json:"email"`
 	EmailVerified bool   `json:"email_verified"`
 }
@@ -152,19 +149,16 @@ type VerifyEmailResponse struct {
 // It contains the created user information and verification status.
 //
 // Fields:
-//   - Message: Success message confirming user registration
 //   - Email: User's email address
 //   - Username: User's chosen username
 //
 // Example:
 //
 //	response := &RegisterResponse{
-//	    Message:  "User registered successfully",
 //	    Email:    "user@example.com",
 //	    Username: "username",
 //	}
 type RegisterResponse struct {
-	Message  string `json:"message"`
 	Email    string `json:"email"`
 	Username string `json:"username"`
 }
@@ -304,7 +298,6 @@ func (r *ForgotPasswordRequest) Validate() error {
 //	    Message: "If the email exists, a reset link will be sent",
 //	}
 type ForgotPasswordResponse struct {
-	Message string `json:"message"`
 }
 
 // ResetPasswordRequest represents the payload for password reset completion.
@@ -366,7 +359,6 @@ func (r *ResetPasswordRequest) Validate() error {
 //	    Message: "Password reset successfully",
 //	}
 type ResetPasswordResponse struct {
-	Message string `json:"message"`
 }
 
 // DeleteAccountRequest represents the payload for account deletion.
@@ -436,7 +428,6 @@ func (r *DeleteAccountRequest) Validate() error {
 //	    Message: "Account deleted successfully",
 //	}
 type DeleteAccountResponse struct {
-	Message string `json:"message"`
 }
 
 // UpdateUserRequest represents the payload for user profile updates.
@@ -494,18 +485,15 @@ func (r *UpdateUserRequest) Validate() error {
 // It contains the updated user information.
 //
 // Fields:
-//   - Message: Success message confirming user update
 //   - User: Updated user information
 //
 // Example:
 //
 //	response := &UpdateUserResponse{
-//	    Message: "User updated successfully",
 //	    User:    UserResponse{ID: userID, Email: "newemail@example.com", Username: "newusername"},
 //	}
 type UpdateUserResponse struct {
-	Message string       `json:"message"`
-	User    UserResponse `json:"user"`
+	User UserResponse `json:"user"`
 }
 
 // ErrorResponse represents a generic error response for authentication operations.
@@ -520,14 +508,12 @@ type UpdateUserResponse struct {
 //	    Message: "Authentication failed",
 //	}
 type ErrorResponse struct {
-	Message string `json:"message"`
 }
 
 // ValidationErrorResponse represents a validation error response.
 // It provides detailed error information for validation failures.
 //
 // Fields:
-//   - Message: Error message describing the validation failure
 //   - Field: The field that failed validation
 //   - Code: Machine-readable error code
 //
@@ -539,9 +525,8 @@ type ErrorResponse struct {
 //	    Code:    "INVALID_EMAIL",
 //	}
 type ValidationErrorResponse struct {
-	Message string `json:"message"`
-	Field   string `json:"field,omitempty"`
-	Code    string `json:"code,omitempty"`
+	Field string `json:"field,omitempty"`
+	Code  string `json:"code,omitempty"`
 }
 
 // AuthenticationErrorResponse represents an authentication error response.
@@ -558,6 +543,5 @@ type ValidationErrorResponse struct {
 //	    Code:    "AUTHENTICATION_FAILED",
 //	}
 type AuthenticationErrorResponse struct {
-	Message string `json:"message"`
-	Code    string `json:"code,omitempty"`
+	Code string `json:"code,omitempty"`
 }

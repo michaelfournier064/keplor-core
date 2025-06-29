@@ -161,9 +161,7 @@ func (h *HTTPHandler) DeleteTokenHandler(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	response := DeleteTokenResponse{
-		Message: "Token deleted successfully",
-	}
+	response := DeleteTokenResponse{}
 	api.WriteSuccess(w, http.StatusOK, response, "Token deleted successfully")
 	requestCtx := api.GetRequestContext(r)
 	h.log.Info("Token deleted successfully",
@@ -217,9 +215,7 @@ func (h *HTTPHandler) DeleteAllTokensHandler(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	response := DeleteAllTokensResponse{
-		Message: "All tokens deleted successfully",
-	}
+	response := DeleteAllTokensResponse{}
 	api.WriteSuccess(w, http.StatusOK, response, "All tokens deleted successfully")
 	requestCtx := api.GetRequestContext(r)
 	h.log.Info("All tokens deleted successfully",

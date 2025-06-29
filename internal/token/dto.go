@@ -205,7 +205,6 @@ func (r *DeleteTokenRequest) Validate() error {
 // It provides confirmation of successful token deletion.
 //
 // Fields:
-//   - Message: Confirmation message for token deletion
 //
 // Example:
 //
@@ -213,7 +212,6 @@ func (r *DeleteTokenRequest) Validate() error {
 //	    Message: "Token deleted successfully",
 //	}
 type DeleteTokenResponse struct {
-	Message string `json:"message"`
 }
 
 // DeleteAllTokensRequest represents a request to delete all tokens for a user.
@@ -256,7 +254,6 @@ func (r *DeleteAllTokensRequest) Validate() error {
 // It provides confirmation of bulk token deletion.
 //
 // Fields:
-//   - Message: Confirmation message for bulk token deletion
 //
 // Example:
 //
@@ -264,7 +261,6 @@ func (r *DeleteAllTokensRequest) Validate() error {
 //	    Message: "All tokens deleted successfully",
 //	}
 type DeleteAllTokensResponse struct {
-	Message string `json:"message"`
 }
 
 // TokenErrorResponse represents an error response for token operations.
@@ -281,8 +277,7 @@ type DeleteAllTokensResponse struct {
 //	    Code:    "TOKEN_INVALID",
 //	}
 type TokenErrorResponse struct {
-	Message string `json:"message"`
-	Code    string `json:"code,omitempty"`
+	Code string `json:"code,omitempty"`
 }
 
 // TokenValidationErrorResponse represents a token validation error response.
@@ -301,7 +296,6 @@ type TokenErrorResponse struct {
 //	    Code:    "TOKEN_EXPIRED",
 //	}
 type TokenValidationErrorResponse struct {
-	Message string `json:"message"`
-	Field   string `json:"field,omitempty"`
-	Code    string `json:"code,omitempty"`
+	Field string `json:"field,omitempty"`
+	Code  string `json:"code,omitempty"`
 }

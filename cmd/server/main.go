@@ -120,13 +120,17 @@ func main() {
 			router.Use(requestMiddleware.ValidateContentType)
 
 			router.Post("/auth/register", http.HandlerFunc(authHandler.RegisterHandler))
-			router.Post("/auth/verify-email", http.HandlerFunc(authHandler.VerifyEmailHandler))
 			router.Post("/auth/login", http.HandlerFunc(authHandler.LoginHandler))
 			router.Post("/auth/forgot-password", http.HandlerFunc(authHandler.ForgotPasswordHandler))
 			router.Post("/auth/reset-password", http.HandlerFunc(authHandler.ResetPasswordHandler))
+			router.Post("/auth/logout", http.HandlerFunc(authHandler.LogoutHandler))
 			router.Put("/auth/update-user", http.HandlerFunc(authHandler.UpdateUserHandler))
 			router.Delete("/auth/delete-account", http.HandlerFunc(authHandler.DeleteAccountHandler))
-			router.Post("/auth/logout", http.HandlerFunc(authHandler.LogoutHandler))
+
+			// Add routes to support token in URL path for reset-password and verify-email
+			// e.g. /auth/reset-password/{token} and /auth/verify-email/{token}
+			router.Post("/auth/reset-password/{token}", http.HandlerFunc(authHandler.ResetPasswordHandler))
+			router.Post("/auth/verify-email/{token}", http.HandlerFunc(authHandler.VerifyEmailHandler))
 		})
 
 		tokenHandler := token.NewHTTPHandler(tokenSvc, log)

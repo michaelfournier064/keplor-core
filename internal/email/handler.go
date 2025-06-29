@@ -66,7 +66,6 @@ func (h *HTTPHandler) SendEmailHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	response := SendEmailResponse{
-		Message: "Email sent successfully",
 		EmailID: "", // Set actual email ID if available from service
 		SentAt:  time.Now(),
 	}
