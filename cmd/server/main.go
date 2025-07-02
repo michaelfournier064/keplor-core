@@ -40,6 +40,7 @@ import (
 	"github.com/KeplorStudios/keplor-core/internal/health"
 	"github.com/KeplorStudios/keplor-core/internal/token"
 
+	"github.com/go-chi/httprate"
 	"github.com/joho/godotenv"
 )
 
@@ -64,11 +65,6 @@ func main() {
 		status, msg := errors.ToHTTPResponse(err)
 		log.Error("failed to load application configuration", "status", status, "message", msg, "error", err)
 		os.Exit(1)
-	}
-
-	jwtSecret := os.Getenv("JWT_SECRET")
-	if jwtSecret == "" {
-		jwtSecret = appConfig.JWTSecret
 	}
 
 	db, err := database.InitDB()
@@ -108,41 +104,52 @@ func main() {
 	// Initialize request middleware for enhanced request handling
 	requestMiddleware := api.NewRequestMiddleware()
 
+	// Authentication middleware that validates session tokens
+	authMiddleware := token.NewAuthMiddleware(tokenSvc, log)
+
 	router.Route("/api/v1", func(router chi.Router) {
+		// Global rate limiter – 100 requests per minute per IP
+		router.Use(httprate.LimitByIP(100, time.Minute))
+
 		router.Get("/health", healthHandler.HealthHandler)
 		router.Get("/health/simple", healthHandler.SimpleHealthHandler)
 		router.Get("/health/ready", healthHandler.ReadinessHandler)
 		router.Get("/health/live", healthHandler.LivenessHandler)
 
-		authHandler := auth.NewHTTPHandlerWithJWT(authSvc, log, jwtSecret)
+		authHandler := auth.NewHTTPHandler(authSvc, log)
+		// Public auth endpoints (no authentication required)
 		router.Group(func(router chi.Router) {
-			// Apply content-type validation middleware for all auth endpoints
 			router.Use(requestMiddleware.ValidateContentType)
-
 			router.Post("/auth/register", http.HandlerFunc(authHandler.RegisterHandler))
 			router.Post("/auth/login", http.HandlerFunc(authHandler.LoginHandler))
 			router.Post("/auth/forgot-password", http.HandlerFunc(authHandler.ForgotPasswordHandler))
 			router.Post("/auth/reset-password", http.HandlerFunc(authHandler.ResetPasswordHandler))
-			router.Post("/auth/logout", http.HandlerFunc(authHandler.LogoutHandler))
-			router.Put("/auth/update-user", http.HandlerFunc(authHandler.UpdateUserHandler))
-			router.Delete("/auth/delete-account", http.HandlerFunc(authHandler.DeleteAccountHandler))
-
-			// Add routes to support token in URL path for reset-password and verify-email
-			// e.g. /auth/reset-password/{token} and /auth/verify-email/{token}
+			// token/link based endpoints
 			router.Post("/auth/reset-password/{token}", http.HandlerFunc(authHandler.ResetPasswordHandler))
 			router.Post("/auth/verify-email/{token}", http.HandlerFunc(authHandler.VerifyEmailHandler))
 		})
 
+		// Protected auth endpoints (require valid session token)
+		router.Group(func(router chi.Router) {
+			router.Use(requestMiddleware.ValidateContentType)
+			router.Use(authMiddleware) // require authentication
+			router.Post("/auth/logout", http.HandlerFunc(authHandler.LogoutHandler))
+			router.Put("/auth/update-user", http.HandlerFunc(authHandler.UpdateUserHandler))
+			router.Delete("/auth/delete-account", http.HandlerFunc(authHandler.DeleteAccountHandler))
+		})
+
 		tokenHandler := token.NewHTTPHandler(tokenSvc, log)
 		router.Group(func(router chi.Router) {
-			// Apply content-type validation middleware for all token endpoints
 			router.Use(requestMiddleware.ValidateContentType)
+			router.Use(authMiddleware) // require auth for token management
 
 			router.Post("/tokens/generate", http.HandlerFunc(tokenHandler.GenerateTokenHandler))
-			router.Post("/tokens/validate", http.HandlerFunc(tokenHandler.ValidateTokenHandler))
 			router.Delete("/tokens/delete", http.HandlerFunc(tokenHandler.DeleteTokenHandler))
 			router.Delete("/tokens/delete-all", http.HandlerFunc(tokenHandler.DeleteAllTokensHandler))
 		})
+
+		// Token validation endpoint can remain public (no credentials needed)
+		router.Post("/tokens/validate", http.HandlerFunc(tokenHandler.ValidateTokenHandler))
 
 		emailHandler := email.NewHTTPHandler(emailSvc, log)
 		router.Group(func(router chi.Router) {
