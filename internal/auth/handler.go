@@ -18,23 +18,20 @@ import (
 // HTTPHandler handles HTTP requests for authentication and user management.
 // It provides endpoints for user registration, login, email verification, and account management.
 type HTTPHandler struct {
-	svc       *Service      // Business logic service
-	log       logger.Logger // Application logger
-	jwtSecret string        // JWT signing secret
+	svc *Service      // Business logic service
+	log logger.Logger // Application logger
 }
 
-// NewHTTPHandlerWithJWT creates a new HTTPHandler with explicit JWT secret configuration.
-// This is the preferred constructor for production use.
+// NewHTTPHandler creates a new HTTPHandler.
 //
 // Parameters:
 //   - svc: Authentication service for business logic
 //   - log: Application logger for request logging
-//   - jwtSecret: JWT signing secret for token generation
 //
 // Returns:
 //   - *HTTPHandler: Initialized HTTP handler
-func NewHTTPHandlerWithJWT(svc *Service, log logger.Logger, jwtSecret string) *HTTPHandler {
-	return &HTTPHandler{svc: svc, log: log, jwtSecret: jwtSecret}
+func NewHTTPHandler(svc *Service, log logger.Logger) *HTTPHandler {
+	return &HTTPHandler{svc: svc, log: log}
 }
 
 // DeleteAccountHandler handles HTTP requests to delete a user account.
