@@ -163,7 +163,9 @@ func (s *Service) ValidateToken(ctx context.Context, plainToken, tokenType strin
 		return nil, errors.NewHTTPError(401, "invalid or expired token", err)
 	}
 
-	if utils.IsAfterNow(token.ExpiresAt) {
+	// Tokens are valid only if their expiry time is strictly in the future.
+	// If ExpiresAt is in the past or exactly now, the token has expired.
+	if !token.ExpiresAt.After(utils.NowUTC()) {
 		return nil, errors.NewHTTPError(401, "token expired", nil)
 	}
 
