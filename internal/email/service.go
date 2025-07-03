@@ -189,28 +189,20 @@ type EmailServiceInterface interface {
 // It coordinates between email sending and token generation for secure
 // email-based operations like verification and password reset.
 type EmailService struct {
-	sender   EmailSender        // Email delivery implementation
-	tokenSvc token.TokenService // Token service for secure operations
+	sender     EmailSender        // SMTP sender implementation used by worker
+	tokenSvc   token.TokenService // Token service for secure operations
+	outboxRepo OutboxRepository   // Persistent queue for asynchronous e-mail delivery
 }
 
-// NewEmailService creates a new email service with sender and token service.
-// It initializes the email service with the provided dependencies for
-// comprehensive email operations including token-based emails.
-//
-// Parameters:
-//   - sender: Email delivery implementation
-//   - tokenSvc: Token service for secure operations
-//
-// Returns:
-//   - *EmailService: Initialized email service with all dependencies
-//
-// Example:
-//
-//	emailService := email.NewEmailService(smtpSender, tokenService)
-func NewEmailService(sender EmailSender, tokenSvc token.TokenService) *EmailService {
+// NewEmailService constructs an EmailService that places outgoing e-mails into
+// the transactional outbox table. The actual SMTP delivery is expected to be
+// performed by a separate background worker that uses the same EmailService
+// with a live SMTP sender.
+func NewEmailService(sender EmailSender, tokenSvc token.TokenService, outboxRepo OutboxRepository) *EmailService {
 	return &EmailService{
-		sender:   sender,
-		tokenSvc: tokenSvc,
+		sender:     sender,
+		tokenSvc:   tokenSvc,
+		outboxRepo: outboxRepo,
 	}
 }
 
@@ -231,7 +223,13 @@ func NewEmailService(sender EmailSender, tokenSvc token.TokenService) *EmailServ
 //	err := emailService.SendPlainEmail(ctx, "user@example.com", "Welcome", "Welcome message")
 func (s *EmailService) SendPlainEmail(ctx context.Context, userEmail, subject, template string) error {
 	body := fmt.Sprint(template)
-	return s.sender.SendEmail(userEmail, subject, body)
+	return s.outboxRepo.Enqueue(ctx, &OutboxEmail{
+		ToAddress: userEmail,
+		Subject:   subject,
+		Body:      body,
+		Status:    "pending",
+		NextTryAt: time.Now(),
+	})
 }
 
 // SendTokenEmail sends an email with a generated token link.
@@ -260,7 +258,13 @@ func (s *EmailService) SendTokenEmail(ctx context.Context, userID, userEmail, to
 	}
 	url := fmt.Sprintf("https://%s/%s/%s", os.Getenv("BASE_DOMAIN"), tokenType, token)
 	body := fmt.Sprintf(template, url)
-	return s.sender.SendEmail(userEmail, subject, body)
+	return s.outboxRepo.Enqueue(ctx, &OutboxEmail{
+		ToAddress: userEmail,
+		Subject:   subject,
+		Body:      body,
+		Status:    "pending",
+		NextTryAt: time.Now(),
+	})
 }
 
 // SendWelcomeEmail sends a welcome email to new users.
@@ -286,7 +290,13 @@ func (s *EmailService) SendWelcomeEmail(ctx context.Context, userEmail, username
 
 	// Personalize the welcome message
 	body := fmt.Sprintf("Hello %s,\n\n%s", username, template.Body)
-	return s.sender.SendEmail(userEmail, template.Subject, body)
+	return s.outboxRepo.Enqueue(ctx, &OutboxEmail{
+		ToAddress: userEmail,
+		Subject:   template.Subject,
+		Body:      body,
+		Status:    "pending",
+		NextTryAt: time.Now(),
+	})
 }
 
 // SendEmailVerificationSuccessEmail sends a confirmation email when email verification is successful.
@@ -308,7 +318,13 @@ func (s *EmailService) SendEmailVerificationSuccessEmail(ctx context.Context, us
 		return errors.NewHTTPError(http.StatusInternalServerError, "email verification success template not found", nil)
 	}
 
-	return s.sender.SendEmail(userEmail, template.Subject, template.Body)
+	return s.outboxRepo.Enqueue(ctx, &OutboxEmail{
+		ToAddress: userEmail,
+		Subject:   template.Subject,
+		Body:      template.Body,
+		Status:    "pending",
+		NextTryAt: time.Now(),
+	})
 }
 
 // SendPasswordResetSuccessEmail sends a confirmation email when password reset is successful.
@@ -330,7 +346,13 @@ func (s *EmailService) SendPasswordResetSuccessEmail(ctx context.Context, userEm
 		return errors.NewHTTPError(http.StatusInternalServerError, "password reset success template not found", nil)
 	}
 
-	return s.sender.SendEmail(userEmail, template.Subject, template.Body)
+	return s.outboxRepo.Enqueue(ctx, &OutboxEmail{
+		ToAddress: userEmail,
+		Subject:   template.Subject,
+		Body:      template.Body,
+		Status:    "pending",
+		NextTryAt: time.Now(),
+	})
 }
 
 // SendAccountDeletedEmail sends a confirmation email when account deletion is successful.
@@ -352,5 +374,17 @@ func (s *EmailService) SendAccountDeletedEmail(ctx context.Context, userEmail st
 		return errors.NewHTTPError(http.StatusInternalServerError, "account deleted template not found", nil)
 	}
 
-	return s.sender.SendEmail(userEmail, template.Subject, template.Body)
+	return s.outboxRepo.Enqueue(ctx, &OutboxEmail{
+		ToAddress: userEmail,
+		Subject:   template.Subject,
+		Body:      template.Body,
+		Status:    "pending",
+		NextTryAt: time.Now(),
+	})
+}
+
+// Sender returns the underlying EmailSender implementation. Primarily used by
+// outbox workers that need direct SMTP access.
+func (s *EmailService) Sender() EmailSender {
+	return s.sender
 }
