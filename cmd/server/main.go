@@ -44,16 +44,6 @@ import (
 	"github.com/joho/godotenv"
 )
 
-// registerModelsForMigration registers all database models for automatic migration.
-// It ensures that all required database tables are created when the server starts.
-// This function should be called before running database migrations.
-func registerModelsForMigration() {
-	database.RegisterModels(
-		&auth.User{},
-		&token.Token{},
-	)
-}
-
 // main is the entry point for the keplor-core HTTP server.
 func main() {
 	_ = godotenv.Load()
@@ -74,22 +64,14 @@ func main() {
 		os.Exit(1)
 	}
 
-	registerModelsForMigration()
-	log.Info("📋 Registered models for database migration", "count", database.GetRegisteredModelCount())
-
-	if err := database.RunMigrations(db); err != nil {
-		status, msg := errors.ToHTTPResponse(err)
-		log.Error("failed to run database migrations", "status", status, "message", msg, "error", err)
-		os.Exit(1)
-	}
-	log.Info("✅ Database migrations completed successfully")
-
 	userRepo := auth.NewUserRepository(db)
 	tokenRepo := token.NewTokenRepository(db)
 
 	tokenSvc := token.NewService(tokenRepo)
+
+	outboxRepo := email.NewOutboxRepository(db)
 	emailSender := email.NewSMTPSender()
-	emailSvc := email.NewEmailService(emailSender, tokenSvc)
+	emailSvc := email.NewEmailService(emailSender, tokenSvc, outboxRepo)
 	healthHandler := health.NewHTTPHandler(db, log)
 
 	authSvc := auth.NewAuthService(userRepo, emailSvc, tokenSvc)
@@ -166,6 +148,21 @@ func main() {
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 
+	// Run migrations before the HTTP server starts listening.
+	registerModelsForMigration()
+	log.Info("📋 Registered models for database migration", "count", database.GetRegisteredModelCount())
+
+	if err := database.RunMigrations(db); err != nil {
+		status, msg := errors.ToHTTPResponse(err)
+		log.Error("failed to run database migrations", "status", status, "message", msg, "error", err)
+		os.Exit(1)
+	}
+	log.Info("✅ Database migrations completed successfully")
+
+	// Launch background outbox worker using same DB resources
+	workerCtx, workerCancel := context.WithCancel(context.Background())
+	email.StartOutboxWorker(workerCtx, outboxRepo, emailSender, log)
+
 	go func() {
 		log.Info("🚀 Starting keplor-core HTTP server", "port", appConfig.Port)
 		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
@@ -191,5 +188,17 @@ func main() {
 		log.Error("server forced to shutdown", "error", err)
 		os.Exit(1)
 	}
+	// stop worker
+	workerCancel()
 	log.Info("👋 Server stopped gracefully")
+}
+
+// registerModelsForMigration registers all GORM models so AutoMigrate can create
+// or update tables every time the server boots.
+func registerModelsForMigration() {
+	database.RegisterModels(
+		&auth.User{},
+		&token.Token{},
+		&email.OutboxEmail{},
+	)
 }
