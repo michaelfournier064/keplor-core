@@ -16,6 +16,7 @@
 //   - common/database: Database connection and migration utilities
 //   - internal/auth: User model for migration
 //   - internal/token: Token model for migration
+//   - internal/email: OutboxEmail model for migration
 package main
 
 import (
@@ -23,6 +24,7 @@ import (
 
 	"github.com/KeplorStudios/keplor-core/common/database"
 	"github.com/KeplorStudios/keplor-core/internal/auth"
+	"github.com/KeplorStudios/keplor-core/internal/email"
 	"github.com/KeplorStudios/keplor-core/internal/token"
 )
 
@@ -37,6 +39,7 @@ func main() {
 	database.RegisterModels(
 		&auth.User{},
 		&token.Token{},
+		&email.OutboxEmail{},
 	)
 
 	if err := database.RunMigrations(db); err != nil {
