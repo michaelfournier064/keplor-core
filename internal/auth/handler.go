@@ -43,6 +43,19 @@ func (h *HTTPHandler) DeleteAccountHandler(w http.ResponseWriter, r *http.Reques
 	if err := api.HandleRequestParseWithLogging(w, r, &req, h.log); err != nil {
 		return
 	}
+	// Explicit validation for required fields
+	if req.Identifier == "" {
+		api.WriteValidationError(w, "identifier", "Identifier is required", "IDENTIFIER_REQUIRED")
+		return
+	}
+	if req.Password == "" {
+		api.WriteValidationError(w, "password", "Password is required", "PASSWORD_REQUIRED")
+		return
+	}
+	if req.Confirmation == "" {
+		api.WriteValidationError(w, "confirmation", "Confirmation is required", "CONFIRMATION_REQUIRED")
+		return
+	}
 
 	// Authenticate user before allowing account deletion
 	user, err := h.svc.Authenticate(r.Context(), req.Identifier, req.Password)
@@ -51,7 +64,7 @@ func (h *HTTPHandler) DeleteAccountHandler(w http.ResponseWriter, r *http.Reques
 		api.WriteAuthenticationError(w, msg, "AUTHENTICATION_FAILED")
 		requestCtx := api.GetRequestContext(r)
 		h.log.Error("Account deletion failed - authentication error",
-			"identifier", req.Identifier,
+			"identifier", "[REDACTED]",
 			"error", err,
 			"request_id", requestCtx.RequestID,
 			"ip", requestCtx.IP)
@@ -147,6 +160,19 @@ func (h *HTTPHandler) RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	if err := api.HandleRequestParseWithLogging(w, r, &req, h.log); err != nil {
 		return
 	}
+	// Explicit validation for required fields
+	if req.Email == "" {
+		api.WriteValidationError(w, "email", "Email is required", "EMAIL_REQUIRED")
+		return
+	}
+	if req.Username == "" {
+		api.WriteValidationError(w, "username", "Username is required", "USERNAME_REQUIRED")
+		return
+	}
+	if req.Password == "" {
+		api.WriteValidationError(w, "password", "Password is required", "PASSWORD_REQUIRED")
+		return
+	}
 
 	// Create new user account
 	user, err := h.svc.Register(r.Context(), &req)
@@ -222,6 +248,15 @@ func (h *HTTPHandler) LoginHandler(w http.ResponseWriter, r *http.Request) {
 	if err := api.HandleRequestParseWithLogging(w, r, &req, h.log); err != nil {
 		return
 	}
+	// Explicit validation for required fields
+	if req.Identifier == "" {
+		api.WriteValidationError(w, "identifier", "Identifier is required", "IDENTIFIER_REQUIRED")
+		return
+	}
+	if req.Password == "" {
+		api.WriteValidationError(w, "password", "Password is required", "PASSWORD_REQUIRED")
+		return
+	}
 
 	// Authenticate user credentials
 	user, err := h.svc.Authenticate(r.Context(), req.Identifier, req.Password)
@@ -230,7 +265,7 @@ func (h *HTTPHandler) LoginHandler(w http.ResponseWriter, r *http.Request) {
 		api.WriteAuthenticationError(w, msg, "AUTHENTICATION_FAILED")
 		requestCtx := api.GetRequestContext(r)
 		h.log.Error("Login failed",
-			"identifier", req.Identifier,
+			"identifier", "[REDACTED]",
 			"error", err,
 			"request_id", requestCtx.RequestID,
 			"ip", requestCtx.IP)
@@ -295,6 +330,11 @@ func (h *HTTPHandler) ForgotPasswordHandler(w http.ResponseWriter, r *http.Reque
 	if err := api.HandleRequestParseWithLogging(w, r, &req, h.log); err != nil {
 		return
 	}
+	// Explicit validation for required fields
+	if req.Email == "" {
+		api.WriteValidationError(w, "email", "Email is required", "EMAIL_REQUIRED")
+		return
+	}
 
 	// Send password reset email
 	if err := h.svc.ForgotPassword(r.Context(), req.Email); err != nil {
@@ -309,7 +349,7 @@ func (h *HTTPHandler) ForgotPasswordHandler(w http.ResponseWriter, r *http.Reque
 	api.WriteSuccess(w, http.StatusOK, response, "Password reset email sent")
 	requestCtx := api.GetRequestContext(r)
 	h.log.Info("Password reset email sent",
-		"email", req.Email,
+		"email", "[REDACTED]",
 		"request_id", requestCtx.RequestID,
 		"ip", requestCtx.IP)
 }
@@ -336,6 +376,15 @@ func (h *HTTPHandler) ResetPasswordHandler(w http.ResponseWriter, r *http.Reques
 		if err := api.HandleRequestParseWithLogging(w, r, &req, h.log); err != nil {
 			return
 		}
+	}
+	// Explicit validation for required fields
+	if req.Token == "" {
+		api.WriteValidationError(w, "token", "Token is required", "TOKEN_REQUIRED")
+		return
+	}
+	if req.NewPassword == "" {
+		api.WriteValidationError(w, "new_password", "New password is required", "PASSWORD_REQUIRED")
+		return
 	}
 
 	// Reset password using the provided token

@@ -58,6 +58,15 @@ func (h *HTTPHandler) GenerateTokenHandler(w http.ResponseWriter, r *http.Reques
 	if err := api.HandleRequestParseWithLogging(w, r, &req, h.log); err != nil {
 		return
 	}
+	// Explicit validation for required fields
+	if req.TokenType == "" {
+		api.WriteValidationError(w, "token_type", "Token type is required", "TOKEN_TYPE_REQUIRED")
+		return
+	}
+	if req.ExpiresIn < 60 || req.ExpiresIn > 31536000 {
+		api.WriteValidationError(w, "expires_in", "ExpiresIn must be between 60 and 31536000 seconds", "INVALID_EXPIRES_IN")
+		return
+	}
 
 	userID, ok := r.Context().Value(middleware.MiddlewareContextKey()).(string)
 	if !ok || userID == "" {
@@ -108,6 +117,15 @@ func (h *HTTPHandler) ValidateTokenHandler(w http.ResponseWriter, r *http.Reques
 	if err := api.HandleRequestParseWithLogging(w, r, &req, h.log); err != nil {
 		return
 	}
+	// Explicit validation for required fields
+	if req.Token == "" {
+		api.WriteValidationError(w, "token", "Token is required", "TOKEN_REQUIRED")
+		return
+	}
+	if req.TokenType == "" {
+		api.WriteValidationError(w, "token_type", "Token type is required", "TOKEN_TYPE_REQUIRED")
+		return
+	}
 
 	token, err := h.svc.ValidateToken(r.Context(), req.Token, req.TokenType)
 	if err != nil {
@@ -146,6 +164,11 @@ func (h *HTTPHandler) DeleteTokenHandler(w http.ResponseWriter, r *http.Request)
 	if err := api.HandleRequestParseWithLogging(w, r, &req, h.log); err != nil {
 		return
 	}
+	// Explicit validation for required fields
+	if req.Token == "" {
+		api.WriteValidationError(w, "token", "Token is required", "TOKEN_REQUIRED")
+		return
+	}
 
 	if err := h.svc.DeleteToken(r.Context(), req.Token); err != nil {
 		status, msg := errors.ToHTTPResponse(err)
@@ -154,7 +177,7 @@ func (h *HTTPHandler) DeleteTokenHandler(w http.ResponseWriter, r *http.Request)
 		})
 		requestCtx := api.GetRequestContext(r)
 		h.log.Error("Token deletion failed",
-			"token", req.Token,
+			"token", "[REDACTED]",
 			"error", err,
 			"request_id", requestCtx.RequestID,
 			"ip", requestCtx.IP)
@@ -178,6 +201,11 @@ func (h *HTTPHandler) DeleteAllTokensHandler(w http.ResponseWriter, r *http.Requ
 	if err := api.HandleRequestParseWithLogging(w, r, &req, h.log); err != nil {
 		return
 	}
+	// Explicit validation for required fields
+	if req.UserID == "" {
+		api.WriteValidationError(w, "user_id", "UserID is required", "USER_ID_REQUIRED")
+		return
+	}
 
 	userID, ok := r.Context().Value(middleware.MiddlewareContextKey()).(string)
 	if !ok || userID == "" {
@@ -195,7 +223,7 @@ func (h *HTTPHandler) DeleteAllTokensHandler(w http.ResponseWriter, r *http.Requ
 		requestCtx := api.GetRequestContext(r)
 		h.log.Error("Delete all tokens forbidden",
 			"user_id", userID,
-			"requested_user_id", req.UserID,
+			"requested_user_id", "[REDACTED]",
 			"request_id", requestCtx.RequestID,
 			"ip", requestCtx.IP)
 		return
@@ -208,7 +236,7 @@ func (h *HTTPHandler) DeleteAllTokensHandler(w http.ResponseWriter, r *http.Requ
 		})
 		requestCtx := api.GetRequestContext(r)
 		h.log.Error("Delete all tokens failed",
-			"user_id", req.UserID,
+			"user_id", "[REDACTED]",
 			"error", err,
 			"request_id", requestCtx.RequestID,
 			"ip", requestCtx.IP)

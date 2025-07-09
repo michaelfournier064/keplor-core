@@ -54,12 +54,27 @@ func (h *HTTPHandler) SendEmailHandler(w http.ResponseWriter, r *http.Request) {
 	if err := api.HandleRequestParseWithLogging(w, r, &req, h.log); err != nil {
 		return
 	}
+	// Explicit validation for required fields
+	if req.To == "" {
+		api.WriteValidationError(w, "to", "Recipient email is required", "EMAIL_REQUIRED")
+		return
+	}
+	if req.Subject == "" {
+		api.WriteValidationError(w, "subject", "Subject is required", "SUBJECT_REQUIRED")
+		return
+	}
+	if req.Body == "" {
+		api.WriteValidationError(w, "body", "Body is required", "BODY_REQUIRED")
+		return
+	}
 
 	if err := h.svc.SendPlainEmail(r.Context(), req.To, req.Subject, req.Body); err != nil {
 		api.WriteInternalServerError(w, "Email sending failed", "EMAIL_SEND_FAILED")
 		requestCtx := api.GetRequestContext(r)
 		h.log.Error("Email sending failed",
 			"error", err,
+			"to", "[REDACTED]",
+			"subject", req.Subject,
 			"request_id", requestCtx.RequestID,
 			"ip", requestCtx.IP)
 		return
@@ -73,7 +88,7 @@ func (h *HTTPHandler) SendEmailHandler(w http.ResponseWriter, r *http.Request) {
 	api.WriteSuccess[SendEmailResponse](w, http.StatusOK, response, "Email sent successfully")
 	requestCtx := api.GetRequestContext(r)
 	h.log.Info("Email sent successfully",
-		"to", req.To,
+		"to", "[REDACTED]",
 		"subject", req.Subject,
 		"request_id", requestCtx.RequestID,
 		"ip", requestCtx.IP)
