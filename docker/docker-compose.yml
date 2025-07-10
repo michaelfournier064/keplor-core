@@ -33,7 +33,7 @@ services:
     ports:
       - "2413:2413"
     env_file:
-      - .env.docker
+      - .docker.env
     depends_on:
       db:
         condition: service_healthy
