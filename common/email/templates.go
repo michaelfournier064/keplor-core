@@ -8,7 +8,7 @@
 //
 // Example usage:
 //
-//	template, exists := email.GetEmailTemplate("email_verification")
+//	template, exists := email.GetEmailTemplate("email-verification")
 //	if exists {
 //	    body := fmt.Sprintf(template.Body, verificationURL)
 //	    // Send email with template content
@@ -38,7 +38,7 @@ import (
 //	    Subject:   "Welcome to our platform",
 //	    Body:      "Hello %s, welcome to our service!",
 //	    ExpiresIn: 24 * time.Hour,
-//	    TokenType: "email_verification",
+//	    TokenType: "email-verification",
 //	}
 type EmailTemplate struct {
 	Subject   string        // Email subject line
@@ -51,23 +51,23 @@ type EmailTemplate struct {
 // This centralizes email content and eliminates hardcoded templates throughout the codebase.
 // Each template is identified by a unique name and contains all necessary metadata.
 var EmailTemplates = map[string]EmailTemplate{
-	"email_verification": {
+	"email-verification": {
 		Subject:   "Email Verification Required",
 		Body:      "Click the link to verify your email: %s\n\nThis link will expire in 24 hours.",
 		ExpiresIn: 24 * time.Hour,
-		TokenType: "email_verification",
+		TokenType: "email-verification",
 	},
-	"password_reset": {
+	"password-reset": {
 		Subject:   "Password Reset Request",
 		Body:      "Click the link to reset your password: %s\n\nThis link will expire in 1 hour.",
 		ExpiresIn: 1 * time.Hour,
-		TokenType: "password_reset",
+		TokenType: "password-reset",
 	},
-	"email_verification_success": {
+	"email-verification_success": {
 		Subject: "Email Verification Successful",
 		Body:    "Your email has been successfully verified. You can now log in to your account.",
 	},
-	"password_reset_success": {
+	"password-reset_success": {
 		Subject: "Password Reset Successful",
 		Body:    "Your password has been successfully reset. You can now log in with your new password.",
 	},
@@ -93,7 +93,7 @@ var EmailTemplates = map[string]EmailTemplate{
 //
 // Example:
 //
-//	template, exists := email.GetEmailTemplate("email_verification")
+//	template, exists := email.GetEmailTemplate("email-verification")
 //	if !exists {
 //	    // Handle missing template
 //	}

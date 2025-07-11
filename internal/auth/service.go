@@ -127,7 +127,7 @@ func (s *Service) Register(ctx context.Context, req *RegisterRequest) (*User, er
 	}
 
 	// Generate verification token and send email using centralized template
-	emailTemplate, _ := emailCommon.GetEmailTemplate("email_verification")
+	emailTemplate, _ := emailCommon.GetEmailTemplate("email-verification")
 	if err := s.emailSvc.SendTokenEmail(ctx, user.ID.String(), user.Email, emailTemplate.TokenType, emailTemplate.Subject, emailTemplate.Body, emailTemplate.ExpiresIn); err != nil {
 		return user, errors.NewHTTPError(500, "Failed to send verification email", err)
 	}
@@ -186,7 +186,7 @@ func (s *Service) ForgotPassword(ctx context.Context, email string) error {
 	}
 
 	// Generate reset token and send email using centralized template
-	emailTemplate, _ := emailCommon.GetEmailTemplate("password_reset")
+	emailTemplate, _ := emailCommon.GetEmailTemplate("password-reset")
 	return s.emailSvc.SendTokenEmail(ctx, user.ID.String(), user.Email, emailTemplate.TokenType, emailTemplate.Subject, emailTemplate.Body, emailTemplate.ExpiresIn)
 }
 
@@ -198,7 +198,7 @@ func (s *Service) VerifyEmail(ctx context.Context, req *VerifyEmailRequest) (*Ve
 	}
 
 	// Validate the verification token
-	tokenResult, err := s.tokenSvc.ValidateToken(ctx, req.Token, "email_verification")
+	tokenResult, err := s.tokenSvc.ValidateToken(ctx, req.Token, "email-verification")
 	if err != nil {
 		return nil, errors.NewHTTPError(http.StatusUnauthorized, "Invalid or expired token", err)
 	}
@@ -240,7 +240,7 @@ func (s *Service) VerifyEmail(ctx context.Context, req *VerifyEmailRequest) (*Ve
 // It validates the token, updates the password hash, and sends a confirmation email.
 func (s *Service) ResetPassword(ctx context.Context, req *ResetPasswordRequest) error {
 	// Validate the reset token
-	tokenResult, err := s.tokenSvc.ValidateToken(ctx, req.Token, "password_reset")
+	tokenResult, err := s.tokenSvc.ValidateToken(ctx, req.Token, "password-reset")
 	if err != nil {
 		return errors.NewHTTPError(http.StatusUnauthorized, "Invalid or expired token", err)
 	}
@@ -315,7 +315,7 @@ func (s *Service) UpdateUser(ctx context.Context, userID uuid.UUID, req *UpdateU
 		user.Email = req.Email
 		user.EmailVerified = false
 		// Generate verification token and send email using centralized template
-		emailTemplate, _ := emailCommon.GetEmailTemplate("email_verification")
+		emailTemplate, _ := emailCommon.GetEmailTemplate("email-verification")
 		if err := s.emailSvc.SendTokenEmail(ctx, user.ID.String(), user.Email, emailTemplate.TokenType, emailTemplate.Subject, emailTemplate.Body, emailTemplate.ExpiresIn); err != nil {
 			return user, errors.NewHTTPError(500, "Failed to send verification email", err)
 		}

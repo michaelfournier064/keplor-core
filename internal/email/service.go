@@ -250,13 +250,13 @@ func (s *EmailService) SendPlainEmail(ctx context.Context, userEmail, subject, t
 //
 // Example:
 //
-//	err := emailService.SendTokenEmail(ctx, "user123", "user@example.com", "email_verification", "Verify Email", "Click here: %s", 24*time.Hour)
+//	err := emailService.SendTokenEmail(ctx, "user123", "user@example.com", "email-verification", "Verify Email", "Click here: %s", 24*time.Hour)
 func (s *EmailService) SendTokenEmail(ctx context.Context, userID, userEmail, tokenType, subject, template string, expiresIn time.Duration) error {
 	token, err := s.tokenSvc.GenerateToken(ctx, userID, tokenType, expiresIn)
 	if err != nil {
 		return errors.NewHTTPError(http.StatusInternalServerError, "send token email: generate token error", err)
 	}
-	url := fmt.Sprintf("https://%s/%s/%s", os.Getenv("BASE_DOMAIN"), tokenType, token)
+	url := fmt.Sprintf("%s/auth/%s/%s", os.Getenv("BASE_DOMAIN"), tokenType, token)
 	body := fmt.Sprintf(template, url)
 	return s.outboxRepo.Enqueue(ctx, &OutboxEmail{
 		ToAddress: userEmail,
@@ -313,7 +313,7 @@ func (s *EmailService) SendWelcomeEmail(ctx context.Context, userEmail, username
 //
 //	err := emailService.SendEmailVerificationSuccessEmail(ctx, "user@example.com")
 func (s *EmailService) SendEmailVerificationSuccessEmail(ctx context.Context, userEmail string) error {
-	template, exists := emailCommon.GetEmailTemplate("email_verification_success")
+	template, exists := emailCommon.GetEmailTemplate("email-verification_success")
 	if !exists {
 		return errors.NewHTTPError(http.StatusInternalServerError, "email verification success template not found", nil)
 	}
@@ -341,7 +341,7 @@ func (s *EmailService) SendEmailVerificationSuccessEmail(ctx context.Context, us
 //
 //	err := emailService.SendPasswordResetSuccessEmail(ctx, "user@example.com")
 func (s *EmailService) SendPasswordResetSuccessEmail(ctx context.Context, userEmail string) error {
-	template, exists := emailCommon.GetEmailTemplate("password_reset_success")
+	template, exists := emailCommon.GetEmailTemplate("password-reset_success")
 	if !exists {
 		return errors.NewHTTPError(http.StatusInternalServerError, "password reset success template not found", nil)
 	}
