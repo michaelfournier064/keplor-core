@@ -36,7 +36,7 @@
             <h1>Keplor Core API</h1>
             <p>Comprehensive API for Keplor Core backend services</p>
             <p><strong>Version:</strong> 1.0.0 | <strong>Base URL:</strong> http://localhost:8080</p>
-            <p><small>Generated: 2025-06-29 18:42:25 UTC</small></p>
+            <p><small>Generated: 2025-07-11 03:00:49 UTC</small></p>
         </div>
 
         <div class="nav">
@@ -50,6 +50,30 @@
         
         <div class="endpoint">
             <div class="endpoint-method POST">POST</div>
+            <span class="endpoint-path">/api/v1/auth/register</span>
+            
+            <span class="auth-badge auth-public">🌐 Public</span>
+            
+            
+            <p>Register creates a new user account with the provided information.
+It validates the registration request, hashes the password, creates the user record,
+and sends a verification email. The user account is created but email verification
+is required before login is allowed.</p>
+            
+            
+            <h4>Request</h4>
+            <p><strong>Content-Type:</strong> application/json</p>
+            
+            <p><strong>Schema:</strong> #/components/schemas/RegisterRequest</p>
+            
+            
+            
+            <h4>Responses</h4>
+            
+        </div>
+        
+        <div class="endpoint">
+            <div class="endpoint-method POST">POST</div>
             <span class="endpoint-path">/api/v1/auth/forgot-password</span>
             
             <span class="auth-badge auth-public">🌐 Public</span>
@@ -58,6 +82,81 @@
             <p>ForgotPassword initiates the password reset process for a user.
 It sends a password reset email if the user exists, but does not reveal
 whether the email exists or not for security reasons.</p>
+            
+            
+            
+            <h4>Responses</h4>
+            
+        </div>
+        
+        <div class="endpoint">
+            <div class="endpoint-method POST">POST</div>
+            <span class="endpoint-path">/api/v1/email/send</span>
+            
+            <span class="auth-badge auth-required">🔒 Auth Required</span>
+            
+            
+            <p>SendEmail sends an email via SMTP with appropriate security settings.
+It handles SMTP connection, authentication, and email delivery with
+environment-specific security configurations.
+
+Parameters:
+  - to: Recipient email address
+  - subject: Email subject line
+  - body: Email body content
+
+Returns:
+  - error: HTTPError if email sending fails, nil otherwise
+
+Example:
+
+	err := sender.SendEmail("user@example.com", "Welcome", "Welcome to our platform!")</p>
+            
+            
+            
+            <h4>Responses</h4>
+            
+        </div>
+        
+        <div class="endpoint">
+            <div class="endpoint-method POST">POST</div>
+            <span class="endpoint-path">/api/v1/tokens/validate</span>
+            
+            <span class="auth-badge auth-required">🔒 Auth Required</span>
+            
+            
+            <p>ValidateToken validates a token and returns its details if valid.
+
+Parameters:
+  - ctx: Context for timeout and cancellation control
+  - plainToken: Plain text token to validate
+  - tokenType: Expected token type
+
+Returns:
+  - *Token: Token metadata if valid
+  - error: HTTPError if token is invalid or expired</p>
+            
+            
+            
+            <h4>Responses</h4>
+            
+        </div>
+        
+        <div class="endpoint">
+            <div class="endpoint-method POST">POST</div>
+            <span class="endpoint-path">/api/v1/auth/verify-email</span>
+            
+            <span class="auth-badge auth-public">🌐 Public</span>
+            
+            
+            <p>VerifyEmail verifies a user's email address using a verification token.
+It validates the token, marks the email as verified, and sends a confirmation email.</p>
+            
+            
+            <h4>Request</h4>
+            <p><strong>Content-Type:</strong> application/json</p>
+            
+            <p><strong>Schema:</strong> #/components/schemas/VerifyEmailRequest</p>
             
             
             
@@ -104,95 +203,6 @@ It validates the changes and ensures data integrity while updating the record.</
         </div>
         
         <div class="endpoint">
-            <div class="endpoint-method GET">GET</div>
-            <span class="endpoint-path">/api/v1/health</span>
-            
-            <span class="auth-badge auth-public">🌐 Public</span>
-            
-            
-            <p>HealthHandler responds to HTTP health check requests with comprehensive health information.
-
-Provides detailed status of all application components and dependencies.
-Returns comprehensive health status with system metrics.</p>
-            
-            
-            
-            <h4>Responses</h4>
-            
-        </div>
-        
-        <div class="endpoint">
-            <div class="endpoint-method POST">POST</div>
-            <span class="endpoint-path">/api/v1/tokens/generate</span>
-            
-            <span class="auth-badge auth-required">🔒 Auth Required</span>
-            
-            
-            <p>GenerateToken creates a new token for the specified user and type.
-
-Parameters:
-  - ctx: Context for timeout and cancellation control
-  - userID: User identifier for token association
-  - tokenType: Type of token to generate
-  - expiresIn: Duration until token expiration
-
-Returns:
-  - string: Generated plain text token
-  - error: HTTPError if token generation fails</p>
-            
-            
-            
-            <h4>Responses</h4>
-            
-        </div>
-        
-        <div class="endpoint">
-            <div class="endpoint-method POST">POST</div>
-            <span class="endpoint-path">/api/v1/auth/register</span>
-            
-            <span class="auth-badge auth-public">🌐 Public</span>
-            
-            
-            <p>Register creates a new user account with the provided information.
-It validates the registration request, hashes the password, creates the user record,
-and sends a verification email. The user account is created but email verification
-is required before login is allowed.</p>
-            
-            
-            <h4>Request</h4>
-            <p><strong>Content-Type:</strong> application/json</p>
-            
-            <p><strong>Schema:</strong> #/components/schemas/RegisterRequest</p>
-            
-            
-            
-            <h4>Responses</h4>
-            
-        </div>
-        
-        <div class="endpoint">
-            <div class="endpoint-method POST">POST</div>
-            <span class="endpoint-path">/api/v1/auth/verify-email</span>
-            
-            <span class="auth-badge auth-public">🌐 Public</span>
-            
-            
-            <p>VerifyEmail verifies a user's email address using a verification token.
-It validates the token, marks the email as verified, and sends a confirmation email.</p>
-            
-            
-            <h4>Request</h4>
-            <p><strong>Content-Type:</strong> application/json</p>
-            
-            <p><strong>Schema:</strong> #/components/schemas/VerifyEmailRequest</p>
-            
-            
-            
-            <h4>Responses</h4>
-            
-        </div>
-        
-        <div class="endpoint">
             <div class="endpoint-method DELETE">DELETE</div>
             <span class="endpoint-path">/api/v1/auth/delete</span>
             
@@ -209,27 +219,16 @@ This operation is irreversible and should be used with caution.</p>
         </div>
         
         <div class="endpoint">
-            <div class="endpoint-method POST">POST</div>
-            <span class="endpoint-path">/api/v1/email/send</span>
+            <div class="endpoint-method GET">GET</div>
+            <span class="endpoint-path">/api/v1/health</span>
             
-            <span class="auth-badge auth-required">🔒 Auth Required</span>
+            <span class="auth-badge auth-public">🌐 Public</span>
             
             
-            <p>SendEmail sends an email via SMTP with appropriate security settings.
-It handles SMTP connection, authentication, and email delivery with
-environment-specific security configurations.
+            <p>HealthHandler responds to HTTP health check requests with comprehensive health information.
 
-Parameters:
-  - to: Recipient email address
-  - subject: Email subject line
-  - body: Email body content
-
-Returns:
-  - error: HTTPError if email sending fails, nil otherwise
-
-Example:
-
-	err := sender.SendEmail("user@example.com", "Welcome", "Welcome to our platform!")</p>
+Provides detailed status of all application components and dependencies.
+Returns comprehensive health status with system metrics.</p>
             
             
             
@@ -275,21 +274,22 @@ Returns readiness status for container orchestration systems.</p>
         
         <div class="endpoint">
             <div class="endpoint-method POST">POST</div>
-            <span class="endpoint-path">/api/v1/tokens/validate</span>
+            <span class="endpoint-path">/api/v1/tokens/generate</span>
             
             <span class="auth-badge auth-required">🔒 Auth Required</span>
             
             
-            <p>ValidateToken validates a token and returns its details if valid.
+            <p>GenerateToken creates a new token for the specified user and type.
 
 Parameters:
   - ctx: Context for timeout and cancellation control
-  - plainToken: Plain text token to validate
-  - tokenType: Expected token type
+  - userID: User identifier for token association
+  - tokenType: Type of token to generate
+  - expiresIn: Duration until token expiration
 
 Returns:
-  - *Token: Token metadata if valid
-  - error: HTTPError if token is invalid or expired</p>
+  - string: Generated plain text token
+  - error: HTTPError if token generation fails</p>
             
             
             
@@ -375,8 +375,6 @@ Returns:
             <ul>
             
                 <li><code>code</code> (string) - </li>
-            
-                <li><code>message</code> (string) - </li>
             
             </ul>
             
@@ -512,13 +510,6 @@ Returns:
             <p><strong>Type:</strong> object</p>
             
             
-            <h4>Properties</h4>
-            <ul>
-            
-                <li><code>message</code> (string) - </li>
-            
-            </ul>
-            
         </div>
         
         <div class="endpoint">
@@ -542,13 +533,6 @@ Returns:
             <p><strong>Type:</strong> object</p>
             
             
-            <h4>Properties</h4>
-            <ul>
-            
-                <li><code>message</code> (string) - </li>
-            
-            </ul>
-            
         </div>
         
         <div class="endpoint">
@@ -571,13 +555,6 @@ Returns:
             <p></p>
             <p><strong>Type:</strong> object</p>
             
-            
-            <h4>Properties</h4>
-            <ul>
-            
-                <li><code>message</code> (string) - </li>
-            
-            </ul>
             
         </div>
         
@@ -613,8 +590,6 @@ Returns:
             
                 <li><code>code</code> (string) - </li>
             
-                <li><code>message</code> (string) - </li>
-            
             </ul>
             
         </div>
@@ -627,6 +602,8 @@ Returns:
             
             <h4>Properties</h4>
             <ul>
+            
+                <li><code>outboxRepo</code> (object) - </li>
             
                 <li><code>sender</code> (object) - </li>
             
@@ -694,13 +671,6 @@ Returns:
             <p><strong>Type:</strong> object</p>
             
             
-            <h4>Properties</h4>
-            <ul>
-            
-                <li><code>message</code> (string) - </li>
-            
-            </ul>
-            
         </div>
         
         <div class="endpoint">
@@ -723,13 +693,6 @@ Returns:
             <p></p>
             <p><strong>Type:</strong> object</p>
             
-            
-            <h4>Properties</h4>
-            <ul>
-            
-                <li><code>message</code> (string) - </li>
-            
-            </ul>
             
         </div>
         
@@ -1016,6 +979,39 @@ Returns:
         </div>
         
         <div class="endpoint">
+            <h3>OutboxEmail</h3>
+            <p></p>
+            <p><strong>Type:</strong> object</p>
+            
+            
+            <h4>Properties</h4>
+            <ul>
+            
+                <li><code>Body</code> (string) - </li>
+            
+                <li><code>CreatedAt</code> () - </li>
+            
+                <li><code>ID</code> (integer) - </li>
+            
+                <li><code>LastError</code> (string) - </li>
+            
+                <li><code>NextTryAt</code> () - </li>
+            
+                <li><code>RetryCount</code> (integer) - </li>
+            
+                <li><code>Status</code> (string) - </li>
+            
+                <li><code>Subject</code> (string) - </li>
+            
+                <li><code>ToAddress</code> (string) - </li>
+            
+                <li><code>UpdatedAt</code> () - </li>
+            
+            </ul>
+            
+        </div>
+        
+        <div class="endpoint">
             <h3>Parameter</h3>
             <p></p>
             <p><strong>Type:</strong> object</p>
@@ -1100,8 +1096,6 @@ Returns:
             <ul>
             
                 <li><code>email</code> (string) - </li>
-            
-                <li><code>message</code> (string) - </li>
             
                 <li><code>username</code> (string) - </li>
             
@@ -1202,13 +1196,6 @@ Returns:
             <p></p>
             <p><strong>Type:</strong> object</p>
             
-            
-            <h4>Properties</h4>
-            <ul>
-            
-                <li><code>message</code> (string) - </li>
-            
-            </ul>
             
         </div>
         
@@ -1346,8 +1333,6 @@ Returns:
             
                 <li><code>email_id</code> (string) - </li>
             
-                <li><code>message</code> (string) - </li>
-            
                 <li><code>sent_at</code> () - </li>
             
             </ul>
@@ -1401,17 +1386,13 @@ Returns:
             <h4>Properties</h4>
             <ul>
             
-                <li><code>CreatedAt</code> () - </li>
+                <li><code>expires_at</code> () - </li>
             
-                <li><code>ExpiresAt</code> () - </li>
+                <li><code>id</code> (string) - </li>
             
-                <li><code>ID</code> (string) - </li>
+                <li><code>type</code> (string) - </li>
             
-                <li><code>Type</code> (string) - </li>
-            
-                <li><code>UpdatedAt</code> () - </li>
-            
-                <li><code>UserID</code> (string) - </li>
+                <li><code>user_id</code> (string) - </li>
             
             </ul>
             
@@ -1427,8 +1408,6 @@ Returns:
             <ul>
             
                 <li><code>code</code> (string) - </li>
-            
-                <li><code>message</code> (string) - </li>
             
             </ul>
             
@@ -1446,8 +1425,6 @@ Returns:
                 <li><code>code</code> (string) - </li>
             
                 <li><code>field</code> (string) - </li>
-            
-                <li><code>message</code> (string) - </li>
             
             </ul>
             
@@ -1478,8 +1455,6 @@ Returns:
             
             <h4>Properties</h4>
             <ul>
-            
-                <li><code>message</code> (string) - </li>
             
                 <li><code>user</code> (object) - </li>
             
@@ -1626,8 +1601,6 @@ Returns:
             
                 <li><code>field</code> (string) - </li>
             
-                <li><code>message</code> (string) - </li>
-            
             </ul>
             
         </div>
@@ -1664,7 +1637,20 @@ Returns:
             
                 <li><code>email_verified</code> (boolean) - </li>
             
-                <li><code>message</code> (string) - </li>
+            </ul>
+            
+        </div>
+        
+        <div class="endpoint">
+            <h3>outboxRepo</h3>
+            <p></p>
+            <p><strong>Type:</strong> object</p>
+            
+            
+            <h4>Properties</h4>
+            <ul>
+            
+                <li><code>db</code> () - </li>
             
             </ul>
             

@@ -31,39 +31,29 @@ import (
 	"time"
 
 	"github.com/KeplorStudios/keplor-core/common/errors"
-	"github.com/KeplorStudios/keplor-core/common/utils"
 )
 
-// Token represents a token with metadata for validation and management.
-// It contains the token hash, user association, type, and expiration information.
+// Token represents the payload for token operations.
+// Contains the token hash, user association, type, and expiration information.
 type Token struct {
-	ID        string    `gorm:"primaryKey"`     // SHA-256 hash of the token
-	UserID    string    `gorm:"not null"`       // Associated user identifier
-	Type      string    `gorm:"not null"`       // Token type (e.g., "access", "refresh", "email_verification")
-	ExpiresAt time.Time `gorm:"not null"`       // Token expiration timestamp
-	CreatedAt time.Time `gorm:"autoCreateTime"` // Token creation timestamp
-	UpdatedAt time.Time `gorm:"autoUpdateTime"` // Last update timestamp
+	ID        string    `json:"id"`         // Token hash (SHA-256)
+	UserID    string    `json:"user_id"`    // Associated user ID
+	Type      string    `json:"type"`       // Token type (access, refresh, etc.)
+	ExpiresAt time.Time `json:"expires_at"` // Expiration timestamp
 }
 
 // TokenService defines token management operations.
-// It provides methods for generating, validating, and managing tokens.
+// Provides methods for generating, validating, and managing tokens.
 type TokenService interface {
-	// GenerateToken creates a new cryptographically secure token for a user.
 	GenerateToken(ctx context.Context, userID, tokenType string, expiresIn time.Duration) (string, error)
-
-	// ValidateToken verifies a token's authenticity and returns its metadata.
 	ValidateToken(ctx context.Context, plainToken, tokenType string) (*Token, error)
-
-	// DeleteToken removes a specific token from the system.
 	DeleteToken(ctx context.Context, plainToken string) error
-
-	// DeleteAllTokens removes all tokens associated with a specific user.
 	DeleteAllTokens(ctx context.Context, userID string) error
 }
 
 // Service implements TokenService using a repository.
 type Service struct {
-	repo TokenRepository // Token data access layer
+	repo TokenRepository // Token repository for data access
 }
 
 // NewService creates a new token service with the given repository.
@@ -73,11 +63,6 @@ type Service struct {
 //
 // Returns:
 //   - *Service: Initialized token service
-//
-// Example:
-//
-//	tokenService := token.NewService(tokenRepo)
-//	token, err := tokenService.GenerateToken(ctx, userID, "access", time.Hour)
 func NewService(repo TokenRepository) *Service {
 	return &Service{repo: repo}
 }
@@ -92,11 +77,11 @@ func NewService(repo TokenRepository) *Service {
 //   - string: Hashed token for storage
 //   - error: Error if token generation fails
 func generateToken(r io.Reader) (string, string, error) {
-	bytes := make([]byte, 32)
-	if _, err := r.Read(bytes); err != nil {
+	b := make([]byte, 32)
+	if _, err := io.ReadFull(r, b); err != nil {
 		return "", "", err
 	}
-	token := hex.EncodeToString(bytes)
+	token := hex.EncodeToString(b)
 	hashedToken := hashToken(token)
 	return token, hashedToken, nil
 }
@@ -109,8 +94,9 @@ func generateToken(r io.Reader) (string, string, error) {
 // Returns:
 //   - string: SHA-256 hash of the token
 func hashToken(token string) string {
-	hash := sha256.Sum256([]byte(token))
-	return hex.EncodeToString(hash[:])
+	h := sha256.New()
+	h.Write([]byte(token))
+	return hex.EncodeToString(h.Sum(nil))
 }
 
 // GenerateToken creates a new token for the specified user and type.
@@ -129,19 +115,15 @@ func (s *Service) GenerateToken(ctx context.Context, userID, tokenType string, e
 	if err != nil {
 		return "", errors.NewHTTPError(500, "failed to generate token", err)
 	}
-
-	expiresAt := utils.AddDuration(expiresIn)
 	token := &Token{
 		ID:        hashedToken,
 		UserID:    userID,
 		Type:      tokenType,
-		ExpiresAt: expiresAt,
+		ExpiresAt: time.Now().Add(expiresIn),
 	}
-
 	if err := s.repo.Save(ctx, token); err != nil {
 		return "", errors.NewHTTPError(500, "failed to save token", err)
 	}
-
 	return plainToken, nil
 }
 
@@ -157,18 +139,13 @@ func (s *Service) GenerateToken(ctx context.Context, userID, tokenType string, e
 //   - error: HTTPError if token is invalid or expired
 func (s *Service) ValidateToken(ctx context.Context, plainToken, tokenType string) (*Token, error) {
 	hashedToken := hashToken(plainToken)
-
 	token, err := s.repo.Find(ctx, hashedToken, tokenType)
 	if err != nil {
 		return nil, errors.NewHTTPError(401, "invalid or expired token", err)
 	}
-
-	// Tokens are valid only if their expiry time is strictly in the future.
-	// If ExpiresAt is in the past or exactly now, the token has expired.
-	if !token.ExpiresAt.After(utils.NowUTC()) {
+	if token.ExpiresAt.Before(time.Now()) {
 		return nil, errors.NewHTTPError(401, "token expired", nil)
 	}
-
 	return token, nil
 }
 

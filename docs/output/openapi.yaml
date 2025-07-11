@@ -1,3 +1,4 @@
+openapi: 3.1.0
 info:
     title: Keplor Core API
     description: Comprehensive API for Keplor Core backend services
@@ -556,19 +557,6 @@ components:
                     pattern: ""
                     items: null
                     ref: ""
-                message:
-                    type: string
-                    format: ""
-                    description: ""
-                    properties: {}
-                    required: []
-                    example: null
-                    enum: []
-                    minlength: null
-                    maxlength: null
-                    pattern: ""
-                    items: null
-                    ref: ""
             required: []
             example: null
             enum: []
@@ -958,20 +946,7 @@ components:
             type: object
             format: ""
             description: ""
-            properties:
-                message:
-                    type: string
-                    format: ""
-                    description: ""
-                    properties: {}
-                    required: []
-                    example: null
-                    enum: []
-                    minlength: null
-                    maxlength: null
-                    pattern: ""
-                    items: null
-                    ref: ""
+            properties: {}
             required: []
             example: null
             enum: []
@@ -1011,20 +986,7 @@ components:
             type: object
             format: ""
             description: ""
-            properties:
-                message:
-                    type: string
-                    format: ""
-                    description: ""
-                    properties: {}
-                    required: []
-                    example: null
-                    enum: []
-                    minlength: null
-                    maxlength: null
-                    pattern: ""
-                    items: null
-                    ref: ""
+            properties: {}
             required: []
             example: null
             enum: []
@@ -1064,20 +1026,7 @@ components:
             type: object
             format: ""
             description: ""
-            properties:
-                message:
-                    type: string
-                    format: ""
-                    description: ""
-                    properties: {}
-                    required: []
-                    example: null
-                    enum: []
-                    minlength: null
-                    maxlength: null
-                    pattern: ""
-                    items: null
-                    ref: ""
+            properties: {}
             required: []
             example: null
             enum: []
@@ -1169,19 +1118,6 @@ components:
                     pattern: ""
                     items: null
                     ref: ""
-                message:
-                    type: string
-                    format: ""
-                    description: ""
-                    properties: {}
-                    required: []
-                    example: null
-                    enum: []
-                    minlength: null
-                    maxlength: null
-                    pattern: ""
-                    items: null
-                    ref: ""
             required: []
             example: null
             enum: []
@@ -1195,6 +1131,19 @@ components:
             format: ""
             description: ""
             properties:
+                outboxRepo:
+                    type: object
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
                 sender:
                     type: object
                     format: ""
@@ -1440,20 +1389,7 @@ components:
             type: object
             format: ""
             description: ""
-            properties:
-                message:
-                    type: string
-                    format: ""
-                    description: ""
-                    properties: {}
-                    required: []
-                    example: null
-                    enum: []
-                    minlength: null
-                    maxlength: null
-                    pattern: ""
-                    items: null
-                    ref: ""
+            properties: {}
             required: []
             example: null
             enum: []
@@ -1492,20 +1428,7 @@ components:
             type: object
             format: ""
             description: ""
-            properties:
-                message:
-                    type: string
-                    format: ""
-                    description: ""
-                    properties: {}
-                    required: []
-                    example: null
-                    enum: []
-                    minlength: null
-                    maxlength: null
-                    pattern: ""
-                    items: null
-                    ref: ""
+            properties: {}
             required: []
             example: null
             enum: []
@@ -2362,6 +2285,149 @@ components:
             pattern: ""
             items: null
             ref: ""
+        OutboxEmail:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                Body:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                CreatedAt:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                ID:
+                    type: integer
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                LastError:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                NextTryAt:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                RetryCount:
+                    type: integer
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                Status:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                Subject:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                ToAddress:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+                UpdatedAt:
+                    type: ""
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
         Parameter:
             type: object
             format: ""
@@ -2668,19 +2734,6 @@ components:
                     pattern: ""
                     items: null
                     ref: ""
-                message:
-                    type: string
-                    format: ""
-                    description: ""
-                    properties: {}
-                    required: []
-                    example: null
-                    enum: []
-                    minlength: null
-                    maxlength: null
-                    pattern: ""
-                    items: null
-                    ref: ""
                 username:
                     type: string
                     format: ""
@@ -2953,20 +3006,7 @@ components:
             type: object
             format: ""
             description: ""
-            properties:
-                message:
-                    type: string
-                    format: ""
-                    description: ""
-                    properties: {}
-                    required: []
-                    example: null
-                    enum: []
-                    minlength: null
-                    maxlength: null
-                    pattern: ""
-                    items: null
-                    ref: ""
+            properties: {}
             required: []
             example: null
             enum: []
@@ -3450,19 +3490,6 @@ components:
                     pattern: ""
                     items: null
                     ref: ""
-                message:
-                    type: string
-                    format: ""
-                    description: ""
-                    properties: {}
-                    required: []
-                    example: null
-                    enum: []
-                    minlength: null
-                    maxlength: null
-                    pattern: ""
-                    items: null
-                    ref: ""
                 sent_at:
                     type: ""
                     format: ""
@@ -3593,7 +3620,7 @@ components:
             format: ""
             description: ""
             properties:
-                CreatedAt:
+                expires_at:
                     type: ""
                     format: ""
                     description: ""
@@ -3606,20 +3633,7 @@ components:
                     pattern: ""
                     items: null
                     ref: ""
-                ExpiresAt:
-                    type: ""
-                    format: ""
-                    description: ""
-                    properties: {}
-                    required: []
-                    example: null
-                    enum: []
-                    minlength: null
-                    maxlength: null
-                    pattern: ""
-                    items: null
-                    ref: ""
-                ID:
+                id:
                     type: string
                     format: ""
                     description: ""
@@ -3632,7 +3646,7 @@ components:
                     pattern: ""
                     items: null
                     ref: ""
-                Type:
+                type:
                     type: string
                     format: ""
                     description: ""
@@ -3645,20 +3659,7 @@ components:
                     pattern: ""
                     items: null
                     ref: ""
-                UpdatedAt:
-                    type: ""
-                    format: ""
-                    description: ""
-                    properties: {}
-                    required: []
-                    example: null
-                    enum: []
-                    minlength: null
-                    maxlength: null
-                    pattern: ""
-                    items: null
-                    ref: ""
-                UserID:
+                user_id:
                     type: string
                     format: ""
                     description: ""
@@ -3685,19 +3686,6 @@ components:
             description: ""
             properties:
                 code:
-                    type: string
-                    format: ""
-                    description: ""
-                    properties: {}
-                    required: []
-                    example: null
-                    enum: []
-                    minlength: null
-                    maxlength: null
-                    pattern: ""
-                    items: null
-                    ref: ""
-                message:
                     type: string
                     format: ""
                     description: ""
@@ -3737,19 +3725,6 @@ components:
                     items: null
                     ref: ""
                 field:
-                    type: string
-                    format: ""
-                    description: ""
-                    properties: {}
-                    required: []
-                    example: null
-                    enum: []
-                    minlength: null
-                    maxlength: null
-                    pattern: ""
-                    items: null
-                    ref: ""
-                message:
                     type: string
                     format: ""
                     description: ""
@@ -3814,19 +3789,6 @@ components:
             format: ""
             description: ""
             properties:
-                message:
-                    type: string
-                    format: ""
-                    description: ""
-                    properties: {}
-                    required: []
-                    example: null
-                    enum: []
-                    minlength: null
-                    maxlength: null
-                    pattern: ""
-                    items: null
-                    ref: ""
                 user:
                     type: object
                     format: ""
@@ -4283,19 +4245,6 @@ components:
                     pattern: ""
                     items: null
                     ref: ""
-                message:
-                    type: string
-                    format: ""
-                    description: ""
-                    properties: {}
-                    required: []
-                    example: null
-                    enum: []
-                    minlength: null
-                    maxlength: null
-                    pattern: ""
-                    items: null
-                    ref: ""
             required: []
             example: null
             enum: []
@@ -4387,8 +4336,21 @@ components:
                     pattern: ""
                     items: null
                     ref: ""
-                message:
-                    type: string
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: ""
+        outboxRepo:
+            type: object
+            format: ""
+            description: ""
+            properties:
+                db:
+                    type: ""
                     format: ""
                     description: ""
                     properties: {}
@@ -4464,8 +4426,37 @@ components:
     requestbodies: {}
     responses: {}
     headers: {}
-generatedat: 2025-06-29T18:42:25.7148833Z
+generatedat: 2025-07-11T03:00:49.792755Z
 endpoints:
+    - path: /api/v1/auth/register
+      method: POST
+      summary: Register creates a new user account with the provided information.
+      description: |-
+        Register creates a new user account with the provided information.
+        It validates the registration request, hashes the password, creates the user record,
+        and sends a verification email. The user account is created but email verification
+        is required before login is allowed.
+      tags: []
+      auth: false
+      request:
+        contenttype: application/json
+        schema:
+            type: ""
+            format: ""
+            description: ""
+            properties: {}
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: '#/components/schemas/RegisterRequest'
+        example: null
+        validation: {}
+      responses: {}
+      examples: {}
     - path: /api/v1/auth/forgot-password
       method: POST
       summary: ForgotPassword initiates the password reset process for a user.
@@ -4476,6 +4467,76 @@ endpoints:
       tags: []
       auth: false
       request: null
+      responses: {}
+      examples: {}
+    - path: /api/v1/email/send
+      method: POST
+      summary: SendEmail sends an email via SMTP with appropriate security settings.
+      description: |-
+        SendEmail sends an email via SMTP with appropriate security settings.
+        It handles SMTP connection, authentication, and email delivery with
+        environment-specific security configurations.
+
+        Parameters:
+          - to: Recipient email address
+          - subject: Email subject line
+          - body: Email body content
+
+        Returns:
+          - error: HTTPError if email sending fails, nil otherwise
+
+        Example:
+
+        	err := sender.SendEmail("user@example.com", "Welcome", "Welcome to our platform!")
+      tags: []
+      auth: true
+      request: null
+      responses: {}
+      examples: {}
+    - path: /api/v1/tokens/validate
+      method: POST
+      summary: ValidateToken validates a token and returns its details if valid.
+      description: |-
+        ValidateToken validates a token and returns its details if valid.
+
+        Parameters:
+          - ctx: Context for timeout and cancellation control
+          - plainToken: Plain text token to validate
+          - tokenType: Expected token type
+
+        Returns:
+          - *Token: Token metadata if valid
+          - error: HTTPError if token is invalid or expired
+      tags: []
+      auth: true
+      request: null
+      responses: {}
+      examples: {}
+    - path: /api/v1/auth/verify-email
+      method: POST
+      summary: VerifyEmail verifies a user's email address using a verification token.
+      description: |-
+        VerifyEmail verifies a user's email address using a verification token.
+        It validates the token, marks the email as verified, and sends a confirmation email.
+      tags: []
+      auth: false
+      request:
+        contenttype: application/json
+        schema:
+            type: ""
+            format: ""
+            description: ""
+            properties: {}
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: '#/components/schemas/VerifyEmailRequest'
+        example: null
+        validation: {}
       responses: {}
       examples: {}
     - path: /api/v1/auth/reset-password
@@ -4516,95 +4577,6 @@ endpoints:
       request: null
       responses: {}
       examples: {}
-    - path: /api/v1/health
-      method: GET
-      summary: HealthHandler responds to HTTP health check requests with comprehensive health information.
-      description: |-
-        HealthHandler responds to HTTP health check requests with comprehensive health information.
-
-        Provides detailed status of all application components and dependencies.
-        Returns comprehensive health status with system metrics.
-      tags: []
-      auth: false
-      request: null
-      responses: {}
-      examples: {}
-    - path: /api/v1/tokens/generate
-      method: POST
-      summary: GenerateToken creates a new token for the specified user and type.
-      description: |-
-        GenerateToken creates a new token for the specified user and type.
-
-        Parameters:
-          - ctx: Context for timeout and cancellation control
-          - userID: User identifier for token association
-          - tokenType: Type of token to generate
-          - expiresIn: Duration until token expiration
-
-        Returns:
-          - string: Generated plain text token
-          - error: HTTPError if token generation fails
-      tags: []
-      auth: true
-      request: null
-      responses: {}
-      examples: {}
-    - path: /api/v1/auth/register
-      method: POST
-      summary: Register creates a new user account with the provided information.
-      description: |-
-        Register creates a new user account with the provided information.
-        It validates the registration request, hashes the password, creates the user record,
-        and sends a verification email. The user account is created but email verification
-        is required before login is allowed.
-      tags: []
-      auth: false
-      request:
-        contenttype: application/json
-        schema:
-            type: ""
-            format: ""
-            description: ""
-            properties: {}
-            required: []
-            example: null
-            enum: []
-            minlength: null
-            maxlength: null
-            pattern: ""
-            items: null
-            ref: '#/components/schemas/RegisterRequest'
-        example: null
-        validation: {}
-      responses: {}
-      examples: {}
-    - path: /api/v1/auth/verify-email
-      method: POST
-      summary: VerifyEmail verifies a user's email address using a verification token.
-      description: |-
-        VerifyEmail verifies a user's email address using a verification token.
-        It validates the token, marks the email as verified, and sends a confirmation email.
-      tags: []
-      auth: false
-      request:
-        contenttype: application/json
-        schema:
-            type: ""
-            format: ""
-            description: ""
-            properties: {}
-            required: []
-            example: null
-            enum: []
-            minlength: null
-            maxlength: null
-            pattern: ""
-            items: null
-            ref: '#/components/schemas/VerifyEmailRequest'
-        example: null
-        validation: {}
-      responses: {}
-      examples: {}
     - path: /api/v1/auth/delete
       method: DELETE
       summary: DeleteAccount permanently removes a user account and all associated data.
@@ -4616,27 +4588,16 @@ endpoints:
       request: null
       responses: {}
       examples: {}
-    - path: /api/v1/email/send
-      method: POST
-      summary: SendEmail sends an email via SMTP with appropriate security settings.
+    - path: /api/v1/health
+      method: GET
+      summary: HealthHandler responds to HTTP health check requests with comprehensive health information.
       description: |-
-        SendEmail sends an email via SMTP with appropriate security settings.
-        It handles SMTP connection, authentication, and email delivery with
-        environment-specific security configurations.
+        HealthHandler responds to HTTP health check requests with comprehensive health information.
 
-        Parameters:
-          - to: Recipient email address
-          - subject: Email subject line
-          - body: Email body content
-
-        Returns:
-          - error: HTTPError if email sending fails, nil otherwise
-
-        Example:
-
-        	err := sender.SendEmail("user@example.com", "Welcome", "Welcome to our platform!")
+        Provides detailed status of all application components and dependencies.
+        Returns comprehensive health status with system metrics.
       tags: []
-      auth: true
+      auth: false
       request: null
       responses: {}
       examples: {}
@@ -4666,20 +4627,21 @@ endpoints:
       request: null
       responses: {}
       examples: {}
-    - path: /api/v1/tokens/validate
+    - path: /api/v1/tokens/generate
       method: POST
-      summary: ValidateToken validates a token and returns its details if valid.
+      summary: GenerateToken creates a new token for the specified user and type.
       description: |-
-        ValidateToken validates a token and returns its details if valid.
+        GenerateToken creates a new token for the specified user and type.
 
         Parameters:
           - ctx: Context for timeout and cancellation control
-          - plainToken: Plain text token to validate
-          - tokenType: Expected token type
+          - userID: User identifier for token association
+          - tokenType: Type of token to generate
+          - expiresIn: Duration until token expiration
 
         Returns:
-          - *Token: Token metadata if valid
-          - error: HTTPError if token is invalid or expired
+          - string: Generated plain text token
+          - error: HTTPError if token generation fails
       tags: []
       auth: true
       request: null

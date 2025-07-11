@@ -28,47 +28,39 @@ import (
 )
 
 // TokenRepository defines token data access operations.
-// It provides methods for saving, finding, and deleting token records
-// in the database with proper context handling and error management.
+// Provides methods for saving, finding, and deleting token records in the database.
 type TokenRepository interface {
-	// Delete removes a specific token from the database by its hash.
+	// Delete a token by hash
 	Delete(ctx context.Context, token string) error
 
-	// Find retrieves a token by its hash and type for validation.
+	// Find a token by hash and type
 	Find(ctx context.Context, token, tokenType string) (*Token, error)
 
-	// DeleteAll removes all tokens associated with a specific user.
+	// Delete all tokens for a user
 	DeleteAll(ctx context.Context, userID string) error
 
-	// Save stores a new token record in the database.
+	// Save a token record
 	Save(ctx context.Context, token *Token) error
 }
 
 // NewTokenRepository creates a new token repository with the given database connection.
-// It initializes the repository with the provided database connection for token operations.
 //
 // Parameters:
 //   - db: Database connection for token operations
 //
 // Returns:
 //   - TokenRepository: Initialized token repository
-//
-// Example:
-//
-//	tokenRepo := token.NewTokenRepository(db)
-//	token, err := tokenRepo.Find(ctx, tokenHash, "access")
 func NewTokenRepository(db *gorm.DB) TokenRepository {
 	return &tokenRepository{db: db}
 }
 
 // tokenRepository implements TokenRepository using GORM.
-// It provides database-specific implementation of token data access operations.
+// Provides database-specific implementation of token data access operations.
 type tokenRepository struct {
 	db *gorm.DB // Database connection for token operations
 }
 
 // Delete removes a specific token from the database by its hash.
-// It uses the token hash to locate and delete the token record.
 //
 // Parameters:
 //   - ctx: Context for timeout and cancellation control
@@ -81,7 +73,6 @@ func (r *tokenRepository) Delete(ctx context.Context, token string) error {
 }
 
 // Find retrieves a token by its hash and type for validation.
-// It locates a token record using both the hash and type for precise identification.
 //
 // Parameters:
 //   - ctx: Context for timeout and cancellation control
@@ -101,7 +92,6 @@ func (r *tokenRepository) Find(ctx context.Context, token, tokenType string) (*T
 }
 
 // DeleteAll removes all tokens associated with a specific user.
-// It deletes all token records for the specified user ID.
 //
 // Parameters:
 //   - ctx: Context for timeout and cancellation control
@@ -114,7 +104,6 @@ func (r *tokenRepository) DeleteAll(ctx context.Context, userID string) error {
 }
 
 // Save stores a new token record in the database.
-// It creates or updates a token record in the database.
 //
 // Parameters:
 //   - ctx: Context for timeout and cancellation control

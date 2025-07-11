@@ -1,6 +1,6 @@
 /**
  * Keplor Core API - JavaScript API Client
- * Generated on 2025-06-29 18:42:25 UTC
+ * Generated on 2025-07-11 03:00:49 UTC
  * 
  * Usage:
  * const api = new KeplorAPI('http://localhost:8080');

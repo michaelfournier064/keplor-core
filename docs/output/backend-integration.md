@@ -2,9 +2,9 @@
 
 Comprehensive API for Keplor Core backend services
 
-**Version:** 1.0.0  
-**Base URL:** http://localhost:8080  
-**Generated:** 2025-06-29 18:42:25 UTC
+**Version:** 1.0.0
+**Base URL:** http://localhost:8080
+**Generated:** 2025-07-11 03:00:49 UTC
 
 ## Overview
 
@@ -24,160 +24,21 @@ Authorization: Bearer <your-jwt-token>
 
 The following endpoints do not require authentication:
 
-
+- **POST** /api/v1/auth/register - Register creates a new user account with the provided information.
 
 - **POST** /api/v1/auth/forgot-password - ForgotPassword initiates the password reset process for a user.
 
-
+- **POST** /api/v1/auth/verify-email - VerifyEmail verifies a user's email address using a verification token.
 
 - **POST** /api/v1/auth/reset-password - ResetPassword resets a user's password using a reset token.
 
-
-
-
-
 - **GET** /api/v1/health - HealthHandler responds to HTTP health check requests with comprehensive health information.
-
-
-
-
-
-- **POST** /api/v1/auth/register - Register creates a new user account with the provided information.
-
-
-
-- **POST** /api/v1/auth/verify-email - VerifyEmail verifies a user's email address using a verification token.
-
-
-
-
-
-
 
 - **GET** /api/v1/health/simple - SimpleHealthHandler provides a simple health check for load balancers and monitoring systems.
 
-
-
 - **GET** /api/v1/health/readiness - ReadinessHandler checks if the service is ready to accept traffic.
 
-
-
-
-
 ## API Endpoints
-
-
-### POST /api/v1/auth/forgot-password
-
-ForgotPassword initiates the password reset process for a user.
-It sends a password reset email if the user exists, but does not reveal
-whether the email exists or not for security reasons.
-
-
-**Authentication:** Not required
-
-
-
-
-#### Responses
-
-
-
----
-
-### POST /api/v1/auth/reset-password
-
-ResetPassword resets a user's password using a reset token.
-It validates the token, updates the password hash, and sends a confirmation email.
-
-
-**Authentication:** Not required
-
-
-
-#### Request
-
-**Content-Type:** application/json
-
-
-**Schema:** #/components/schemas/ResetPasswordRequest
-
-
-**Example:**
-`json
-{
-  // Request body example would go here
-}
-`
-
-
-#### Responses
-
-
-
----
-
-### PUT /api/v1/auth/update
-
-UpdateUser updates a user's information (email and/or username).
-It validates the changes and ensures data integrity while updating the record.
-
-
-**Authentication:** Required
-
-
-
-
-#### Responses
-
-
-
----
-
-### GET /api/v1/health
-
-HealthHandler responds to HTTP health check requests with comprehensive health information.
-
-Provides detailed status of all application components and dependencies.
-Returns comprehensive health status with system metrics.
-
-
-**Authentication:** Not required
-
-
-
-
-#### Responses
-
-
-
----
-
-### POST /api/v1/tokens/generate
-
-GenerateToken creates a new token for the specified user and type.
-
-Parameters:
-  - ctx: Context for timeout and cancellation control
-  - userID: User identifier for token association
-  - tokenType: Type of token to generate
-  - expiresIn: Duration until token expiration
-
-Returns:
-  - string: Generated plain text token
-  - error: HTTPError if token generation fails
-
-
-**Authentication:** Required
-
-
-
-
-#### Responses
-
-
-
----
 
 ### POST /api/v1/auth/register
 
@@ -186,19 +47,14 @@ It validates the registration request, hashes the password, creates the user rec
 and sends a verification email. The user account is created but email verification
 is required before login is allowed.
 
-
 **Authentication:** Not required
-
-
 
 #### Request
 
 **Content-Type:** application/json
-
 
 **Schema:** #/components/schemas/RegisterRequest
 
-
 **Example:**
 `json
 {
@@ -206,59 +62,19 @@ is required before login is allowed.
 }
 `
 
-
 #### Responses
-
-
 
 ---
 
-### POST /api/v1/auth/verify-email
+### POST /api/v1/auth/forgot-password
 
-VerifyEmail verifies a user's email address using a verification token.
-It validates the token, marks the email as verified, and sends a confirmation email.
-
+ForgotPassword initiates the password reset process for a user.
+It sends a password reset email if the user exists, but does not reveal
+whether the email exists or not for security reasons.
 
 **Authentication:** Not required
 
-
-
-#### Request
-
-**Content-Type:** application/json
-
-
-**Schema:** #/components/schemas/VerifyEmailRequest
-
-
-**Example:**
-`json
-{
-  // Request body example would go here
-}
-`
-
-
 #### Responses
-
-
-
----
-
-### DELETE /api/v1/auth/delete
-
-DeleteAccount permanently removes a user account and all associated data.
-This operation is irreversible and should be used with caution.
-
-
-**Authentication:** Required
-
-
-
-
-#### Responses
-
-
 
 ---
 
@@ -280,53 +96,9 @@ Example:
 
 	err := sender.SendEmail("user@example.com", "Welcome", "Welcome to our platform!")
 
-
 **Authentication:** Required
 
-
-
-
 #### Responses
-
-
-
----
-
-### GET /api/v1/health/simple
-
-SimpleHealthHandler provides a simple health check for load balancers and monitoring systems.
-
-Returns a basic "OK" or "UNHEALTHY" response without detailed information.
-Returns plain text response for load balancer compatibility.
-
-
-**Authentication:** Not required
-
-
-
-
-#### Responses
-
-
-
----
-
-### GET /api/v1/health/readiness
-
-ReadinessHandler checks if the service is ready to accept traffic.
-
-Verifies that all critical dependencies are available and functioning.
-Returns readiness status for container orchestration systems.
-
-
-**Authentication:** Not required
-
-
-
-
-#### Responses
-
-
 
 ---
 
@@ -343,1353 +115,1038 @@ Returns:
   - *Token: Token metadata if valid
   - error: HTTPError if token is invalid or expired
 
-
 **Authentication:** Required
-
-
-
 
 #### Responses
 
+---
 
+### POST /api/v1/auth/verify-email
+
+VerifyEmail verifies a user's email address using a verification token.
+It validates the token, marks the email as verified, and sends a confirmation email.
+
+**Authentication:** Not required
+
+#### Request
+
+**Content-Type:** application/json
+
+**Schema:** #/components/schemas/VerifyEmailRequest
+
+**Example:**
+`json
+{
+  // Request body example would go here
+}
+`
+
+#### Responses
 
 ---
 
+### POST /api/v1/auth/reset-password
+
+ResetPassword resets a user's password using a reset token.
+It validates the token, updates the password hash, and sends a confirmation email.
+
+**Authentication:** Not required
+
+#### Request
+
+**Content-Type:** application/json
+
+**Schema:** #/components/schemas/ResetPasswordRequest
+
+**Example:**
+`json
+{
+  // Request body example would go here
+}
+`
+
+#### Responses
+
+---
+
+### PUT /api/v1/auth/update
+
+UpdateUser updates a user's information (email and/or username).
+It validates the changes and ensures data integrity while updating the record.
+
+**Authentication:** Required
+
+#### Responses
+
+---
+
+### DELETE /api/v1/auth/delete
+
+DeleteAccount permanently removes a user account and all associated data.
+This operation is irreversible and should be used with caution.
+
+**Authentication:** Required
+
+#### Responses
+
+---
+
+### GET /api/v1/health
+
+HealthHandler responds to HTTP health check requests with comprehensive health information.
+
+Provides detailed status of all application components and dependencies.
+Returns comprehensive health status with system metrics.
+
+**Authentication:** Not required
+
+#### Responses
+
+---
+
+### GET /api/v1/health/simple
+
+SimpleHealthHandler provides a simple health check for load balancers and monitoring systems.
+
+Returns a basic "OK" or "UNHEALTHY" response without detailed information.
+Returns plain text response for load balancer compatibility.
+
+**Authentication:** Not required
+
+#### Responses
+
+---
+
+### GET /api/v1/health/readiness
+
+ReadinessHandler checks if the service is ready to accept traffic.
+
+Verifies that all critical dependencies are available and functioning.
+Returns readiness status for container orchestration systems.
+
+**Authentication:** Not required
+
+#### Responses
+
+---
+
+### POST /api/v1/tokens/generate
+
+GenerateToken creates a new token for the specified user and type.
+
+Parameters:
+  - ctx: Context for timeout and cancellation control
+  - userID: User identifier for token association
+  - tokenType: Type of token to generate
+  - expiresIn: Duration until token expiration
+
+Returns:
+  - string: Generated plain text token
+  - error: HTTPError if token generation fails
+
+**Authentication:** Required
+
+#### Responses
+
+---
 
 ## Data Models
 
-
 ### APIDocumentation
-
-
 
 **Type:** object
 
-
 **Properties:**
 
-- `components` (object) - 
+- `components` (object) -
 
-- `endpoints` (array) - 
+- `endpoints` (array) -
 
-- `generated_at` () - 
+- `generated_at` () -
 
-- `info` (object) - 
+- `info` (object) -
 
-- `paths` () - 
-
-
-
+- `paths` () -
 
 ### APIError
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `code` (string) - 
+- `code` (string) -
 
-- `field` (string) - 
+- `field` (string) -
 
-- `message` (string) - 
-
-
-
+- `message` (string) -
 
 ### APIResponse
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `data` (object) - 
+- `data` (object) -
 
-- `errors` (array) - 
+- `errors` (array) -
 
-- `message` (string) - 
+- `message` (string) -
 
-- `meta` (object) - 
+- `meta` (object) -
 
-- `success` (boolean) - 
-
-
-
+- `success` (boolean) -
 
 ### AuthenticationErrorResponse
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `code` (string) - 
-
-- `message` (string) - 
-
-
-
+- `code` (string) -
 
 ### Component
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `Description` (string) - 
+- `Description` (string) -
 
-- `Examples` () - 
+- `Examples` () -
 
-- `Name` (string) - 
+- `Name` (string) -
 
-- `Schema` (object) - 
+- `Schema` (object) -
 
-- `Type` (string) - 
-
-
-
+- `Type` (string) -
 
 ### Components
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `headers` () - 
+- `headers` () -
 
-- `parameters` () - 
+- `parameters` () -
 
-- `requestBodies` () - 
+- `requestBodies` () -
 
-- `responses` () - 
+- `responses` () -
 
-- `schemas` () - 
-
-
-
+- `schemas` () -
 
 ### Config
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `BaseURL` (string) - 
+- `BaseURL` (string) -
 
-- `Description` (string) - 
+- `Description` (string) -
 
-- `IncludeExamples` (boolean) - 
+- `IncludeExamples` (boolean) -
 
-- `IncludeTests` (boolean) - 
+- `IncludeTests` (boolean) -
 
-- `OutputPath` (string) - 
+- `OutputPath` (string) -
 
-- `SourcePath` (string) - 
+- `SourcePath` (string) -
 
-- `Title` (string) - 
+- `Title` (string) -
 
-- `Version` (string) - 
-
-
-
+- `Version` (string) -
 
 ### DatabaseHealthCheck
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `db` () - 
-
-
-
+- `db` () -
 
 ### DefaultLogger
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `logger` () - 
-
-
-
+- `logger` () -
 
 ### DeleteAccountRequest
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `confirmation` (string) - 
+- `confirmation` (string) -
 
-- `identifier` (string) - 
+- `identifier` (string) -
 
-- `password` (string) - 
-
-
-
+- `password` (string) -
 
 ### DeleteAccountResponse
 
-
-
 **Type:** object
-
-
-**Properties:**
-
-- `message` (string) - 
-
-
-
 
 ### DeleteAllTokensRequest
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `user_id` (string) - 
-
-
-
+- `user_id` (string) -
 
 ### DeleteAllTokensResponse
 
-
-
 **Type:** object
-
-
-**Properties:**
-
-- `message` (string) - 
-
-
-
 
 ### DeleteTokenRequest
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `token` (string) - 
-
-
-
+- `token` (string) -
 
 ### DeleteTokenResponse
 
-
-
 **Type:** object
-
-
-**Properties:**
-
-- `message` (string) - 
-
-
-
 
 ### DocumentationGenerator
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `apiDocs` (object) - 
+- `apiDocs` (object) -
 
-- `components` () - 
+- `components` () -
 
-- `config` (object) - 
+- `config` (object) -
 
-- `endpoints` () - 
-
-
-
+- `endpoints` () -
 
 ### EmailErrorResponse
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `code` (string) - 
-
-- `message` (string) - 
-
-
-
+- `code` (string) -
 
 ### EmailService
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `sender` (object) - 
+- `outboxRepo` (object) -
 
-- `tokenSvc` () - 
+- `sender` (object) -
 
-
-
+- `tokenSvc` () -
 
 ### EmailTemplate
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `Body` (string) - 
+- `Body` (string) -
 
-- `ExpiresIn` () - 
+- `ExpiresIn` () -
 
-- `Subject` (string) - 
+- `Subject` (string) -
 
-- `TokenType` (string) - 
-
-
-
+- `TokenType` (string) -
 
 ### EndpointInfo
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `auth` (boolean) - 
+- `auth` (boolean) -
 
-- `description` (string) - 
+- `description` (string) -
 
-- `examples` () - 
+- `examples` () -
 
-- `method` (string) - 
+- `method` (string) -
 
-- `path` (string) - 
+- `path` (string) -
 
-- `request` (object) - 
+- `request` (object) -
 
-- `responses` () - 
+- `responses` () -
 
-- `summary` (string) - 
+- `summary` (string) -
 
-- `tags` (array) - 
-
-
-
+- `tags` (array) -
 
 ### ErrorResponse
 
-
-
 **Type:** object
-
-
-**Properties:**
-
-- `message` (string) - 
-
-
-
 
 ### ForgotPasswordRequest
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `email` (string) - 
-
-
-
+- `email` (string) -
 
 ### ForgotPasswordResponse
 
-
-
 **Type:** object
-
-
-**Properties:**
-
-- `message` (string) - 
-
-
-
 
 ### GenerateTokenRequest
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `expires_in` (integer) - 
+- `expires_in` (integer) -
 
-- `token_type` (string) - 
-
-
-
+- `token_type` (string) -
 
 ### GenerateTokenResponse
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `expires_at` () - 
+- `expires_at` () -
 
-- `token` (string) - 
+- `token` (string) -
 
-- `token_type` (string) - 
-
-
-
+- `token_type` (string) -
 
 ### HTTPError
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `Err` (object) - 
+- `Err` (object) -
 
-- `Message` (string) - 
+- `Message` (string) -
 
-- `Status` (integer) - 
-
-
-
+- `Status` (integer) -
 
 ### HTTPHandler
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `log` () - 
+- `log` () -
 
-- `svc` (object) - 
-
-
-
+- `svc` (object) -
 
 ### Header
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `description` (string) - 
+- `description` (string) -
 
-- `example` (string) - 
+- `example` (string) -
 
-- `format` (string) - 
+- `format` (string) -
 
-- `type` (string) - 
-
-
-
+- `type` (string) -
 
 ### HealthCheckResult
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `duration` (string) - 
+- `duration` (string) -
 
-- `error` (string) - 
+- `error` (string) -
 
-- `last_checked` () - 
+- `last_checked` () -
 
-- `message` (string) - 
+- `message` (string) -
 
-- `name` (string) - 
+- `name` (string) -
 
-- `status` (object) - 
-
-
-
+- `status` (object) -
 
 ### HealthResponse
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `checks` () - 
+- `checks` () -
 
-- `status` (object) - 
+- `status` (object) -
 
-- `summary` (object) - 
+- `summary` (object) -
 
-- `timestamp` () - 
+- `timestamp` () -
 
-- `uptime` (string) - 
+- `uptime` (string) -
 
-- `version` (string) - 
-
-
-
+- `version` (string) -
 
 ### HealthSummary
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `degraded` (integer) - 
+- `degraded` (integer) -
 
-- `healthy` (integer) - 
+- `healthy` (integer) -
 
-- `total` (integer) - 
+- `total` (integer) -
 
-- `unhealthy` (integer) - 
-
-
-
+- `unhealthy` (integer) -
 
 ### Info
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `base_url` (string) - 
+- `base_url` (string) -
 
-- `description` (string) - 
+- `description` (string) -
 
-- `title` (string) - 
+- `title` (string) -
 
-- `version` (string) - 
-
-
-
+- `version` (string) -
 
 ### LoginRequest
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `identifier` (string) - 
+- `identifier` (string) -
 
-- `password` (string) - 
-
-
-
+- `password` (string) -
 
 ### LoginResponse
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `token` (string) - 
+- `token` (string) -
 
-- `user` (object) - 
-
-
-
+- `user` (object) -
 
 ### MediaType
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `examples` () - 
+- `examples` () -
 
-- `schema` (object) - 
-
-
-
+- `schema` (object) -
 
 ### MetaInfo
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `request_id` (string) - 
+- `request_id` (string) -
 
-- `timestamp` () - 
+- `timestamp` () -
 
-- `version` (string) - 
-
-
-
+- `version` (string) -
 
 ### Method
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `description` (string) - 
+- `description` (string) -
 
-- `examples` () - 
+- `examples` () -
 
-- `parameters` (array) - 
+- `parameters` (array) -
 
-- `requestBody` (object) - 
+- `requestBody` (object) -
 
-- `responses` () - 
+- `responses` () -
 
-- `summary` (string) - 
+- `summary` (string) -
 
-- `tags` (array) - 
+- `tags` (array) -
 
+### OutboxEmail
 
+**Type:** object
 
+**Properties:**
+
+- `Body` (string) -
+
+- `CreatedAt` () -
+
+- `ID` (integer) -
+
+- `LastError` (string) -
+
+- `NextTryAt` () -
+
+- `RetryCount` (integer) -
+
+- `Status` (string) -
+
+- `Subject` (string) -
+
+- `ToAddress` (string) -
+
+- `UpdatedAt` () -
 
 ### Parameter
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `description` (string) - 
+- `description` (string) -
 
-- `example` () - 
+- `example` () -
 
-- `format` (string) - 
+- `format` (string) -
 
-- `in` (string) - 
+- `in` (string) -
 
-- `name` (string) - 
+- `name` (string) -
 
-- `required` (boolean) - 
+- `required` (boolean) -
 
-- `type` (string) - 
+- `type` (string) -
 
-- `validation` (object) - 
-
-
-
+- `validation` (object) -
 
 ### Path
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `description` (string) - 
+- `description` (string) -
 
-- `examples` () - 
+- `examples` () -
 
-- `methods` () - 
+- `methods` () -
 
-- `parameters` (array) - 
+- `parameters` (array) -
 
-- `responses` () - 
+- `responses` () -
 
-- `summary` (string) - 
+- `summary` (string) -
 
-- `tags` (array) - 
-
-
-
+- `tags` (array) -
 
 ### RegisterRequest
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `email` (string) - 
+- `email` (string) -
 
-- `password` (string) - 
+- `password` (string) -
 
-- `username` (string) - 
-
-
-
+- `username` (string) -
 
 ### RegisterResponse
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `email` (string) - 
+- `email` (string) -
 
-- `message` (string) - 
-
-- `username` (string) - 
-
-
-
+- `username` (string) -
 
 ### RequestBody
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `content` () - 
+- `content` () -
 
-- `description` (string) - 
+- `description` (string) -
 
-- `examples` () - 
+- `examples` () -
 
-- `required` (boolean) - 
-
-
-
+- `required` (boolean) -
 
 ### RequestContext
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `IP` (string) - 
+- `IP` (string) -
 
-- `RequestID` (string) - 
+- `RequestID` (string) -
 
-- `UserAgent` (string) - 
+- `UserAgent` (string) -
 
-- `UserID` (string) - 
-
-
-
+- `UserID` (string) -
 
 ### RequestInfo
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `content_type` (string) - 
+- `content_type` (string) -
 
-- `example` () - 
+- `example` () -
 
-- `schema` (object) - 
+- `schema` (object) -
 
-- `validation` () - 
-
-
-
+- `validation` () -
 
 ### RequestMiddleware
 
-
-
 **Type:** object
-
-
-
 
 ### ResetPasswordRequest
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `new_password` (string) - 
+- `new_password` (string) -
 
-- `token` (string) - 
-
-
-
+- `token` (string) -
 
 ### ResetPasswordResponse
 
-
-
 **Type:** object
-
-
-**Properties:**
-
-- `message` (string) - 
-
-
-
 
 ### Response
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `content` () - 
+- `content` () -
 
-- `description` (string) - 
+- `description` (string) -
 
-- `examples` () - 
+- `examples` () -
 
-- `headers` () - 
-
-
-
+- `headers` () -
 
 ### ResponseInfo
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `content_type` (string) - 
+- `content_type` (string) -
 
-- `description` (string) - 
+- `description` (string) -
 
-- `example` () - 
+- `example` () -
 
-- `schema` (object) - 
-
-
-
+- `schema` (object) -
 
 ### SMTPSender
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `Env` (string) - 
+- `Env` (string) -
 
-- `From` (string) - 
+- `From` (string) -
 
-- `Host` (string) - 
+- `Host` (string) -
 
-- `Password` (string) - 
+- `Password` (string) -
 
-- `Port` (string) - 
+- `Port` (string) -
 
-- `Username` (string) - 
-
-
-
+- `Username` (string) -
 
 ### Schema
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `$ref` (string) - 
+- `$ref` (string) -
 
-- `description` (string) - 
+- `description` (string) -
 
-- `enum` (array) - 
+- `enum` (array) -
 
-- `example` () - 
+- `example` () -
 
-- `format` (string) - 
+- `format` (string) -
 
-- `items` (object) - 
+- `items` (object) -
 
-- `maxLength` (integer) - 
+- `maxLength` (integer) -
 
-- `minLength` (integer) - 
+- `minLength` (integer) -
 
-- `pattern` (string) - 
+- `pattern` (string) -
 
-- `properties` () - 
+- `properties` () -
 
-- `required` (array) - 
+- `required` (array) -
 
-- `type` (string) - 
-
-
-
+- `type` (string) -
 
 ### SendEmailRequest
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `body` (string) - 
+- `body` (string) -
 
-- `subject` (string) - 
+- `subject` (string) -
 
-- `to` (string) - 
-
-
-
+- `to` (string) -
 
 ### SendEmailResponse
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `email_id` (string) - 
+- `email_id` (string) -
 
-- `message` (string) - 
-
-- `sent_at` () - 
-
-
-
+- `sent_at` () -
 
 ### Service
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `repo` (object) - 
-
-
-
+- `repo` (object) -
 
 ### SystemHealthMetrics
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `cpu_usage` (number) - 
+- `cpu_usage` (number) -
 
-- `disk_usage` (integer) - 
+- `disk_usage` (integer) -
 
-- `last_updated` () - 
+- `last_updated` () -
 
-- `memory_usage` (integer) - 
+- `memory_usage` (integer) -
 
-- `num_goroutine` (integer) - 
-
-
-
+- `num_goroutine` (integer) -
 
 ### Token
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `CreatedAt` () - 
+- `expires_at` () -
 
-- `ExpiresAt` () - 
+- `id` (string) -
 
-- `ID` (string) - 
+- `type` (string) -
 
-- `Type` (string) - 
-
-- `UpdatedAt` () - 
-
-- `UserID` (string) - 
-
-
-
+- `user_id` (string) -
 
 ### TokenErrorResponse
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `code` (string) - 
-
-- `message` (string) - 
-
-
-
+- `code` (string) -
 
 ### TokenValidationErrorResponse
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `code` (string) - 
+- `code` (string) -
 
-- `field` (string) - 
-
-- `message` (string) - 
-
-
-
+- `field` (string) -
 
 ### UpdateUserRequest
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `email` (string) - 
+- `email` (string) -
 
-- `username` (string) - 
-
-
-
+- `username` (string) -
 
 ### UpdateUserResponse
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `message` (string) - 
-
-- `user` (object) - 
-
-
-
+- `user` (object) -
 
 ### User
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `CreatedAt` () - 
+- `CreatedAt` () -
 
-- `Email` (string) - 
+- `Email` (string) -
 
-- `EmailVerified` (boolean) - 
+- `EmailVerified` (boolean) -
 
-- `ID` () - 
+- `ID` () -
 
-- `Password` (string) - 
+- `Password` (string) -
 
-- `UpdatedAt` () - 
+- `UpdatedAt` () -
 
-- `Username` (string) - 
-
-
-
+- `Username` (string) -
 
 ### UserResponse
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `email` (string) - 
+- `email` (string) -
 
-- `id` () - 
+- `id` () -
 
-- `username` (string) - 
-
-
-
+- `username` (string) -
 
 ### ValidateTokenRequest
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `token` (string) - 
+- `token` (string) -
 
-- `token_type` (string) - 
-
-
-
+- `token_type` (string) -
 
 ### ValidateTokenResponse
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `expires_at` () - 
+- `expires_at` () -
 
-- `token_type` (string) - 
+- `token_type` (string) -
 
-- `user_id` (string) - 
+- `user_id` (string) -
 
-- `valid` (boolean) - 
-
-
-
+- `valid` (boolean) -
 
 ### Validation
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `enum` (array) - 
+- `enum` (array) -
 
-- `format` (string) - 
+- `format` (string) -
 
-- `maxLength` (integer) - 
+- `maxLength` (integer) -
 
-- `minLength` (integer) - 
+- `minLength` (integer) -
 
-- `pattern` (string) - 
+- `pattern` (string) -
 
-- `required` (boolean) - 
-
-
-
+- `required` (boolean) -
 
 ### ValidationError
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `Field` (string) - 
+- `Field` (string) -
 
-- `Message` (string) - 
-
-
-
+- `Message` (string) -
 
 ### ValidationErrorResponse
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `code` (string) - 
+- `code` (string) -
 
-- `field` (string) - 
-
-- `message` (string) - 
-
-
-
+- `field` (string) -
 
 ### VerifyEmailRequest
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `email` (string) - 
+- `email` (string) -
 
-- `password` (string) - 
+- `password` (string) -
 
-- `token` (string) - 
-
-
-
+- `token` (string) -
 
 ### VerifyEmailResponse
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `email` (string) - 
+- `email` (string) -
 
-- `email_verified` (boolean) - 
+- `email_verified` (boolean) -
 
-- `message` (string) - 
+### outboxRepo
 
+**Type:** object
 
+**Properties:**
 
+- `db` () -
 
 ### tokenRepository
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `db` () - 
-
-
-
+- `db` () -
 
 ### userRepository
 
-
-
 **Type:** object
-
 
 **Properties:**
 
-- `db` () - 
-
-
-
-
+- `db` () -
 
 ## Error Handling
 
@@ -1792,7 +1249,7 @@ func (api *KeplorAPI) SetToken(token string) {
 //   - error: Error if request fails
 func (api *KeplorAPI) request(method, endpoint string, data interface{}) ([]byte, error) {
     url := api.BaseURL + endpoint
-    
+
     var body []byte
     var err error
     if data != nil {
@@ -1801,24 +1258,24 @@ func (api *KeplorAPI) request(method, endpoint string, data interface{}) ([]byte
             return nil, err
         }
     }
-    
+
     req, err := http.NewRequest(method, url, bytes.NewBuffer(body))
     if err != nil {
         return nil, err
     }
-    
+
     req.Header.Set("Content-Type", "application/json")
     if api.Token != "" {
         req.Header.Set("Authorization", "Bearer "+api.Token)
     }
-    
+
     client := &http.Client{Timeout: 30 * time.Second}
     resp, err := client.Do(req)
     if err != nil {
         return nil, err
     }
     defer resp.Body.Close()
-    
+
     // Read response body
     var result []byte
     _, err = resp.Body.Read(result)
@@ -1828,14 +1285,14 @@ func (api *KeplorAPI) request(method, endpoint string, data interface{}) ([]byte
 // Example usage
 func main() {
     api := NewKeplorAPI("http://localhost:8080")
-    
+
     // Register user
     registerData := map[string]interface{}{
         "email":    "user@example.com",
         "username": "username123",
         "password": "securepassword123"
     }
-    
+
     result, err := api.request("POST", "/api/v1/auth/register", registerData)
     if err != nil {
         fmt.Printf("Registration failed: %v\\n", err)
@@ -1855,17 +1312,17 @@ class KeplorAPI:
     def __init__(self, base_url="http://localhost:8080"):
         self.base_url = base_url
         self.token = None
-    
+
     def set_token(self, token):
         self.token = token
-    
+
     def request(self, method, endpoint, data=None):
         url = f"{self.base_url}{endpoint}"
         headers = {"Content-Type": "application/json"}
-        
+
         if self.token:
             headers["Authorization"] = f"Bearer {self.token}"
-        
+
         response = requests.request(
             method=method,
             url=url,
@@ -1873,10 +1330,10 @@ class KeplorAPI:
             json=data,
             timeout=30
         )
-        
+
         response.raise_for_status()
         return response.json()
-    
+
     def register(self, email, username, password):
         data = {
             "email": email,
@@ -1884,7 +1341,7 @@ class KeplorAPI:
             "password": password
         }
         return self.request("POST", "/api/v1/auth/register", data)
-    
+
     def login(self, identifier, password):
         data = {
             "identifier": identifier,
@@ -1969,7 +1426,7 @@ class KeplorAPI {
             identifier,
             password
         });
-        
+
         if (result.data && result.data.token) {
             this.setToken(result.data.token);
         }
