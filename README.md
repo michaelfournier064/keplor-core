@@ -194,7 +194,7 @@ http://localhost:2413/api/health
     `Authorization: Bearer <jwt>` header when calling protected endpoints such as
     `PUT /api/auth/update-user` and `DELETE /api/auth/delete-account`.
 
-- **POST /api/auth/verify-email**
+- **POST /api/auth/email-verification**
   - Verifies a user's email address using a token sent via email.
   - Request body: `{ "token": "<verification-token>" }`
   - Response: `{ "success": true, "data": { "email": "user@example.com", "email_verified": true } }`
@@ -204,7 +204,7 @@ http://localhost:2413/api/health
   - Request body: `{ "email": "user@example.com" }`
   - Response: `{ "message": "If the email exists, a reset link will be sent." }`
 
-- **POST /api/auth/reset-password**
+- **POST /api/auth/password-reset**
   - Resets the password using a token.
   - Request body: `{ "token": "<reset-token>", "new_password": "newpass" }`
   - Response: `{ "message": "If the token is valid, your password has been reset." }`
@@ -264,7 +264,7 @@ curl -X POST http://localhost:2413/api/auth/forgot-password \
 **Reset password:**
 
 ```sh
-curl -X POST http://localhost:2413/api/auth/reset-password \
+curl -X POST http://localhost:2413/api/auth/password-reset \
   -H "Content-Type: application/json" \
   -d '{"token":"<reset-token>","new_password":"newpass"}'
 ```
@@ -272,7 +272,7 @@ curl -X POST http://localhost:2413/api/auth/reset-password \
 **Verify email:**
 
 ```sh
-curl -X POST http://localhost:2413/api/auth/verify-email \
+curl -X POST http://localhost:2413/api/auth/email-verification \
   -H "Content-Type: application/json" \
   -d '{"token":"<verification-token>"}'
 ```
