@@ -30,6 +30,7 @@ package auth
 import (
 	"context"
 	stderrors "errors"
+	"log"
 	"net/http"
 	"time"
 
@@ -119,16 +120,16 @@ func (s *Service) Register(ctx context.Context, req *RegisterRequest) (*User, er
 		return nil, errors.NewHTTPError(500, "User creation failed", err)
 	}
 
+	// Send welcome email
+	if err := s.emailSvc.SendWelcomeEmail(ctx, user.Email, user.Username); err != nil {
+		// Log the error but don't fail registration for welcome email (non-critical)
+		log.Printf("Welcome email failed: %v", err)
+	}
+
 	// Generate verification token and send email using centralized template
 	emailTemplate, _ := emailCommon.GetEmailTemplate("email_verification")
 	if err := s.emailSvc.SendTokenEmail(ctx, user.ID.String(), user.Email, emailTemplate.TokenType, emailTemplate.Subject, emailTemplate.Body, emailTemplate.ExpiresIn); err != nil {
 		return user, errors.NewHTTPError(500, "Failed to send verification email", err)
-	}
-
-	// Send welcome email
-	if err := s.emailSvc.SendWelcomeEmail(ctx, user.Email, user.Username); err != nil {
-		// Log the error but don't fail registration for welcome email
-		// This is a non-critical email
 	}
 
 	return user, nil
@@ -280,7 +281,7 @@ func (s *Service) ResetPassword(ctx context.Context, req *ResetPasswordRequest) 
 	return s.tokenSvc.DeleteToken(ctx, req.Token)
 }
 
-// UpdateUser updates a user's information (email and/or username).
+// UpdateUser updates a user's information (email and/or username and/or password).
 // It validates the changes and ensures data integrity while updating the record.
 func (s *Service) UpdateUser(ctx context.Context, userID uuid.UUID, req *UpdateUserRequest) (*User, error) {
 	if err := req.Validate(); err != nil {
@@ -295,13 +296,39 @@ func (s *Service) UpdateUser(ctx context.Context, userID uuid.UUID, req *UpdateU
 		return nil, errors.NewHTTPError(http.StatusNotFound, "User not found", nil)
 	}
 
+	// Check for unchanged fields and return error if any are the same
+	if req.Email != "" && req.Email == user.Email {
+		return nil, errors.NewHTTPError(http.StatusBadRequest, "New email is the same as the current email", nil)
+	}
+	if req.Username != "" && req.Username == user.Username {
+		return nil, errors.NewHTTPError(http.StatusBadRequest, "New username is the same as the current username", nil)
+	}
+	if req.Password != "" {
+		// Compare hashed password
+		if err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(req.Password)); err == nil {
+			return nil, errors.NewHTTPError(http.StatusBadRequest, "New password is the same as the current password", nil)
+		}
+	}
+
 	// Update fields if provided
 	if req.Email != "" {
 		user.Email = req.Email
 		user.EmailVerified = false
+		// Generate verification token and send email using centralized template
+		emailTemplate, _ := emailCommon.GetEmailTemplate("email_verification")
+		if err := s.emailSvc.SendTokenEmail(ctx, user.ID.String(), user.Email, emailTemplate.TokenType, emailTemplate.Subject, emailTemplate.Body, emailTemplate.ExpiresIn); err != nil {
+			return user, errors.NewHTTPError(500, "Failed to send verification email", err)
+		}
 	}
 	if req.Username != "" {
 		user.Username = req.Username
+	}
+	if req.Password != "" {
+		hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
+		user.Password = string(hashedPassword)
+		if err != nil {
+			return nil, errors.NewHTTPError(http.StatusInternalServerError, "Password hashing failed", err)
+		}
 	}
 
 	user.UpdatedAt = utils.NowUTC()
@@ -340,6 +367,7 @@ func (s *Service) DeleteAccount(ctx context.Context, userID uuid.UUID) error {
 	if err := s.emailSvc.SendAccountDeletedEmail(ctx, user.Email); err != nil {
 		// Log the error but don't fail account deletion for email
 		// This is a non-critical email
+		log.Printf("Account deletion email failed: %v", err)
 	}
 
 	// Delete all user tokens

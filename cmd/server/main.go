@@ -115,9 +115,13 @@ func main() {
 		router.Group(func(router chi.Router) {
 			router.Use(requestMiddleware.ValidateContentType)
 			router.Use(authMiddleware) // require authentication
-			router.Post("/auth/logout", http.HandlerFunc(authHandler.LogoutHandler))
 			router.Put("/auth/update-user", http.HandlerFunc(authHandler.UpdateUserHandler))
 			router.Delete("/auth/delete-account", http.HandlerFunc(authHandler.DeleteAccountHandler))
+		})
+
+		router.Group(func(router chi.Router) {
+			router.Use(authMiddleware) // require authentication
+			router.Post("/auth/logout", http.HandlerFunc(authHandler.LogoutHandler))
 		})
 
 		tokenHandler := token.NewHTTPHandler(tokenSvc, log)

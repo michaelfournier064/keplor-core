@@ -450,6 +450,7 @@ type DeleteAccountResponse struct {
 type UpdateUserRequest struct {
 	Email    string `json:"email,omitempty" validate:"omitempty,email"`
 	Username string `json:"username,omitempty" validate:"omitempty,min=3"`
+	Password string `json:"password,omitempty" validate:"omitempty,min=8,max=64"`
 }
 
 // Validate validates the UpdateUserRequest fields.

@@ -23,6 +23,7 @@ package api
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 	"time"
 )
@@ -114,7 +115,9 @@ func WriteJSON[T any](w http.ResponseWriter, statusCode int, response APIRespons
 	if err := json.NewEncoder(w).Encode(response); err != nil {
 		// If JSON encoding fails, write a simple error response
 		w.WriteHeader(http.StatusInternalServerError)
-		w.Write([]byte(`{"success":false,"message":"Internal server error"}`))
+		if _, writeErr := w.Write([]byte(`{"success":false,"message":"Internal server error"}`)); writeErr != nil {
+			log.Printf("Failed to write error response: %v", writeErr)
+		}
 	}
 }
 
