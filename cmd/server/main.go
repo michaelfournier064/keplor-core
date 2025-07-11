@@ -27,6 +27,7 @@ import (
 	"syscall"
 	"time"
 
+	keplorMiddleware "github.com/KeplorStudios/keplor-core/internal/middleware"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 
@@ -82,6 +83,8 @@ func main() {
 	router.Use(middleware.Logger)
 	router.Use(middleware.Recoverer)
 	router.Use(middleware.Compress(5))
+	// Add CORS middleware for frontend communication
+	router.Use(keplorMiddleware.CORS)
 
 	// Initialize request middleware for enhanced request handling
 	requestMiddleware := api.NewRequestMiddleware()
@@ -105,10 +108,7 @@ func main() {
 			router.Post("/auth/register", http.HandlerFunc(authHandler.RegisterHandler))
 			router.Post("/auth/login", http.HandlerFunc(authHandler.LoginHandler))
 			router.Post("/auth/forgot-password", http.HandlerFunc(authHandler.ForgotPasswordHandler))
-			router.Post("/auth/reset-password", http.HandlerFunc(authHandler.ResetPasswordHandler))
-			// token/link based endpoints
-			router.Post("/auth/reset-password/{token}", http.HandlerFunc(authHandler.ResetPasswordHandler))
-			router.Post("/auth/verify-email/{token}", http.HandlerFunc(authHandler.VerifyEmailHandler))
+			router.Post("/auth/password-reset", http.HandlerFunc(authHandler.ResetPasswordHandler))
 		})
 
 		// Protected auth endpoints (require valid session token)
@@ -136,6 +136,9 @@ func main() {
 
 		// Token validation endpoint can remain public (no credentials needed)
 		router.Post("/tokens/validate", http.HandlerFunc(tokenHandler.ValidateTokenHandler))
+		// token/link based endpoints
+		router.Post("/auth/password-reset/{token}", http.HandlerFunc(authHandler.ResetPasswordHandler))
+		router.Post("/auth/email-verification/{token}", http.HandlerFunc(authHandler.VerifyEmailHandler))
 
 		emailHandler := email.NewHTTPHandler(emailSvc, log)
 		router.Group(func(router chi.Router) {

@@ -203,11 +203,11 @@ func (h *HTTPHandler) RegisterHandler(w http.ResponseWriter, r *http.Request) {
 
 // VerifyEmailHandler handles HTTP requests to verify user email addresses.
 //
-// Supports both JSON body and token in URL path: /auth/verify-email/{token}
+// Supports both JSON body and token in URL path: /auth/email-verification/{token}
 // Validates the verification token and marks the email as verified.
 // Returns email verification confirmation.
 func (h *HTTPHandler) VerifyEmailHandler(w http.ResponseWriter, r *http.Request) {
-	// Support token in URL path: /auth/verify-email/{token}
+	// Support token in URL path: /auth/email-verification/{token}
 	token := chi.URLParam(r, "token")
 	var req VerifyEmailRequest
 	if token != "" {
@@ -356,11 +356,11 @@ func (h *HTTPHandler) ForgotPasswordHandler(w http.ResponseWriter, r *http.Reque
 
 // ResetPasswordHandler handles HTTP requests to reset user passwords.
 //
-// Supports both JSON body and token in URL path: /auth/reset-password/{token}
+// Supports both JSON body and token in URL path: /auth/password-reset/{token}
 // Validates the reset token and updates the user's password.
 // Returns password reset confirmation message.
 func (h *HTTPHandler) ResetPasswordHandler(w http.ResponseWriter, r *http.Request) {
-	// Support token in URL path: /auth/reset-password/{token}
+	// Support token in URL path: /auth/password-reset/{token}
 	token := chi.URLParam(r, "token")
 	var req ResetPasswordRequest
 	if token != "" {
@@ -391,7 +391,7 @@ func (h *HTTPHandler) ResetPasswordHandler(w http.ResponseWriter, r *http.Reques
 	if err := h.svc.ResetPassword(r.Context(), &req); err != nil {
 		status, msg := errors.ToHTTPResponse(err)
 		api.WriteError[interface{}](w, status, msg, []api.APIError{
-			{Field: "reset", Message: "Failed to reset password", Code: "PASSWORD_RESET_FAILED"},
+			{Field: "reset", Message: "Failed to reset password", Code: "password-reset_FAILED"},
 		})
 		return
 	}
