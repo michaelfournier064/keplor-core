@@ -677,9 +677,9 @@ func (g *DocumentationGenerator) extractEndpointFromFunction(funcName, comments 
 	endpointMap := map[string]string{
 		"Register":            "/api/v1/auth/register",
 		"Login":               "/api/v1/auth/login",
-		"VerifyEmail":         "/api/v1/auth/verify-email",
+		"VerifyEmail":         "/api/v1/auth/email-verification",
 		"ForgotPassword":      "/api/v1/auth/forgot-password",
-		"ResetPassword":       "/api/v1/auth/reset-password",
+		"ResetPassword":       "/api/v1/auth/password-reset",
 		"UpdateUser":          "/api/v1/auth/update",
 		"DeleteAccount":       "/api/v1/auth/delete",
 		"GenerateToken":       "/api/v1/tokens/generate",
@@ -750,9 +750,9 @@ func (g *DocumentationGenerator) requiresAuth(endpoint string) bool {
 	publicEndpoints := []string{
 		"/api/v1/auth/register",
 		"/api/v1/auth/login",
-		"/api/v1/auth/verify-email",
+		"/api/v1/auth/email-verification",
 		"/api/v1/auth/forgot-password",
-		"/api/v1/auth/reset-password",
+		"/api/v1/auth/password-reset",
 		"/api/v1/health",
 		"/api/v1/health/simple",
 		"/api/v1/health/readiness",

@@ -199,9 +199,9 @@ const HTMLTemplate = `<!DOCTYPE html>
             <ul>
                 <li>POST /api/v1/auth/register - User registration</li>
                 <li>POST /api/v1/auth/login - User login</li>
-                <li>POST /api/v1/auth/verify-email - Email verification</li>
+                <li>POST /api/v1/auth/email-verification - Email verification</li>
                 <li>POST /api/v1/auth/forgot-password - Password reset request</li>
-                <li>POST /api/v1/auth/reset-password - Password reset</li>
+                <li>POST /api/v1/auth/password-reset - Password reset</li>
                 <li>GET /api/v1/health - Health check</li>
             </ul>
         </div>
@@ -320,7 +320,7 @@ class KeplorAPI {
 
         // Verify email
         verifyEmail: async (data) => {
-            return await this.request('POST', '/api/v1/auth/verify-email', data);
+            return await this.request('POST', '/api/v1/auth/email-verification', data);
         },
 
         // Forgot password
@@ -330,7 +330,7 @@ class KeplorAPI {
 
         // Reset password
         resetPassword: async (data) => {
-            return await this.request('POST', '/api/v1/auth/reset-password', data);
+            return await this.request('POST', '/api/v1/auth/password-reset', data);
         },
 
         // Update user profile
