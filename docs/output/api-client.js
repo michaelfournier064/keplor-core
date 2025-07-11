@@ -1,6 +1,6 @@
 /**
  * Keplor Core API - JavaScript API Client
- * Generated on 2025-07-11 03:00:49 UTC
+ * Generated on 2025-07-11 18:37:15 UTC
  * 
  * Usage:
  * const api = new KeplorAPI('http://localhost:8080');
@@ -76,7 +76,7 @@ class KeplorAPI {
 
         // Verify email
         verifyEmail: async (data) => {
-            return await this.request('POST', '/api/v1/auth/verify-email', data);
+            return await this.request('POST', '/api/v1/auth/email-verification', data);
         },
 
         // Forgot password
@@ -86,7 +86,7 @@ class KeplorAPI {
 
         // Reset password
         resetPassword: async (data) => {
-            return await this.request('POST', '/api/v1/auth/reset-password', data);
+            return await this.request('POST', '/api/v1/auth/password-reset', data);
         },
 
         // Update user profile

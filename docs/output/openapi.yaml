@@ -23,6 +23,43 @@ paths:
         responses: {}
         tags: []
         examples: {}
+    /api/v1/auth/email-verification:
+        summary: ""
+        description: ""
+        methods:
+            POST:
+                summary: VerifyEmail verifies a user's email address using a verification token.
+                description: |-
+                    VerifyEmail verifies a user's email address using a verification token.
+                    It validates the token, marks the email as verified, and sends a confirmation email.
+                parameters: []
+                requestbody:
+                    description: ""
+                    required: true
+                    content:
+                        application/json:
+                            schema:
+                                type: ""
+                                format: ""
+                                description: ""
+                                properties: {}
+                                required: []
+                                example: null
+                                enum: []
+                                minlength: null
+                                maxlength: null
+                                pattern: ""
+                                items: null
+                                ref: '#/components/schemas/VerifyEmailRequest'
+                            examples: {}
+                    examples: {}
+                responses: {}
+                tags: []
+                examples: {}
+        parameters: []
+        responses: {}
+        tags: []
+        examples: {}
     /api/v1/auth/forgot-password:
         summary: ""
         description: ""
@@ -35,6 +72,43 @@ paths:
                     whether the email exists or not for security reasons.
                 parameters: []
                 requestbody: null
+                responses: {}
+                tags: []
+                examples: {}
+        parameters: []
+        responses: {}
+        tags: []
+        examples: {}
+    /api/v1/auth/password-reset:
+        summary: ""
+        description: ""
+        methods:
+            POST:
+                summary: ResetPassword resets a user's password using a reset token.
+                description: |-
+                    ResetPassword resets a user's password using a reset token.
+                    It validates the token, updates the password hash, and sends a confirmation email.
+                parameters: []
+                requestbody:
+                    description: ""
+                    required: true
+                    content:
+                        application/json:
+                            schema:
+                                type: ""
+                                format: ""
+                                description: ""
+                                properties: {}
+                                required: []
+                                example: null
+                                enum: []
+                                minlength: null
+                                maxlength: null
+                                pattern: ""
+                                items: null
+                                ref: '#/components/schemas/ResetPasswordRequest'
+                            examples: {}
+                    examples: {}
                 responses: {}
                 tags: []
                 examples: {}
@@ -81,91 +155,17 @@ paths:
         responses: {}
         tags: []
         examples: {}
-    /api/v1/auth/reset-password:
-        summary: ""
-        description: ""
-        methods:
-            POST:
-                summary: ResetPassword resets a user's password using a reset token.
-                description: |-
-                    ResetPassword resets a user's password using a reset token.
-                    It validates the token, updates the password hash, and sends a confirmation email.
-                parameters: []
-                requestbody:
-                    description: ""
-                    required: true
-                    content:
-                        application/json:
-                            schema:
-                                type: ""
-                                format: ""
-                                description: ""
-                                properties: {}
-                                required: []
-                                example: null
-                                enum: []
-                                minlength: null
-                                maxlength: null
-                                pattern: ""
-                                items: null
-                                ref: '#/components/schemas/ResetPasswordRequest'
-                            examples: {}
-                    examples: {}
-                responses: {}
-                tags: []
-                examples: {}
-        parameters: []
-        responses: {}
-        tags: []
-        examples: {}
     /api/v1/auth/update:
         summary: ""
         description: ""
         methods:
             PUT:
-                summary: UpdateUser updates a user's information (email and/or username).
+                summary: UpdateUser updates a user's information (email and/or username and/or password).
                 description: |-
-                    UpdateUser updates a user's information (email and/or username).
+                    UpdateUser updates a user's information (email and/or username and/or password).
                     It validates the changes and ensures data integrity while updating the record.
                 parameters: []
                 requestbody: null
-                responses: {}
-                tags: []
-                examples: {}
-        parameters: []
-        responses: {}
-        tags: []
-        examples: {}
-    /api/v1/auth/verify-email:
-        summary: ""
-        description: ""
-        methods:
-            POST:
-                summary: VerifyEmail verifies a user's email address using a verification token.
-                description: |-
-                    VerifyEmail verifies a user's email address using a verification token.
-                    It validates the token, marks the email as verified, and sends a confirmation email.
-                parameters: []
-                requestbody:
-                    description: ""
-                    required: true
-                    content:
-                        application/json:
-                            schema:
-                                type: ""
-                                format: ""
-                                description: ""
-                                properties: {}
-                                required: []
-                                example: null
-                                enum: []
-                                minlength: null
-                                maxlength: null
-                                pattern: ""
-                                items: null
-                                ref: '#/components/schemas/VerifyEmailRequest'
-                            examples: {}
-                    examples: {}
                 responses: {}
                 tags: []
                 examples: {}
@@ -3763,6 +3763,19 @@ components:
                     pattern: ""
                     items: null
                     ref: ""
+                password:
+                    type: string
+                    format: ""
+                    description: ""
+                    properties: {}
+                    required: []
+                    example: null
+                    enum: []
+                    minlength: null
+                    maxlength: null
+                    pattern: ""
+                    items: null
+                    ref: ""
                 username:
                     type: string
                     format: ""
@@ -4426,8 +4439,96 @@ components:
     requestbodies: {}
     responses: {}
     headers: {}
-generatedat: 2025-07-11T03:00:49.792755Z
+generatedat: 2025-07-11T18:37:15.5846846Z
 endpoints:
+    - path: /api/v1/auth/email-verification
+      method: POST
+      summary: VerifyEmail verifies a user's email address using a verification token.
+      description: |-
+        VerifyEmail verifies a user's email address using a verification token.
+        It validates the token, marks the email as verified, and sends a confirmation email.
+      tags: []
+      auth: false
+      request:
+        contenttype: application/json
+        schema:
+            type: ""
+            format: ""
+            description: ""
+            properties: {}
+            required: []
+            example: null
+            enum: []
+            minlength: null
+            maxlength: null
+            pattern: ""
+            items: null
+            ref: '#/components/schemas/VerifyEmailRequest'
+        example: null
+        validation: {}
+      responses: {}
+      examples: {}
+    - path: /api/v1/auth/delete
+      method: DELETE
+      summary: DeleteAccount permanently removes a user account and all associated data.
+      description: |-
+        DeleteAccount permanently removes a user account and all associated data.
+        This operation is irreversible and should be used with caution.
+      tags: []
+      auth: true
+      request: null
+      responses: {}
+      examples: {}
+    - path: /api/v1/email/send
+      method: POST
+      summary: SendEmail sends an email via SMTP with appropriate security settings.
+      description: |-
+        SendEmail sends an email via SMTP with appropriate security settings.
+        It handles SMTP connection, authentication, and email delivery with
+        environment-specific security configurations.
+
+        Parameters:
+          - to: Recipient email address
+          - subject: Email subject line
+          - body: Email body content
+
+        Returns:
+          - error: HTTPError if email sending fails, nil otherwise
+
+        Example:
+
+        	err := sender.SendEmail("user@example.com", "Welcome", "Welcome to our platform!")
+      tags: []
+      auth: true
+      request: null
+      responses: {}
+      examples: {}
+    - path: /api/v1/health/simple
+      method: GET
+      summary: SimpleHealthHandler provides a simple health check for load balancers and monitoring systems.
+      description: |-
+        SimpleHealthHandler provides a simple health check for load balancers and monitoring systems.
+
+        Returns a basic "OK" or "UNHEALTHY" response without detailed information.
+        Returns plain text response for load balancer compatibility.
+      tags: []
+      auth: false
+      request: null
+      responses: {}
+      examples: {}
+    - path: /api/v1/health/readiness
+      method: GET
+      summary: ReadinessHandler checks if the service is ready to accept traffic.
+      description: |-
+        ReadinessHandler checks if the service is ready to accept traffic.
+
+        Verifies that all critical dependencies are available and functioning.
+        Returns readiness status for container orchestration systems.
+      tags: []
+      auth: false
+      request: null
+      responses: {}
+      examples: {}
     - path: /api/v1/auth/register
       method: POST
       summary: Register creates a new user account with the provided information.
@@ -4469,77 +4570,7 @@ endpoints:
       request: null
       responses: {}
       examples: {}
-    - path: /api/v1/email/send
-      method: POST
-      summary: SendEmail sends an email via SMTP with appropriate security settings.
-      description: |-
-        SendEmail sends an email via SMTP with appropriate security settings.
-        It handles SMTP connection, authentication, and email delivery with
-        environment-specific security configurations.
-
-        Parameters:
-          - to: Recipient email address
-          - subject: Email subject line
-          - body: Email body content
-
-        Returns:
-          - error: HTTPError if email sending fails, nil otherwise
-
-        Example:
-
-        	err := sender.SendEmail("user@example.com", "Welcome", "Welcome to our platform!")
-      tags: []
-      auth: true
-      request: null
-      responses: {}
-      examples: {}
-    - path: /api/v1/tokens/validate
-      method: POST
-      summary: ValidateToken validates a token and returns its details if valid.
-      description: |-
-        ValidateToken validates a token and returns its details if valid.
-
-        Parameters:
-          - ctx: Context for timeout and cancellation control
-          - plainToken: Plain text token to validate
-          - tokenType: Expected token type
-
-        Returns:
-          - *Token: Token metadata if valid
-          - error: HTTPError if token is invalid or expired
-      tags: []
-      auth: true
-      request: null
-      responses: {}
-      examples: {}
-    - path: /api/v1/auth/verify-email
-      method: POST
-      summary: VerifyEmail verifies a user's email address using a verification token.
-      description: |-
-        VerifyEmail verifies a user's email address using a verification token.
-        It validates the token, marks the email as verified, and sends a confirmation email.
-      tags: []
-      auth: false
-      request:
-        contenttype: application/json
-        schema:
-            type: ""
-            format: ""
-            description: ""
-            properties: {}
-            required: []
-            example: null
-            enum: []
-            minlength: null
-            maxlength: null
-            pattern: ""
-            items: null
-            ref: '#/components/schemas/VerifyEmailRequest'
-        example: null
-        validation: {}
-      responses: {}
-      examples: {}
-    - path: /api/v1/auth/reset-password
+    - path: /api/v1/auth/password-reset
       method: POST
       summary: ResetPassword resets a user's password using a reset token.
       description: |-
@@ -4568,21 +4599,10 @@ endpoints:
       examples: {}
     - path: /api/v1/auth/update
       method: PUT
-      summary: UpdateUser updates a user's information (email and/or username).
+      summary: UpdateUser updates a user's information (email and/or username and/or password).
       description: |-
-        UpdateUser updates a user's information (email and/or username).
+        UpdateUser updates a user's information (email and/or username and/or password).
         It validates the changes and ensures data integrity while updating the record.
-      tags: []
-      auth: true
-      request: null
-      responses: {}
-      examples: {}
-    - path: /api/v1/auth/delete
-      method: DELETE
-      summary: DeleteAccount permanently removes a user account and all associated data.
-      description: |-
-        DeleteAccount permanently removes a user account and all associated data.
-        This operation is irreversible and should be used with caution.
       tags: []
       auth: true
       request: null
@@ -4596,32 +4616,6 @@ endpoints:
 
         Provides detailed status of all application components and dependencies.
         Returns comprehensive health status with system metrics.
-      tags: []
-      auth: false
-      request: null
-      responses: {}
-      examples: {}
-    - path: /api/v1/health/simple
-      method: GET
-      summary: SimpleHealthHandler provides a simple health check for load balancers and monitoring systems.
-      description: |-
-        SimpleHealthHandler provides a simple health check for load balancers and monitoring systems.
-
-        Returns a basic "OK" or "UNHEALTHY" response without detailed information.
-        Returns plain text response for load balancer compatibility.
-      tags: []
-      auth: false
-      request: null
-      responses: {}
-      examples: {}
-    - path: /api/v1/health/readiness
-      method: GET
-      summary: ReadinessHandler checks if the service is ready to accept traffic.
-      description: |-
-        ReadinessHandler checks if the service is ready to accept traffic.
-
-        Verifies that all critical dependencies are available and functioning.
-        Returns readiness status for container orchestration systems.
       tags: []
       auth: false
       request: null
@@ -4642,6 +4636,25 @@ endpoints:
         Returns:
           - string: Generated plain text token
           - error: HTTPError if token generation fails
+      tags: []
+      auth: true
+      request: null
+      responses: {}
+      examples: {}
+    - path: /api/v1/tokens/validate
+      method: POST
+      summary: ValidateToken validates a token and returns its details if valid.
+      description: |-
+        ValidateToken validates a token and returns its details if valid.
+
+        Parameters:
+          - ctx: Context for timeout and cancellation control
+          - plainToken: Plain text token to validate
+          - tokenType: Expected token type
+
+        Returns:
+          - *Token: Token metadata if valid
+          - error: HTTPError if token is invalid or expired
       tags: []
       auth: true
       request: null

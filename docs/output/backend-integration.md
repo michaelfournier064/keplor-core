@@ -4,7 +4,7 @@ Comprehensive API for Keplor Core backend services
 
 **Version:** 1.0.0
 **Base URL:** http://localhost:8080
-**Generated:** 2025-07-11 03:00:49 UTC
+**Generated:** 2025-07-11 18:37:15 UTC
 
 ## Overview
 
@@ -24,21 +24,106 @@ Authorization: Bearer <your-jwt-token>
 
 The following endpoints do not require authentication:
 
-- **POST** /api/v1/auth/register - Register creates a new user account with the provided information.
-
-- **POST** /api/v1/auth/forgot-password - ForgotPassword initiates the password reset process for a user.
-
-- **POST** /api/v1/auth/verify-email - VerifyEmail verifies a user's email address using a verification token.
-
-- **POST** /api/v1/auth/reset-password - ResetPassword resets a user's password using a reset token.
-
-- **GET** /api/v1/health - HealthHandler responds to HTTP health check requests with comprehensive health information.
+- **POST** /api/v1/auth/email-verification - VerifyEmail verifies a user's email address using a verification token.
 
 - **GET** /api/v1/health/simple - SimpleHealthHandler provides a simple health check for load balancers and monitoring systems.
 
 - **GET** /api/v1/health/readiness - ReadinessHandler checks if the service is ready to accept traffic.
 
+- **POST** /api/v1/auth/register - Register creates a new user account with the provided information.
+
+- **POST** /api/v1/auth/forgot-password - ForgotPassword initiates the password reset process for a user.
+
+- **POST** /api/v1/auth/password-reset - ResetPassword resets a user's password using a reset token.
+
+- **GET** /api/v1/health - HealthHandler responds to HTTP health check requests with comprehensive health information.
+
 ## API Endpoints
+
+### POST /api/v1/auth/email-verification
+
+VerifyEmail verifies a user's email address using a verification token.
+It validates the token, marks the email as verified, and sends a confirmation email.
+
+**Authentication:** Not required
+
+#### Request
+
+**Content-Type:** application/json
+
+**Schema:** #/components/schemas/VerifyEmailRequest
+
+**Example:**
+`json
+{
+  // Request body example would go here
+}
+`
+
+#### Responses
+
+---
+
+### DELETE /api/v1/auth/delete
+
+DeleteAccount permanently removes a user account and all associated data.
+This operation is irreversible and should be used with caution.
+
+**Authentication:** Required
+
+#### Responses
+
+---
+
+### POST /api/v1/email/send
+
+SendEmail sends an email via SMTP with appropriate security settings.
+It handles SMTP connection, authentication, and email delivery with
+environment-specific security configurations.
+
+Parameters:
+  - to: Recipient email address
+  - subject: Email subject line
+  - body: Email body content
+
+Returns:
+  - error: HTTPError if email sending fails, nil otherwise
+
+Example:
+
+	err := sender.SendEmail("user@example.com", "Welcome", "Welcome to our platform!")
+
+**Authentication:** Required
+
+#### Responses
+
+---
+
+### GET /api/v1/health/simple
+
+SimpleHealthHandler provides a simple health check for load balancers and monitoring systems.
+
+Returns a basic "OK" or "UNHEALTHY" response without detailed information.
+Returns plain text response for load balancer compatibility.
+
+**Authentication:** Not required
+
+#### Responses
+
+---
+
+### GET /api/v1/health/readiness
+
+ReadinessHandler checks if the service is ready to accept traffic.
+
+Verifies that all critical dependencies are available and functioning.
+Returns readiness status for container orchestration systems.
+
+**Authentication:** Not required
+
+#### Responses
+
+---
 
 ### POST /api/v1/auth/register
 
@@ -78,74 +163,7 @@ whether the email exists or not for security reasons.
 
 ---
 
-### POST /api/v1/email/send
-
-SendEmail sends an email via SMTP with appropriate security settings.
-It handles SMTP connection, authentication, and email delivery with
-environment-specific security configurations.
-
-Parameters:
-  - to: Recipient email address
-  - subject: Email subject line
-  - body: Email body content
-
-Returns:
-  - error: HTTPError if email sending fails, nil otherwise
-
-Example:
-
-	err := sender.SendEmail("user@example.com", "Welcome", "Welcome to our platform!")
-
-**Authentication:** Required
-
-#### Responses
-
----
-
-### POST /api/v1/tokens/validate
-
-ValidateToken validates a token and returns its details if valid.
-
-Parameters:
-  - ctx: Context for timeout and cancellation control
-  - plainToken: Plain text token to validate
-  - tokenType: Expected token type
-
-Returns:
-  - *Token: Token metadata if valid
-  - error: HTTPError if token is invalid or expired
-
-**Authentication:** Required
-
-#### Responses
-
----
-
-### POST /api/v1/auth/verify-email
-
-VerifyEmail verifies a user's email address using a verification token.
-It validates the token, marks the email as verified, and sends a confirmation email.
-
-**Authentication:** Not required
-
-#### Request
-
-**Content-Type:** application/json
-
-**Schema:** #/components/schemas/VerifyEmailRequest
-
-**Example:**
-`json
-{
-  // Request body example would go here
-}
-`
-
-#### Responses
-
----
-
-### POST /api/v1/auth/reset-password
+### POST /api/v1/auth/password-reset
 
 ResetPassword resets a user's password using a reset token.
 It validates the token, updates the password hash, and sends a confirmation email.
@@ -171,19 +189,8 @@ It validates the token, updates the password hash, and sends a confirmation emai
 
 ### PUT /api/v1/auth/update
 
-UpdateUser updates a user's information (email and/or username).
+UpdateUser updates a user's information (email and/or username and/or password).
 It validates the changes and ensures data integrity while updating the record.
-
-**Authentication:** Required
-
-#### Responses
-
----
-
-### DELETE /api/v1/auth/delete
-
-DeleteAccount permanently removes a user account and all associated data.
-This operation is irreversible and should be used with caution.
 
 **Authentication:** Required
 
@@ -204,32 +211,6 @@ Returns comprehensive health status with system metrics.
 
 ---
 
-### GET /api/v1/health/simple
-
-SimpleHealthHandler provides a simple health check for load balancers and monitoring systems.
-
-Returns a basic "OK" or "UNHEALTHY" response without detailed information.
-Returns plain text response for load balancer compatibility.
-
-**Authentication:** Not required
-
-#### Responses
-
----
-
-### GET /api/v1/health/readiness
-
-ReadinessHandler checks if the service is ready to accept traffic.
-
-Verifies that all critical dependencies are available and functioning.
-Returns readiness status for container orchestration systems.
-
-**Authentication:** Not required
-
-#### Responses
-
----
-
 ### POST /api/v1/tokens/generate
 
 GenerateToken creates a new token for the specified user and type.
@@ -243,6 +224,25 @@ Parameters:
 Returns:
   - string: Generated plain text token
   - error: HTTPError if token generation fails
+
+**Authentication:** Required
+
+#### Responses
+
+---
+
+### POST /api/v1/tokens/validate
+
+ValidateToken validates a token and returns its details if valid.
+
+Parameters:
+  - ctx: Context for timeout and cancellation control
+  - plainToken: Plain text token to validate
+  - tokenType: Expected token type
+
+Returns:
+  - *Token: Token metadata if valid
+  - error: HTTPError if token is invalid or expired
 
 **Authentication:** Required
 
@@ -997,6 +997,8 @@ Returns:
 **Properties:**
 
 - `email` (string) -
+
+- `password` (string) -
 
 - `username` (string) -
 

@@ -36,7 +36,7 @@
             <h1>Keplor Core API</h1>
             <p>Comprehensive API for Keplor Core backend services</p>
             <p><strong>Version:</strong> 1.0.0 | <strong>Base URL:</strong> http://localhost:8080</p>
-            <p><small>Generated: 2025-07-11 03:00:49 UTC</small></p>
+            <p><small>Generated: 2025-07-11 18:37:15 UTC</small></p>
         </div>
 
         <div class="nav">
@@ -50,21 +50,19 @@
         
         <div class="endpoint">
             <div class="endpoint-method POST">POST</div>
-            <span class="endpoint-path">/api/v1/auth/register</span>
+            <span class="endpoint-path">/api/v1/auth/email-verification</span>
             
             <span class="auth-badge auth-public">🌐 Public</span>
             
             
-            <p>Register creates a new user account with the provided information.
-It validates the registration request, hashes the password, creates the user record,
-and sends a verification email. The user account is created but email verification
-is required before login is allowed.</p>
+            <p>VerifyEmail verifies a user's email address using a verification token.
+It validates the token, marks the email as verified, and sends a confirmation email.</p>
             
             
             <h4>Request</h4>
             <p><strong>Content-Type:</strong> application/json</p>
             
-            <p><strong>Schema:</strong> #/components/schemas/RegisterRequest</p>
+            <p><strong>Schema:</strong> #/components/schemas/VerifyEmailRequest</p>
             
             
             
@@ -73,15 +71,14 @@ is required before login is allowed.</p>
         </div>
         
         <div class="endpoint">
-            <div class="endpoint-method POST">POST</div>
-            <span class="endpoint-path">/api/v1/auth/forgot-password</span>
+            <div class="endpoint-method DELETE">DELETE</div>
+            <span class="endpoint-path">/api/v1/auth/delete</span>
             
-            <span class="auth-badge auth-public">🌐 Public</span>
+            <span class="auth-badge auth-required">🔒 Auth Required</span>
             
             
-            <p>ForgotPassword initiates the password reset process for a user.
-It sends a password reset email if the user exists, but does not reveal
-whether the email exists or not for security reasons.</p>
+            <p>DeleteAccount permanently removes a user account and all associated data.
+This operation is irreversible and should be used with caution.</p>
             
             
             
@@ -111,124 +108,6 @@ Returns:
 Example:
 
 	err := sender.SendEmail("user@example.com", "Welcome", "Welcome to our platform!")</p>
-            
-            
-            
-            <h4>Responses</h4>
-            
-        </div>
-        
-        <div class="endpoint">
-            <div class="endpoint-method POST">POST</div>
-            <span class="endpoint-path">/api/v1/tokens/validate</span>
-            
-            <span class="auth-badge auth-required">🔒 Auth Required</span>
-            
-            
-            <p>ValidateToken validates a token and returns its details if valid.
-
-Parameters:
-  - ctx: Context for timeout and cancellation control
-  - plainToken: Plain text token to validate
-  - tokenType: Expected token type
-
-Returns:
-  - *Token: Token metadata if valid
-  - error: HTTPError if token is invalid or expired</p>
-            
-            
-            
-            <h4>Responses</h4>
-            
-        </div>
-        
-        <div class="endpoint">
-            <div class="endpoint-method POST">POST</div>
-            <span class="endpoint-path">/api/v1/auth/verify-email</span>
-            
-            <span class="auth-badge auth-public">🌐 Public</span>
-            
-            
-            <p>VerifyEmail verifies a user's email address using a verification token.
-It validates the token, marks the email as verified, and sends a confirmation email.</p>
-            
-            
-            <h4>Request</h4>
-            <p><strong>Content-Type:</strong> application/json</p>
-            
-            <p><strong>Schema:</strong> #/components/schemas/VerifyEmailRequest</p>
-            
-            
-            
-            <h4>Responses</h4>
-            
-        </div>
-        
-        <div class="endpoint">
-            <div class="endpoint-method POST">POST</div>
-            <span class="endpoint-path">/api/v1/auth/reset-password</span>
-            
-            <span class="auth-badge auth-public">🌐 Public</span>
-            
-            
-            <p>ResetPassword resets a user's password using a reset token.
-It validates the token, updates the password hash, and sends a confirmation email.</p>
-            
-            
-            <h4>Request</h4>
-            <p><strong>Content-Type:</strong> application/json</p>
-            
-            <p><strong>Schema:</strong> #/components/schemas/ResetPasswordRequest</p>
-            
-            
-            
-            <h4>Responses</h4>
-            
-        </div>
-        
-        <div class="endpoint">
-            <div class="endpoint-method PUT">PUT</div>
-            <span class="endpoint-path">/api/v1/auth/update</span>
-            
-            <span class="auth-badge auth-required">🔒 Auth Required</span>
-            
-            
-            <p>UpdateUser updates a user's information (email and/or username).
-It validates the changes and ensures data integrity while updating the record.</p>
-            
-            
-            
-            <h4>Responses</h4>
-            
-        </div>
-        
-        <div class="endpoint">
-            <div class="endpoint-method DELETE">DELETE</div>
-            <span class="endpoint-path">/api/v1/auth/delete</span>
-            
-            <span class="auth-badge auth-required">🔒 Auth Required</span>
-            
-            
-            <p>DeleteAccount permanently removes a user account and all associated data.
-This operation is irreversible and should be used with caution.</p>
-            
-            
-            
-            <h4>Responses</h4>
-            
-        </div>
-        
-        <div class="endpoint">
-            <div class="endpoint-method GET">GET</div>
-            <span class="endpoint-path">/api/v1/health</span>
-            
-            <span class="auth-badge auth-public">🌐 Public</span>
-            
-            
-            <p>HealthHandler responds to HTTP health check requests with comprehensive health information.
-
-Provides detailed status of all application components and dependencies.
-Returns comprehensive health status with system metrics.</p>
             
             
             
@@ -274,6 +153,103 @@ Returns readiness status for container orchestration systems.</p>
         
         <div class="endpoint">
             <div class="endpoint-method POST">POST</div>
+            <span class="endpoint-path">/api/v1/auth/register</span>
+            
+            <span class="auth-badge auth-public">🌐 Public</span>
+            
+            
+            <p>Register creates a new user account with the provided information.
+It validates the registration request, hashes the password, creates the user record,
+and sends a verification email. The user account is created but email verification
+is required before login is allowed.</p>
+            
+            
+            <h4>Request</h4>
+            <p><strong>Content-Type:</strong> application/json</p>
+            
+            <p><strong>Schema:</strong> #/components/schemas/RegisterRequest</p>
+            
+            
+            
+            <h4>Responses</h4>
+            
+        </div>
+        
+        <div class="endpoint">
+            <div class="endpoint-method POST">POST</div>
+            <span class="endpoint-path">/api/v1/auth/forgot-password</span>
+            
+            <span class="auth-badge auth-public">🌐 Public</span>
+            
+            
+            <p>ForgotPassword initiates the password reset process for a user.
+It sends a password reset email if the user exists, but does not reveal
+whether the email exists or not for security reasons.</p>
+            
+            
+            
+            <h4>Responses</h4>
+            
+        </div>
+        
+        <div class="endpoint">
+            <div class="endpoint-method POST">POST</div>
+            <span class="endpoint-path">/api/v1/auth/password-reset</span>
+            
+            <span class="auth-badge auth-public">🌐 Public</span>
+            
+            
+            <p>ResetPassword resets a user's password using a reset token.
+It validates the token, updates the password hash, and sends a confirmation email.</p>
+            
+            
+            <h4>Request</h4>
+            <p><strong>Content-Type:</strong> application/json</p>
+            
+            <p><strong>Schema:</strong> #/components/schemas/ResetPasswordRequest</p>
+            
+            
+            
+            <h4>Responses</h4>
+            
+        </div>
+        
+        <div class="endpoint">
+            <div class="endpoint-method PUT">PUT</div>
+            <span class="endpoint-path">/api/v1/auth/update</span>
+            
+            <span class="auth-badge auth-required">🔒 Auth Required</span>
+            
+            
+            <p>UpdateUser updates a user's information (email and/or username and/or password).
+It validates the changes and ensures data integrity while updating the record.</p>
+            
+            
+            
+            <h4>Responses</h4>
+            
+        </div>
+        
+        <div class="endpoint">
+            <div class="endpoint-method GET">GET</div>
+            <span class="endpoint-path">/api/v1/health</span>
+            
+            <span class="auth-badge auth-public">🌐 Public</span>
+            
+            
+            <p>HealthHandler responds to HTTP health check requests with comprehensive health information.
+
+Provides detailed status of all application components and dependencies.
+Returns comprehensive health status with system metrics.</p>
+            
+            
+            
+            <h4>Responses</h4>
+            
+        </div>
+        
+        <div class="endpoint">
+            <div class="endpoint-method POST">POST</div>
             <span class="endpoint-path">/api/v1/tokens/generate</span>
             
             <span class="auth-badge auth-required">🔒 Auth Required</span>
@@ -290,6 +266,30 @@ Parameters:
 Returns:
   - string: Generated plain text token
   - error: HTTPError if token generation fails</p>
+            
+            
+            
+            <h4>Responses</h4>
+            
+        </div>
+        
+        <div class="endpoint">
+            <div class="endpoint-method POST">POST</div>
+            <span class="endpoint-path">/api/v1/tokens/validate</span>
+            
+            <span class="auth-badge auth-required">🔒 Auth Required</span>
+            
+            
+            <p>ValidateToken validates a token and returns its details if valid.
+
+Parameters:
+  - ctx: Context for timeout and cancellation control
+  - plainToken: Plain text token to validate
+  - tokenType: Expected token type
+
+Returns:
+  - *Token: Token metadata if valid
+  - error: HTTPError if token is invalid or expired</p>
             
             
             
@@ -1441,6 +1441,8 @@ Returns:
             
                 <li><code>email</code> (string) - </li>
             
+                <li><code>password</code> (string) - </li>
+            
                 <li><code>username</code> (string) - </li>
             
             </ul>
@@ -1696,9 +1698,9 @@ Returns:
             <ul>
                 <li>POST /api/v1/auth/register - User registration</li>
                 <li>POST /api/v1/auth/login - User login</li>
-                <li>POST /api/v1/auth/verify-email - Email verification</li>
+                <li>POST /api/v1/auth/email-verification - Email verification</li>
                 <li>POST /api/v1/auth/forgot-password - Password reset request</li>
-                <li>POST /api/v1/auth/reset-password - Password reset</li>
+                <li>POST /api/v1/auth/password-reset - Password reset</li>
                 <li>GET /api/v1/health - Health check</li>
             </ul>
         </div>
