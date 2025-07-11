@@ -5,6 +5,7 @@ This guide describes the best practices for writing comments and documentation i
 ---
 
 ## 1. Package Comments
+
 Every package should start with a block comment describing its purpose and main responsibilities.
 
 ```go
@@ -16,6 +17,7 @@ package auth
 ---
 
 ## 2. File Comments (Optional)
+
 Use a file-level comment if the file has a unique or complex purpose not obvious from the package comment.
 
 ```go
@@ -25,6 +27,7 @@ Use a file-level comment if the file has a unique or complex purpose not obvious
 ---
 
 ## 3. Type and Struct Comments
+
 Every exported type, struct, or interface should have a comment starting with its name.
 
 ```go
@@ -37,16 +40,20 @@ type RegisterRequest struct {
 ---
 
 ## 4. Function and Method Comments
+
 Every exported function or method should have a comment starting with its name, describing what it does, its parameters, and return values.
 
-For HTTP handlers, include a clear description of the endpoint purpose and behavior.
+For HTTP handlers, include endpoint path, method, request/response types, authentication requirements, and tags for grouping. This improves documentation extraction.
 
 ```go
-// RegisterHandler handles user registration requests.
+// LoginHandler authenticates a user and returns a JWT token.
 //
-// Accepts a JSON body with email, username, and password.
-// Returns a JWT token and user info on success.
-func (h *HTTPHandler) RegisterHandler(w http.ResponseWriter, r *http.Request) {
+// Endpoint: POST /api/v1/auth/login
+// Request: LoginRequest
+// Response: LoginResponse
+// Auth: Not required
+// @tag Auth
+func (h *HTTPHandler) LoginHandler(w http.ResponseWriter, r *http.Request) {
     // ...
 }
 ```
@@ -54,6 +61,7 @@ func (h *HTTPHandler) RegisterHandler(w http.ResponseWriter, r *http.Request) {
 ---
 
 ## 5. Field Comments
+
 For struct fields, use inline comments if the field's purpose isn't obvious.
 
 ```go
@@ -66,6 +74,7 @@ type User struct {
 ---
 
 ## 6. Inline Comments
+
 Use sparingly, only for non-obvious logic or important caveats.
 
 ```go
@@ -78,6 +87,7 @@ if err := doSomething(); err != nil {
 ---
 
 ## 7. DTOs (Data Transfer Objects)
+
 Comment all exported DTOs, describing the purpose of each field and any validation constraints.
 
 ```go
@@ -92,6 +102,7 @@ type RegisterRequest struct {
 ---
 
 ## 8. Error Variables
+
 Comment all exported error variables, describing when they are returned.
 
 ```go
@@ -102,6 +113,7 @@ var ErrUserNotFound = errors.New("user not found")
 ---
 
 ## 9. General Tips
+
 - Comments should be clear, concise, and use proper English.
 - Avoid stating the obvious; focus on why, not just what.
 - Update comments when code changes.
@@ -144,8 +156,11 @@ var ErrInvalidToken = errors.New("invalid token")
 
 ---
 
-## 13. Summary Checklist
-- [ ] Every package has a package comment
-- [ ] Every exported type, function, and handler has a doc comment
-- [ ] DTOs and error variables are documented
-- [ ] Comments are clear, concise, and up-to-date 
+## 13. Documentation Extraction Checklist
+
+- [ ] Handler comments include endpoint path and method
+- [ ] DTO fields have inline comments
+- [ ] Error variables are documented
+- [ ] Use `@tag` for endpoint grouping
+- [ ] Use `@endpoint` for custom paths
+- [ ] Comments are clear, concise, and up-to-date

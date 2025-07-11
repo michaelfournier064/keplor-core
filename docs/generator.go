@@ -35,7 +35,6 @@ import (
 	"path/filepath"
 	"reflect"
 	"regexp"
-	"strconv"
 	"strings"
 	"text/template"
 	"time"
@@ -415,26 +414,26 @@ func (g *DocumentationGenerator) parseSourceCode() error {
 		}
 
 		// Extract documentation from the file
-		return g.extractFileDocumentation(node, path)
+		return g.extractFileDocumentation(node)
 	})
 }
 
 // extractFileDocumentation extracts documentation from a parsed Go file.
-func (g *DocumentationGenerator) extractFileDocumentation(node *ast.File, filePath string) error {
+func (g *DocumentationGenerator) extractFileDocumentation(node *ast.File) error {
 	// Extract package documentation
 	if node.Doc != nil {
-		g.extractPackageDocumentation(node.Doc.Text(), filePath)
+		g.extractPackageDocumentation(node.Doc.Text())
 	}
 
 	// Extract struct and function documentation
 	for _, decl := range node.Decls {
 		switch d := decl.(type) {
 		case *ast.GenDecl:
-			if err := g.extractGenDeclDocumentation(d, filePath); err != nil {
+			if err := g.extractGenDeclDocumentation(d); err != nil {
 				return err
 			}
 		case *ast.FuncDecl:
-			if err := g.extractFuncDeclDocumentation(d, filePath); err != nil {
+			if err := g.extractFuncDeclDocumentation(d); err != nil {
 				return err
 			}
 		}
@@ -444,7 +443,7 @@ func (g *DocumentationGenerator) extractFileDocumentation(node *ast.File, filePa
 }
 
 // extractPackageDocumentation extracts package-level documentation.
-func (g *DocumentationGenerator) extractPackageDocumentation(doc string, filePath string) {
+func (g *DocumentationGenerator) extractPackageDocumentation(doc string) {
 	// Extract package description and metadata
 	lines := strings.Split(doc, "\n")
 	for _, line := range lines {
@@ -464,15 +463,15 @@ func (g *DocumentationGenerator) extractPackageDocumentation(doc string, filePat
 }
 
 // extractGenDeclDocumentation extracts documentation from general declarations.
-func (g *DocumentationGenerator) extractGenDeclDocumentation(decl *ast.GenDecl, filePath string) error {
+func (g *DocumentationGenerator) extractGenDeclDocumentation(decl *ast.GenDecl) error {
 	for _, spec := range decl.Specs {
 		switch s := spec.(type) {
 		case *ast.TypeSpec:
-			if err := g.extractTypeSpecDocumentation(s, decl.Doc, filePath); err != nil {
+			if err := g.extractTypeSpecDocumentation(s, decl.Doc); err != nil {
 				return err
 			}
 		case *ast.ValueSpec:
-			if err := g.extractValueSpecDocumentation(s, decl.Doc, filePath); err != nil {
+			if err := g.extractValueSpecDocumentation(s, decl.Doc); err != nil {
 				return err
 			}
 		}
@@ -481,7 +480,7 @@ func (g *DocumentationGenerator) extractGenDeclDocumentation(decl *ast.GenDecl, 
 }
 
 // extractTypeSpecDocumentation extracts documentation from type specifications.
-func (g *DocumentationGenerator) extractTypeSpecDocumentation(spec *ast.TypeSpec, doc *ast.CommentGroup, filePath string) error {
+func (g *DocumentationGenerator) extractTypeSpecDocumentation(spec *ast.TypeSpec, doc *ast.CommentGroup) error {
 	description := ""
 	if doc != nil {
 		description = strings.TrimSpace(doc.Text())
@@ -569,36 +568,6 @@ func (g *DocumentationGenerator) extractFieldSchema(field *ast.Field) *Schema {
 	return schema
 }
 
-// extractValidationRules extracts validation rules from a validate tag.
-func (g *DocumentationGenerator) extractValidationRules(validateTag string) *Validation {
-	validation := &Validation{}
-
-	rules := strings.Split(validateTag, ",")
-	for _, rule := range rules {
-		rule = strings.TrimSpace(rule)
-		switch {
-		case rule == "required":
-			validation.Required = true
-		case strings.HasPrefix(rule, "min="):
-			if min, err := parseIntParam(rule); err == nil {
-				validation.MinLength = &min
-			}
-		case strings.HasPrefix(rule, "max="):
-			if max, err := parseIntParam(rule); err == nil {
-				validation.MaxLength = &max
-			}
-		case strings.HasPrefix(rule, "oneof="):
-			validation.Enum = strings.Split(strings.TrimPrefix(rule, "oneof="), " ")
-		case rule == "email":
-			validation.Format = "email"
-		case rule == "uuid":
-			validation.Format = "uuid"
-		}
-	}
-
-	return validation
-}
-
 // getGoTypeToJSONType converts Go types to JSON schema types.
 func (g *DocumentationGenerator) getGoTypeToJSONType(goType string) string {
 	switch goType {
@@ -620,7 +589,7 @@ func (g *DocumentationGenerator) getGoTypeToJSONType(goType string) string {
 }
 
 // extractFuncDeclDocumentation extracts documentation from function declarations.
-func (g *DocumentationGenerator) extractFuncDeclDocumentation(decl *ast.FuncDecl, filePath string) error {
+func (g *DocumentationGenerator) extractFuncDeclDocumentation(decl *ast.FuncDecl) error {
 	// Extract HTTP handler functions
 	if strings.HasSuffix(decl.Name.Name, "Handler") ||
 		strings.HasSuffix(decl.Name.Name, "Register") ||
@@ -634,14 +603,14 @@ func (g *DocumentationGenerator) extractFuncDeclDocumentation(decl *ast.FuncDecl
 		strings.HasSuffix(decl.Name.Name, "ValidateToken") ||
 		strings.HasSuffix(decl.Name.Name, "SendEmail") ||
 		strings.HasSuffix(decl.Name.Name, "Health") {
-		return g.extractHandlerDocumentation(decl, filePath)
+		return g.extractHandlerDocumentation(decl)
 	}
 
 	return nil
 }
 
 // extractHandlerDocumentation extracts documentation from HTTP handlers.
-func (g *DocumentationGenerator) extractHandlerDocumentation(decl *ast.FuncDecl, filePath string) error {
+func (g *DocumentationGenerator) extractHandlerDocumentation(decl *ast.FuncDecl) error {
 	description := ""
 	if decl.Doc != nil {
 		description = strings.TrimSpace(decl.Doc.Text())
@@ -666,7 +635,7 @@ func (g *DocumentationGenerator) extractHandlerDocumentation(decl *ast.FuncDecl,
 		Summary:     g.extractSummaryFromComments(description),
 		Description: description,
 		Tags:        g.extractTagsFromComments(description),
-		Auth:        g.requiresAuth(decl.Name.Name, endpoint),
+		Auth:        g.requiresAuth(endpoint),
 		Responses:   make(map[string]*ResponseInfo),
 	}
 
@@ -776,7 +745,7 @@ func (g *DocumentationGenerator) extractHTTPMethodFromFunction(funcName, comment
 }
 
 // requiresAuth determines if an endpoint requires authentication.
-func (g *DocumentationGenerator) requiresAuth(funcName, endpoint string) bool {
+func (g *DocumentationGenerator) requiresAuth(endpoint string) bool {
 	// Public endpoints that don't require authentication
 	publicEndpoints := []string{
 		"/api/v1/auth/register",
@@ -992,6 +961,11 @@ func (g *DocumentationGenerator) generateOpenAPIYAML() error {
 	}
 	defer file.Close()
 
+	// Write openapi version first
+	if _, err := file.WriteString("openapi: 3.1.0\n"); err != nil {
+		return fmt.Errorf("failed to write openapi version: %w", err)
+	}
+
 	encoder := yaml.NewEncoder(file)
 	defer encoder.Close()
 
@@ -1015,8 +989,30 @@ func (g *DocumentationGenerator) generateMarkdownDocs() error {
 	// Use template to generate Markdown
 	tmpl := template.Must(template.New("markdown").Parse(MarkdownTemplate))
 
-	if err := tmpl.Execute(file, g.apiDocs); err != nil {
+	var sb strings.Builder
+	if err := tmpl.Execute(&sb, g.apiDocs); err != nil {
 		return fmt.Errorf("failed to execute markdown template: %w", err)
+	}
+
+	// Post-process: remove consecutive blank lines and trailing spaces
+	lines := strings.Split(sb.String(), "\n")
+	var cleaned []string
+	blankCount := 0
+	for _, line := range lines {
+		trimmed := strings.TrimRight(line, " ")
+		if trimmed == "" {
+			blankCount++
+		} else {
+			blankCount = 0
+		}
+		if blankCount <= 1 {
+			cleaned = append(cleaned, trimmed)
+		}
+	}
+	cleanedMarkdown := strings.Join(cleaned, "\n")
+
+	if _, err := file.WriteString(cleanedMarkdown); err != nil {
+		return fmt.Errorf("failed to write cleaned markdown: %w", err)
 	}
 
 	return nil
@@ -1075,8 +1071,30 @@ func (g *DocumentationGenerator) generateBackendIntegrationGuide() error {
 	// Use template to generate backend integration guide
 	tmpl := template.Must(template.New("backend").Parse(BackendIntegrationTemplate))
 
-	if err := tmpl.Execute(file, g.apiDocs); err != nil {
+	var sb strings.Builder
+	if err := tmpl.Execute(&sb, g.apiDocs); err != nil {
 		return fmt.Errorf("failed to execute backend template: %w", err)
+	}
+
+	// Post-process: remove consecutive blank lines and trailing spaces
+	lines := strings.Split(sb.String(), "\n")
+	var cleaned []string
+	blankCount := 0
+	for _, line := range lines {
+		trimmed := strings.TrimRight(line, " ")
+		if trimmed == "" {
+			blankCount++
+		} else {
+			blankCount = 0
+		}
+		if blankCount <= 1 {
+			cleaned = append(cleaned, trimmed)
+		}
+	}
+	cleanedGuide := strings.Join(cleaned, "\n")
+
+	if _, err := file.WriteString(cleanedGuide); err != nil {
+		return fmt.Errorf("failed to write cleaned backend integration guide: %w", err)
 	}
 
 	return nil
@@ -1087,34 +1105,8 @@ func (g *DocumentationGenerator) addComponent(component *Component) {
 	g.components[component.Name] = component
 }
 
-// parseIntParam parses an integer parameter from a validation rule string.
-// It extracts the numeric value from rules like "min=8" or "max=64".
-//
-// Parameters:
-//   - rule: Validation rule string in format "key=value"
-//
-// Returns:
-//   - int: Parsed integer value
-//   - error: Error if parsing fails or format is invalid
-//
-// Example:
-//
-//	value, err := parseIntParam("min=8")
-//	// Returns: 8, nil
-//
-// Error conditions:
-//   - Invalid format: If rule doesn't contain "="
-//   - Parse error: If value cannot be converted to integer
-func parseIntParam(rule string) (int, error) {
-	parts := strings.Split(rule, "=")
-	if len(parts) != 2 {
-		return 0, fmt.Errorf("invalid parameter format")
-	}
-	return strconv.Atoi(parts[1])
-}
-
 // extractValueSpecDocumentation extracts documentation from value specifications.
-func (g *DocumentationGenerator) extractValueSpecDocumentation(spec *ast.ValueSpec, doc *ast.CommentGroup, filePath string) error {
+func (g *DocumentationGenerator) extractValueSpecDocumentation(spec *ast.ValueSpec, doc *ast.CommentGroup) error {
 	// Handle constants and variables
 	description := ""
 	if doc != nil {
