@@ -22,6 +22,14 @@ type HTTPHandler struct {
 	log logger.Logger // Application logger
 }
 
+// SendContactEmailRequest defines the payload for sending a contact email.
+type SendContactEmailRequest struct {
+	Name    string `json:"name"`
+	Email   string `json:"email"`
+	Subject string `json:"subject"`
+	Body    string `json:"body"`
+}
+
 // NewHTTPHandler creates a new HTTPHandler.
 //
 // Parameters:
@@ -400,6 +408,60 @@ func (h *HTTPHandler) ResetPasswordHandler(w http.ResponseWriter, r *http.Reques
 	api.WriteSuccess(w, http.StatusOK, response, "Password has been reset successfully")
 	requestCtx := api.GetRequestContext(r)
 	h.log.Info("Password reset successfully",
+		"request_id", requestCtx.RequestID,
+		"ip", requestCtx.IP)
+}
+
+// SendContactEmailHandler handles requests to send a contact email to social@keplorstudios.com.
+func (h *HTTPHandler) SendContactEmailHandler(w http.ResponseWriter, r *http.Request) {
+	var req SendContactEmailRequest
+	if err := api.HandleRequestParseWithLogging(w, r, &req, h.log); err != nil {
+		return
+	}
+	// Validate required fields
+	if req.Name == "" {
+		api.WriteValidationError(w, "name", "Name is required", "NAME_REQUIRED")
+		return
+	}
+	if req.Email == "" {
+		api.WriteValidationError(w, "email", "Email is required", "EMAIL_REQUIRED")
+		return
+	}
+	if req.Subject == "" {
+		api.WriteValidationError(w, "subject", "Subject is required", "SUBJECT_REQUIRED")
+		return
+	}
+	if req.Body == "" {
+		api.WriteValidationError(w, "body", "Message body is required", "BODY_REQUIRED")
+		return
+	}
+
+	// Compose a more informative email body
+	emailBody := "--- Website Contact Form Submission ---\n" +
+		"From: " + req.Name + " <" + req.Email + ">\n" +
+		"Subject: " + req.Subject + "\n" +
+		"Received at: " + time.Now().Format(time.RFC1123) + "\n" +
+		"IP Address: " + r.RemoteAddr + "\n" +
+		"----------------------------------------\n\n" +
+		"Message:\n" + req.Body + "\n\n" +
+		"--- End of Message ---\n"
+
+	// Call service to send the email
+	if err := h.svc.SendContactEmail(r.Context(), req.Email, "social@keplorstudios.com", req.Subject, emailBody); err != nil {
+		api.WriteInternalServerError(w, "Failed to send email", "EMAIL_SEND_FAILED")
+		return
+	}
+
+	// Send auto-reply to user
+	autoReplySubject := "We received your message"
+	autoReplyBody := "Hi " + req.Name + ",\n\nThank you for contacting Keplor Studios! Our team will get back to you soon.\n\nYour message:\n" + req.Body
+	_ = h.svc.SendContactEmail(r.Context(), "social@keplorstudios.com", req.Email, autoReplySubject, autoReplyBody)
+
+	api.WriteSuccess[interface{}](w, http.StatusOK, nil, "Email sent successfully")
+	requestCtx := api.GetRequestContext(r)
+	h.log.Info("Contact email sent",
+		"from_email", req.Email,
+		"subject", req.Subject,
 		"request_id", requestCtx.RequestID,
 		"ip", requestCtx.IP)
 }

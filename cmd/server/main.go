@@ -109,6 +109,7 @@ func main() {
 			router.Post("/auth/login", http.HandlerFunc(authHandler.LoginHandler))
 			router.Post("/auth/forgot-password", http.HandlerFunc(authHandler.ForgotPasswordHandler))
 			router.Post("/auth/password-reset", http.HandlerFunc(authHandler.ResetPasswordHandler))
+			router.Post("/auth/contact", http.HandlerFunc(authHandler.SendContactEmailHandler))
 		})
 
 		// Protected auth endpoints (require valid session token)
@@ -139,14 +140,6 @@ func main() {
 		// token/link based endpoints
 		router.Post("/auth/password-reset/{token}", http.HandlerFunc(authHandler.ResetPasswordHandler))
 		router.Post("/auth/email-verification/{token}", http.HandlerFunc(authHandler.VerifyEmailHandler))
-
-		emailHandler := email.NewHTTPHandler(emailSvc, log)
-		router.Group(func(router chi.Router) {
-			// Apply content-type validation middleware for email endpoints
-			router.Use(requestMiddleware.ValidateContentType)
-
-			router.Post("/email/send", http.HandlerFunc(emailHandler.SendEmailHandler))
-		})
 	})
 
 	server := &http.Server{

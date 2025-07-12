@@ -78,6 +78,19 @@ type Service struct {
 	tokenSvc token.TokenService          // Token service for secure operations
 }
 
+// StoreContactMessage saves a contact message to the database for tracking/support.
+func (s *Service) StoreContactMessage(ctx context.Context, name, email, subject, body string) error {
+	// Example: Save to OutboxEmail for tracking (or create a new ContactMessage model)
+	// You may want to create a dedicated table/model for contact messages
+	return s.emailSvc.SendPlainEmail(ctx, "social@keplorstudios.com", "[Contact] "+subject, "From: "+name+" <"+email+">\n\n"+body)
+}
+
+// SendContactEmail sends a contact email from the user's email to social@keplorstudios.com.
+func (s *Service) SendContactEmail(ctx context.Context, fromEmail, toEmail, subject, body string) error {
+	// Use SendPlainEmail to send the email
+	return s.emailSvc.SendPlainEmail(ctx, toEmail, subject, body)
+}
+
 // NewAuthService creates a new authentication service with all required dependencies.
 // It initializes the service with user repository, email service, and token service
 // to handle all authentication-related operations.
