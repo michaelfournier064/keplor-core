@@ -47,6 +47,8 @@ type OutboxRepository interface {
 	FetchBatchForSend(ctx context.Context, limit int) ([]OutboxEmail, error)
 	MarkSent(ctx context.Context, id uint64) error
 	MarkFailed(ctx context.Context, id uint64, nextTryAt time.Time, lastErr string, retryCount int) error
+	// Delete removes an email from the outbox by ID.
+	Delete(ctx context.Context, id uint64) error
 }
 
 type outboxRepo struct{ db *gorm.DB }
@@ -80,6 +82,11 @@ func (r *outboxRepo) FetchBatchForSend(ctx context.Context, limit int) ([]Outbox
 			Updates(map[string]interface{}{"status": "retrying", "updated_at": time.Now()})
 	}
 	return rows, nil
+}
+
+// Delete removes an email from the outbox by ID.
+func (r *outboxRepo) Delete(ctx context.Context, id uint64) error {
+	return r.db.WithContext(ctx).Delete(&OutboxEmail{}, id).Error
 }
 
 func (r *outboxRepo) MarkSent(ctx context.Context, id uint64) error {
