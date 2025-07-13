@@ -49,6 +49,7 @@ type TokenService interface {
 	ValidateToken(ctx context.Context, plainToken, tokenType string) (*Token, error)
 	DeleteToken(ctx context.Context, plainToken string) error
 	DeleteAllTokens(ctx context.Context, userID string) error
+	DeleteAllOfType(ctx context.Context, userID, tokenType string) error
 }
 
 // Service implements TokenService using a repository.
@@ -111,6 +112,8 @@ func hashToken(token string) string {
 //   - string: Generated plain text token
 //   - error: HTTPError if token generation fails
 func (s *Service) GenerateToken(ctx context.Context, userID, tokenType string, expiresIn time.Duration) (string, error) {
+	// Delete all previous tokens of this type for the user
+	_ = s.repo.DeleteAllOfType(ctx, userID, tokenType)
 	plainToken, hashedToken, err := generateToken(rand.Reader)
 	if err != nil {
 		return "", errors.NewHTTPError(500, "failed to generate token", err)
@@ -144,6 +147,8 @@ func (s *Service) ValidateToken(ctx context.Context, plainToken, tokenType strin
 		return nil, errors.NewHTTPError(401, "invalid or expired token", err)
 	}
 	if token.ExpiresAt.Before(time.Now()) {
+		// Delete expired token
+		_ = s.repo.Delete(ctx, hashedToken)
 		return nil, errors.NewHTTPError(401, "token expired", nil)
 	}
 	return token, nil
@@ -172,4 +177,8 @@ func (s *Service) DeleteToken(ctx context.Context, plainToken string) error {
 //   - error: HTTPError if token deletion fails
 func (s *Service) DeleteAllTokens(ctx context.Context, userID string) error {
 	return s.repo.DeleteAll(ctx, userID)
+}
+
+func (s *Service) DeleteAllOfType(ctx context.Context, userID, tokenType string) error {
+	return s.repo.DeleteAllOfType(ctx, userID, tokenType)
 }
