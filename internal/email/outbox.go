@@ -32,10 +32,10 @@ type OutboxEmail struct {
 	ToAddress  string    `gorm:"size:254;not null"`
 	Subject    string    `gorm:"size:200;not null"`
 	Body       string    `gorm:"type:text;not null"`
-	Status     string    `gorm:"size:20;not null;default:'pending'"`
+	Status     string    `gorm:"size:20;not null;default:'pending';index:idx_status_next_try_at,priority:1"`
 	RetryCount int       `gorm:"not null;default:0"`
 	LastError  string    `gorm:"type:text"`
-	NextTryAt  time.Time `gorm:"index"`
+	NextTryAt  time.Time `gorm:"index:idx_status_next_try_at,priority:2"`
 	CreatedAt  time.Time `gorm:"autoCreateTime"`
 	UpdatedAt  time.Time `gorm:"autoUpdateTime"`
 }
