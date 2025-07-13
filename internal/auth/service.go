@@ -243,6 +243,9 @@ func (s *Service) VerifyEmail(ctx context.Context, req *VerifyEmailRequest) (*Ve
 		return nil, errors.NewHTTPError(http.StatusInternalServerError, "Failed to send verification success email", err)
 	}
 
+	// Delete the used email verification token
+	_ = s.tokenSvc.DeleteToken(ctx, req.Token)
+
 	return &VerifyEmailResponse{
 		Email:         user.Email,
 		EmailVerified: true,
@@ -356,6 +359,8 @@ func (s *Service) UpdateUser(ctx context.Context, userID uuid.UUID, req *UpdateU
 // GenerateSessionToken creates a new JWT token for user authentication.
 // It generates a token with the specified expiration time for secure session management.
 func (s *Service) GenerateSessionToken(ctx context.Context, userID string, expiresIn time.Duration) (string, error) {
+	// Delete all previous session tokens for this user before generating a new one
+	_ = s.tokenSvc.DeleteAllOfType(ctx, userID, "session")
 	return s.tokenSvc.GenerateToken(ctx, userID, "session", expiresIn)
 }
 
