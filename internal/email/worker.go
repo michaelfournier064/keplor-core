@@ -51,6 +51,11 @@ func processBatch(ctx context.Context, repo OutboxRepository, sender EmailSender
 		}
 		if err := repo.MarkSent(ctx, row.ID); err != nil {
 			log.Error("worker: mark sent error", "error", err)
+			continue
+		}
+		// Delete email from outbox after successful send
+		if err := repo.Delete(ctx, row.ID); err != nil {
+			log.Error("worker: delete sent email error", "error", err)
 		}
 	}
 }
