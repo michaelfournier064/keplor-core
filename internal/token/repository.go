@@ -39,6 +39,9 @@ type TokenRepository interface {
 	// Delete all tokens for a user
 	DeleteAll(ctx context.Context, userID string) error
 
+	// Delete all tokens of a type for a user
+	DeleteAllOfType(ctx context.Context, userID, tokenType string) error
+
 	// Save a token record
 	Save(ctx context.Context, token *Token) error
 }
@@ -58,6 +61,11 @@ func NewTokenRepository(db *gorm.DB) TokenRepository {
 // Provides database-specific implementation of token data access operations.
 type tokenRepository struct {
 	db *gorm.DB // Database connection for token operations
+}
+
+// DeleteAllOfType removes all tokens of a given type for a user.
+func (r *tokenRepository) DeleteAllOfType(ctx context.Context, userID, tokenType string) error {
+	return r.db.WithContext(ctx).Where("user_id = ? AND type = ?", userID, tokenType).Delete(&Token{}).Error
 }
 
 // Delete removes a specific token from the database by its hash.
