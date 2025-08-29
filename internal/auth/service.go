@@ -313,6 +313,10 @@ func (s *Service) UpdateUser(ctx context.Context, userID uuid.UUID, req *UpdateU
 	}
 
 	// Check for unchanged fields and return error if any are the same
+	if (req.Email != "" && req.Email == user.Email) && (req.Username != "" && req.Username == user.Username) && (req.Password != "" && bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(req.Password)) == nil) {
+		return nil, errors.NewHTTPError(http.StatusBadRequest, "No changes detected", nil)
+	}
+
 	if req.Email != "" && req.Email == user.Email {
 		return nil, errors.NewHTTPError(http.StatusBadRequest, "New email is the same as the current email", nil)
 	}
