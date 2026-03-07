@@ -28,6 +28,7 @@ import (
 	"github.com/KeplorStudios/keplor-core/common/logger"
 	"github.com/KeplorStudios/keplor-core/common/middleware"
 	"github.com/KeplorStudios/keplor-core/common/utils"
+	"github.com/go-chi/chi/v5"
 )
 
 // HTTPHandler handles HTTP requests for token operations.
@@ -250,4 +251,19 @@ func (h *HTTPHandler) DeleteAllTokensHandler(w http.ResponseWriter, r *http.Requ
 		"user_id", req.UserID,
 		"request_id", requestCtx.RequestID,
 		"ip", requestCtx.IP)
+}
+
+// RegisterRoutes mounts the token domain routes onto the given router.
+func (h *HTTPHandler) RegisterRoutes(r chi.Router, requestMiddleware *api.RequestMiddleware, authMiddleware func(http.Handler) http.Handler) {
+	// Protected token endpoints (require authentication)
+	r.Group(func(r chi.Router) {
+		r.Use(requestMiddleware.ValidateContentType)
+		r.Use(authMiddleware)
+		r.Post("/tokens/generate", http.HandlerFunc(h.GenerateTokenHandler))
+		r.Delete("/tokens/delete", http.HandlerFunc(h.DeleteTokenHandler))
+		r.Delete("/tokens/delete-all", http.HandlerFunc(h.DeleteAllTokensHandler))
+	})
+
+	// Token validation endpoint can remain public (no credentials needed)
+	r.Post("/tokens/validate", http.HandlerFunc(h.ValidateTokenHandler))
 }
