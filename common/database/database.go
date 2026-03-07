@@ -67,16 +67,16 @@ func GetRegisteredModelCount() int {
 	return len(registeredModels)
 }
 
-// GetRegisteredModels returns the names of all registered models.
-// It provides a list of model names that have been registered for migration.
+// GetRegisteredModels returns the Go type names of all registered models.
+// It provides a list of model type names (e.g. "*auth.User", "*token.Token") that have been registered for migration.
 //
 // Returns:
-//   - []string: Slice of registered model names
+//   - []string: Slice of registered model type names
 //
 // Example:
 //
-//	modelNames := database.GetRegisteredModels()
-//	log.Info("Registered models for migration", "models", modelNames)
+//	modelTypes := database.GetRegisteredModels()
+//	log.Info("Registered models for migration", "models", modelTypes)
 func GetRegisteredModels() []string {
 	modelNames := make([]string, len(registeredModels))
 	for i, model := range registeredModels {
