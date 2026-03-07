@@ -465,3 +465,33 @@ func (h *HTTPHandler) SendContactEmailHandler(w http.ResponseWriter, r *http.Req
 		"request_id", requestCtx.RequestID,
 		"ip", requestCtx.IP)
 }
+
+// RegisterRoutes mounts the auth domain routes onto the given router.
+func (h *HTTPHandler) RegisterRoutes(r chi.Router, requestMiddleware *api.RequestMiddleware, authMiddleware func(http.Handler) http.Handler) {
+	// Public auth endpoints (no authentication required)
+	r.Group(func(r chi.Router) {
+		r.Use(requestMiddleware.ValidateContentType)
+		r.Post("/auth/register", http.HandlerFunc(h.RegisterHandler))
+		r.Post("/auth/login", http.HandlerFunc(h.LoginHandler))
+		r.Post("/auth/forgot-password", http.HandlerFunc(h.ForgotPasswordHandler))
+		r.Post("/auth/password-reset", http.HandlerFunc(h.ResetPasswordHandler))
+		r.Post("/auth/contact", http.HandlerFunc(h.SendContactEmailHandler))
+	})
+
+	// Protected auth endpoints (require valid session token)
+	r.Group(func(r chi.Router) {
+		r.Use(requestMiddleware.ValidateContentType)
+		r.Use(authMiddleware)
+		r.Put("/auth/update-user", http.HandlerFunc(h.UpdateUserHandler))
+		r.Delete("/auth/delete-account", http.HandlerFunc(h.DeleteAccountHandler))
+	})
+
+	r.Group(func(r chi.Router) {
+		r.Use(authMiddleware)
+		r.Post("/auth/logout", http.HandlerFunc(h.LogoutHandler))
+	})
+
+	// Token/link based endpoints
+	r.Post("/auth/password-reset/{token}", http.HandlerFunc(h.ResetPasswordHandler))
+	r.Post("/auth/email-verification/{token}", http.HandlerFunc(h.VerifyEmailHandler))
+}

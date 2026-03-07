@@ -23,6 +23,7 @@ import (
 
 	"github.com/KeplorStudios/keplor-core/common/api"
 	"github.com/KeplorStudios/keplor-core/common/logger"
+	"github.com/go-chi/chi/v5"
 	"gorm.io/gorm"
 )
 
@@ -165,4 +166,12 @@ func (h *HTTPHandler) LivenessHandler(w http.ResponseWriter, r *http.Request) {
 			"request_id", requestCtx.RequestID,
 			"ip", requestCtx.IP)
 	}
+}
+
+// RegisterRoutes mounts the health check routes onto the given router.
+func (h *HTTPHandler) RegisterRoutes(r chi.Router) {
+	r.Get("/health", h.HealthHandler)
+	r.Get("/health/simple", h.SimpleHealthHandler)
+	r.Get("/health/ready", h.ReadinessHandler)
+	r.Get("/health/live", h.LivenessHandler)
 }
