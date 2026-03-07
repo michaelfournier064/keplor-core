@@ -103,15 +103,7 @@ func main() {
 	}
 
 	// Run migrations before the HTTP server starts listening.
-	registerModelsForMigration()
-	log.Info("📋 Registered models for database migration", "count", database.GetRegisteredModelCount())
-
-	if err := database.RunMigrations(db); err != nil {
-		status, msg := errors.ToHTTPResponse(err)
-		log.Error("failed to run database migrations", "status", status, "message", msg, "error", err)
-		os.Exit(1)
-	}
-	log.Info("✅ Database migrations completed successfully")
+	registerModelsForMigration(log, db)
 
 	// Launch background outbox worker using same DB resources
 	workerCtx, workerCancel := context.WithCancel(context.Background())
@@ -145,14 +137,4 @@ func main() {
 	// stop worker
 	workerCancel()
 	log.Info("👋 Server stopped gracefully")
-}
-
-// registerModelsForMigration registers all GORM models so AutoMigrate can create
-// or update tables every time the server boots.
-func registerModelsForMigration() {
-	database.RegisterModels(
-		&auth.User{},
-		&token.Token{},
-		&email.OutboxEmail{},
-	)
 }

@@ -25,6 +25,7 @@
 package database
 
 import (
+	"fmt"
 	"net/http"
 	"os"
 
@@ -64,6 +65,24 @@ func RegisterModels(models ...interface{}) {
 //	log.Info("Registered models for migration", "count", count)
 func GetRegisteredModelCount() int {
 	return len(registeredModels)
+}
+
+// GetRegisteredModels returns the names of all registered models.
+// It provides a list of model names that have been registered for migration.
+//
+// Returns:
+//   - []string: Slice of registered model names
+//
+// Example:
+//
+//	modelNames := database.GetRegisteredModels()
+//	log.Info("Registered models for migration", "models", modelNames)
+func GetRegisteredModels() []string {
+	modelNames := make([]string, len(registeredModels))
+	for i, model := range registeredModels {
+		modelNames[i] = fmt.Sprintf("%T", model)
+	}
+	return modelNames
 }
 
 // InitDB establishes a PostgreSQL connection using DATABASE_URL.
