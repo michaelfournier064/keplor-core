@@ -12,7 +12,17 @@ import (
 	"github.com/go-chi/httprate"
 )
 
-// registerRoutes mounts all API routes onto the given router.
+// registerRoutes mounts all API routes onto the given router under the /api/v1 prefix.
+// It applies a global IP-based rate limiter and delegates route registration to each
+// domain handler, keeping routing logic co-located with the handlers that own it.
+//
+// Parameters:
+//   - router: The root Chi router to mount routes onto
+//   - healthHandler: Handler for health check endpoints
+//   - authHandler: Handler for authentication and account management endpoints
+//   - tokenHandler: Handler for token management endpoints
+//   - requestMiddleware: Middleware for request validation (e.g. Content-Type checks)
+//   - authMiddleware: Middleware that enforces session token authentication
 func registerRoutes(
 	router chi.Router,
 	healthHandler *health.HTTPHandler,
