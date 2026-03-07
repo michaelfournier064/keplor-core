@@ -1,0 +1,16 @@
+version: 2
+
+builds:
+  - id: keplor-core
+    main: ./cmd/server
+    binary: keplor-core
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+      - "386"
