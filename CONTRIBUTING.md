@@ -66,7 +66,7 @@ Keep commit messages concise and descriptive. Use the imperative mood (e.g., "ad
 
 ## Pull Requests
 
-- Create feature branches from `main`.
+- Create feature branches from `dev`.
 - Ensure all tests pass before submitting.
 - Add or update tests for new features or bug fixes.
 - Reference internal tickets or tasks in your PR description.
