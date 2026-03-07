@@ -14,24 +14,17 @@ Keplor Core is a modern Go application for authentication, password reset, and u
 - Health check endpoint (`/health`)
 - Docker and Docker Compose support for local development
 - Unit and integration tests (with Testcontainers-based integration)
-- **All database migrations are handled automatically by GORM's AutoMigrate.**
-
-  The application automatically runs database migrations on startup for all registered models:
-  - User authentication and management (`auth.User`)
-  - Token management (`token.Token`)
-  - Email records (`email.Email`)
-  - Health check records (`health.Health`)
-
-  Migrations are applied both when starting the server and when running the dedicated migrate command.
+- All database migrations are handled automatically by GORM's AutoMigrate.**
 
 ## Repository Layout
 
-- `cmd/` - entry points for binaries (server, migrate)
-- `internal/` - application code grouped by bounded context
-- `internal/auth/` - auth domain with `domain`, `app`, `port`, and `adapter` layers
-- `internal/common/` - cross-cutting helpers (config, DB, logging, middleware)
-- `web/` - static assets and generated TypeScript SDK
-- `scripts/` and `deploy/` - dev and deployment tools
+- `.github/`   - GitHub Actions, issue templates, and CI/CD configuration
+- `cmd/`       - entry points for binaries (server)
+- `common/`    - shared utilities and helpers
+- `config/`    - configuration files and helpers
+- `docker/`    - Docker and Docker Compose files
+- `docs/`      - documentation, OpenAPI specs, and conventions
+- `internal/`  - application code grouped by bounded context
 
 ## Getting Started
 
@@ -87,20 +80,23 @@ docker compose -f docker/docker-compose.yml up --build
 
 ### Database Migrations
 
-The application automatically runs database migrations on startup. However, you can also run migrations manually for database setup or troubleshooting:
+Database migrations are fully automated using GORM's AutoMigrate feature. When the server starts, it automatically creates or updates tables for all registered models.
 
-```sh
-go run ./cmd/migrate
-```
+**How migrations work:**
 
-This will create all necessary database tables for:
+- Models are registered in the code (see `registerModelsForMigration()` in `cmd/server/migration.go`).
+- The server calls `database.RunMigrations(db)`, which uses GORM's AutoMigrate to sync the schema.
+- If migration fails, the server logs the error and exits.
 
-- User authentication and management
-- Token management  
-- Email records
-- Health check records
+**What you need to do:**
 
-**Note:** The server automatically runs migrations on startup, so manual migration is typically only needed for initial database setup or troubleshooting.
+1. Register any new or changed models using `database.RegisterModels()` before starting the server.
+2. Set the `DATABASE_URL` environment variable in your `.env` file for PostgreSQL connection.
+3. Start the server (`go run ./cmd/server` or use Docker Compose). Migrations will run automatically.
+
+**No manual migration scripts or separate migration containers are needed.**
+
+If you add new models or change existing ones, simply update the registration and restart the server. The schema will be updated automatically.
 
 ### Server Health Check
 
@@ -297,18 +293,18 @@ curl -X DELETE http://localhost:2413/api/auth/delete-account \
 
 ## Environment Variables & Configuration
 
-| Variable          | Description                        | Required | Example                  |
-|-------------------|------------------------------------|----------|--------------------------|
-| PORT              | HTTP server port                   | Yes      | 2413                     |
-| DATABASE_URL      | Database connection string         | Yes      | postgres://...           |
-| SMTP_HOST         | SMTP server host                   | Yes      | mailpit                  |
-| SMTP_PORT         | SMTP server port                   | Yes      | 1025                     |
-| SMTP_USERNAME         | SMTP username                      | Dev/Test: No, Prod: Yes | testuser |
-| SMTP_PASSWORD         | SMTP password                      | Dev/Test: No, Prod: Yes | testpass |
-| SMTP_FROM         | Sender email address               | Yes      | <noreply@example.com>    |
-| SHUTDOWN_TIMEOUT  | Graceful shutdown timeout (seconds)| No       | 10                       |
-| JWT_SECRET        | JWT signing secret                 | Yes      | supersecret              |
-| ENV               | Environment (dev, test, prod)      | No       | development              |
+| Variable          | Description                        | Required                           | Example                  |
+|-------------------|------------------------------------|------------------------------------|--------------------------|
+| PORT              | HTTP server port                   | Yes                                | 2413                     |
+| DATABASE_URL      | Database connection string         | Yes                                | postgres://...           |
+| SMTP_HOST         | SMTP server host                   | Yes                                | mailpit                  |
+| SMTP_PORT         | SMTP server port                   | Yes                                | 1025                     |
+| SMTP_USERNAME     | SMTP username                      | Dev/Test: No, Prod: Yes            | testuser                 |
+| SMTP_PASSWORD     | SMTP password                      | Dev/Test: No, Prod: Yes            | testpass                 |
+| SMTP_FROM         | Sender email address               | Yes                                | <noreply@example.com>    |
+| SHUTDOWN_TIMEOUT  | Graceful shutdown timeout (seconds)| No                                 | 10                       |
+| JWT_SECRET        | JWT signing secret                 | Yes                                | supersecret              |
+| ENV               | Environment (dev, test, prod)      | No                                 | development              |
 
 - In development/test, SMTP_USERNAME and SMTP_PASSWORD are optional.
 - Never commit real secrets to version control.
