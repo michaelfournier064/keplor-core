@@ -7,7 +7,7 @@ RUN go mod download
 COPY . .
 
 # Run tests
-CMD ["go", "test", "./..."]
+CMD ["go", "test", "-v", "./..."]
 
 FROM golang:1.26 AS builder
 WORKDIR /src
@@ -20,3 +20,4 @@ FROM gcr.io/distroless/base-debian12
 COPY --from=builder /bin/keplor-core /bin/keplor-core
 USER nonroot
 EXPOSE 2413
+

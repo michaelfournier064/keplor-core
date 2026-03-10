@@ -36,9 +36,11 @@ import (
 	"github.com/KeplorStudios/keplor-core/common/errors"
 	"github.com/KeplorStudios/keplor-core/common/logger"
 	"github.com/KeplorStudios/keplor-core/config"
+	"github.com/KeplorStudios/keplor-core/internal/appsetup"
 	"github.com/KeplorStudios/keplor-core/internal/auth"
 	"github.com/KeplorStudios/keplor-core/internal/email"
 	"github.com/KeplorStudios/keplor-core/internal/health"
+	"github.com/KeplorStudios/keplor-core/internal/httpserver"
 	"github.com/KeplorStudios/keplor-core/internal/token"
 
 	"github.com/joho/godotenv"
@@ -94,7 +96,7 @@ func main() {
 	authHandler := auth.NewHTTPHandler(authSvc, log)
 	tokenHandler := token.NewHTTPHandler(tokenSvc, log)
 
-	registerRoutes(router, healthHandler, authHandler, tokenHandler, requestMiddleware, authMiddleware)
+	httpserver.RegisterRoutes(router, healthHandler, authHandler, tokenHandler, requestMiddleware, authMiddleware)
 
 	server := &http.Server{
 		Addr:              ":" + appConfig.Port,
@@ -103,7 +105,11 @@ func main() {
 	}
 
 	// Run migrations before the HTTP server starts listening.
-	registerModelsForMigration(log, db)
+	if err := appsetup.RunMigrations(log, db); err != nil {
+		status, msg := errors.ToHTTPResponse(err)
+		log.Error("failed to run database migrations", "status", status, "message", msg, "error", err)
+		os.Exit(1)
+	}
 
 	// Launch background outbox worker using same DB resources
 	workerCtx, workerCancel := context.WithCancel(context.Background())
