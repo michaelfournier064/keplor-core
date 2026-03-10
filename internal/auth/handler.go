@@ -5,6 +5,7 @@ package auth
 import (
 	"encoding/json"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/KeplorStudios/keplor-core/common/api"
@@ -311,9 +312,18 @@ func (h *HTTPHandler) LoginHandler(w http.ResponseWriter, r *http.Request) {
 // Invalidates the current session token and logs the user out.
 // Returns logout confirmation message.
 func (h *HTTPHandler) LogoutHandler(w http.ResponseWriter, r *http.Request) {
-	token := r.Header.Get("Authorization")
-	if token == "" {
+	header := r.Header.Get("Authorization")
+	if header == "" {
 		api.WriteValidationError(w, "authorization", "Authorization header is required", "MISSING_TOKEN")
+		return
+	}
+
+	token := strings.TrimSpace(header)
+	if parts := strings.SplitN(header, " ", 2); len(parts) == 2 && strings.EqualFold(parts[0], "Bearer") {
+		token = strings.TrimSpace(parts[1])
+	}
+	if token == "" {
+		api.WriteValidationError(w, "authorization", "Authorization token is required", "MISSING_TOKEN")
 		return
 	}
 
