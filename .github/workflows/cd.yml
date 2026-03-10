@@ -9,11 +9,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
-        with:
-          go-version: '1.26'
-      - name: Build Docker Image
-        run: docker build -f docker/Dockerfile -t keplor-core:latest .
+      - name: Start docker test stack
+        working-directory: docker
+        run: docker compose up -d db mailpit
+      - name: Run tests in docker
+        working-directory: docker
+        run: docker compose run --rm --build test
+      - name: Show docker logs
+        if: always()
+        working-directory: docker
+        run: docker compose logs --no-color --timestamps
+      - name: Tear down docker test stack
+        if: always()
+        working-directory: docker
+        run: docker compose down -v --remove-orphans
+      - name: Build app image from compose spec
+        working-directory: docker
+        run: docker compose build app
       - name: Trigger Render Deploy
         run: |
           curl -X POST "$RENDER_DEPLOY_HOOK_URL"

@@ -25,6 +25,21 @@ services:
       timeout: 2s
       retries: 15
 
+  test:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: test
+    env_file:
+      - .docker.env
+    environment:
+      TEST_DATABASE_URL: postgres://postgres:postgres@db:5432/keplor_core_test?sslmode=disable
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+
   app:
     build:
       context: ..
@@ -39,4 +54,3 @@ services:
         condition: service_healthy
       mailpit:
         condition: service_healthy
-
